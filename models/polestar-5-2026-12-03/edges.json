@@ -1,0 +1,99 @@
+{
+ "about": "edges.mjs: the 360°'s edges placed in space by their neighbours (kit/see.js › placeEdges). The points stay with the pictures (<sketch>/edges/); these are only their numbers. mm, the car's frame.",
+ "frames": 200,
+ "points": 168438,
+ "cameras": "centre",
+ "phase1": [
+  {
+   "what": "front door handle, front end, left",
+   "sigma": 5.3,
+   "nearest": 6.7,
+   "fifth": 8.9,
+   "within": 62
+  },
+  {
+   "what": "front door handle, front end, right",
+   "sigma": 5.3,
+   "nearest": 2.1,
+   "fifth": 3.9,
+   "within": 232
+  },
+  {
+   "what": "rear door handle, rear end, left",
+   "sigma": 4.3,
+   "nearest": 2.5,
+   "fifth": 4.1,
+   "within": 337
+  },
+  {
+   "what": "rear door handle, rear end, right",
+   "sigma": 4.3,
+   "nearest": 0.4,
+   "fifth": 1.8,
+   "within": 309
+  },
+  {
+   "what": "side glass, rear tip, left",
+   "sigma": 5.4,
+   "nearest": 1.8,
+   "fifth": 8.3,
+   "within": 40
+  },
+  {
+   "what": "side glass, rear tip, right",
+   "sigma": 5.4,
+   "nearest": 6.7,
+   "fifth": 8.2,
+   "within": 24
+  }
+ ],
+ "belt": {
+  "points": 96,
+  "withEdge": 5,
+  "median": 17.6
+ },
+ "wheels": [
+  {
+   "wheel": "front left",
+   "points": 6633,
+   "radius": 282.9,
+   "along": -2.2,
+   "up": -3.8
+  },
+  {
+   "wheel": "front right",
+   "points": 6612,
+   "radius": 281.7,
+   "along": -2.5,
+   "up": -4.2
+  },
+  {
+   "wheel": "rear left",
+   "points": 6700,
+   "radius": 282.9,
+   "along": 1.8,
+   "up": -4.7
+  },
+  {
+   "wheel": "rear right",
+   "points": 6550,
+   "radius": 281.5,
+   "along": 0.2,
+   "up": -6.2
+  }
+ ],
+ "wheelbase": {
+  "left": 3058,
+  "right": 3056.7,
+  "published": 3054
+ },
+ "mirror": {
+  "centre": -1.6,
+  "left": 79004,
+  "paired": 77371,
+  "rms": 4.45,
+  "median": 2.2,
+  "itselfRms": 2.63,
+  "itselfMedian": 1.29
+ }
+}

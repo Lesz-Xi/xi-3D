@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A laptop, from its figures</title>
+<style>
+@font-face{font-family:Switzer;src:url(switzer-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--ground:#efe7d8;--ink:#141414;--quiet:rgba(20,20,20,.5);--line:rgba(20,20,20,.22)}
+:root[data-ink=light]{--ink:#f2f0ec;--quiet:rgba(242,240,236,.55);--line:rgba(242,240,236,.26)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font:400 14px/1.4 Switzer,system-ui,sans-serif;overflow:hidden;transition:background .5s ease,color .5s ease}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#gl.turning{cursor:grabbing}
+#gl:focus-visible{outline:1px solid var(--ink);outline-offset:-6px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:36px;flex-wrap:wrap;padding:20px 28px}
+.group{display:flex;align-items:center;gap:14px}
+label{color:var(--quiet)}
+button{font:inherit;color:var(--quiet);background:none;border:0;padding:6px 0;cursor:pointer}
+button:hover{color:var(--ink)}
+button[aria-pressed=true]{color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,input:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:180px;height:24px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:16px;margin-top:-8px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:2px;height:16px;border:0;border-radius:0;background:var(--ink)}
+/* The display: a real page in a frame, laid on the glass by one matrix. It is added to what the rendered glass reflects
+   (screen blending); nothing is painted over it. .dimmer sits between the two and says how bright the display is beside the room. */
+.screen,.dimmer{position:fixed;left:0;top:0;transform-origin:0 0;visibility:hidden;will-change:transform}
+.screen{overflow:hidden;background:#000;mix-blend-mode:screen}
+.dimmer{background:#000;pointer-events:none}
+.screen iframe{display:block;width:100%;height:100%;border:0;background:#000}
+.turning~.screen{pointer-events:none}
+.bar{z-index:2}.credit{z-index:2;pointer-events:none}
+.paints{gap:8px}
+.paints button{width:18px;height:18px;padding:0;background:var(--c);box-shadow:inset 0 0 0 1px var(--line)}
+.paints button[aria-pressed=true]{box-shadow:0 0 0 1px var(--ground),0 0 0 2px var(--ink)}
+.save{margin-left:auto}
+.credit{position:fixed;left:28px;top:20px;max-width:44ch;color:var(--quiet)}
+.note{position:fixed;inset:0;display:none;place-items:center;padding:28px;text-align:center}
+.no-gl .note{display:grid}.no-gl #gl,.no-gl .bar{display:none}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="The laptop. Drag to turn it; the arrow keys turn it too."></canvas>
+<div class="dimmer" id="dimmer"></div>
+<div class="screen" id="screen"></div>
+<p class="credit">Figures from Apple's dimensional drawing and tech specs for MacBook Neo. The model, the mark and the paints are ours.</p>
+<p class="note">This needs WebGL, which this browser hasn't given the page.</p>
+<div class="bar">
+  <div class="group"><label for="lid">Lid</label><input id="lid" type="range" min="0" step="0.5" value="0"></div>
+  <div class="group" id="views"></div>
+  <div class="group paints" id="paints"></div>
+  <div class="group"><button id="page" aria-pressed="true">Alcove on its display</button></div>
+  <button class="save" id="save">Save as OBJ</button>
+</div>
+<script src="three.bundle.js"></script>
+<script src="model.js"></script>
+<script>
+'use strict';
+(() => {
+  const canvas = document.getElementById('gl'), lidIn = document.getElementById('lid'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  let stage; try { stage = new Stage(canvas); } catch (e) { document.documentElement.classList.add('no-gl'); return; }
+  canvas.addEventListener('stage-lost', () => document.documentElement.classList.add('no-gl'));
+  lidIn.max = LID_MAX;
+
+  // where you stand: yaw and pitch in degrees, how much is seen, and the lid
+  const VIEWS = [
+    { key: 'closed', name: 'Closed', yaw: -30, pitch: 26, lid: 0 },
+    { key: 'open', name: 'Open', yaw: -28, pitch: 16, lid: 110 },
+    { key: 'side', name: 'Ports', yaw: -90, pitch: 0, lid: 110 },
+    { key: 'under', name: 'Under', yaw: -24, pitch: -62, lid: 0 },
+    { key: 'mark', name: 'Mark', yaw: 152, pitch: 12, lid: 110 },
+  ];
+  const view = { yaw: -30, pitch: 26, lid: 0, zoom: 1 };
+  // the frame follows the lid: what is looked at, and how much of it, from the lid's own height
+  const frame = () => { const s = Math.sin(Math.min(view.lid, 90) * Math.PI / 180), a = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    const half = Math.max(132 + 44 * s, 205 / a) / view.zoom; return { yaw: view.yaw, pitch: view.pitch, target: [0, -4 + 86 * s, -18 * s], half }; };
+
+  let lamp = [-60, 90], dirty = true, anim = null;
+  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  function go(to, ms = 1000) {
+    const from = { yaw: view.yaw, pitch: view.pitch, lid: view.lid }, dy = ((to.yaw - from.yaw + 540) % 360) - 180, t0 = performance.now();
+    if (still.matches) ms = 0;
+    anim = now => { const k = ms ? Math.min(1, (now - t0) / ms) : 1, e = ease(k); view.yaw = from.yaw + dy * e; view.pitch = from.pitch + (to.pitch - from.pitch) * e; view.lid = from.lid + (to.lid - from.lid) * e; lidIn.value = view.lid; if (k >= 1) anim = null; };
+    dirty = true;
+  }
+  function tick(now) {
+    if (anim) { anim(now); dirty = true; }
+    if (dirty) { dirty = false; stage.open(view.lid); const f = frame(); stage.draw(f, canvas.clientWidth, canvas.clientHeight, [lamp[0], lamp[1], LAMP.height]); place(); }
+    requestAnimationFrame(tick);
+  }
+
+  // The display runs a page of our own: Alcove, a landing page template, in a frame the size the display shows at two device
+  // pixels to one (2408 × 1506 gives 1204 × 753). It is opened where it lives and never changed.
+  const PAGE = '/Users/lesz/Developer/xi_pro_lab/Odysx_Redesign_Final/alcove/alcove-standalone.html', DW = 1204, DH = 753, BRIGHT = 0.55;
+  const screenEl = document.getElementById('screen'), dimmer = document.getElementById('dimmer'), pageBtn = document.getElementById('page');
+  const pane = document.createElement('iframe'); pane.title = 'Alcove, a landing page template by Odysxi, running on the laptop\'s display'; screenEl.append(pane);
+  for (const el of [screenEl, dimmer]) { el.style.width = DW + 'px'; el.style.height = DH + 'px'; }
+  screenEl.style.borderRadius = dimmer.style.borderRadius = (SCREEN.r / (SCREEN.w / DW)).toFixed(1) + 'px ' + (SCREEN.r / (SCREEN.w / DW)).toFixed(1) + 'px 0 0';
+  let pageOn = true, loaded = false;
+  function place() {
+    const q = stage.screenOnPage(), k = Math.max(0, Math.min(1, (q.facing - 0.2) / 0.15)) * Math.max(0, Math.min(1, view.pitch / 3));
+    // shown only while the glass faces you and you stand above the deck: from below, the base is in the way
+    if (!pageOn || k <= 0) { screenEl.style.visibility = dimmer.style.visibility = 'hidden'; return; }
+    const m = [(q.tr[0] - q.tl[0]) / DW, (q.tr[1] - q.tl[1]) / DW, (q.bl[0] - q.tl[0]) / DH, (q.bl[1] - q.tl[1]) / DH, q.tl[0], q.tl[1]];
+    screenEl.style.transform = dimmer.style.transform = 'matrix(' + m.map(v => v.toFixed(5)).join(',') + ')';
+    screenEl.style.visibility = dimmer.style.visibility = 'visible'; screenEl.style.opacity = k.toFixed(3); dimmer.style.opacity = (BRIGHT * k).toFixed(3);
+    if (!loaded) { pane.src = PAGE; loaded = true; }   // the page loads the first time the glass faces you
+  }
+  pageBtn.onclick = () => { pageOn = !pageOn; pageBtn.setAttribute('aria-pressed', pageOn); dirty = true; };
+
+  // views
+  const viewsEl = document.getElementById('views');
+  const press = key => viewsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
+  for (const v of VIEWS) { const b = document.createElement('button'); b.textContent = v.name; b.dataset.key = v.key; b.setAttribute('aria-pressed', v.key === 'closed'); b.onclick = () => { press(v.key); go(v); }; viewsEl.append(b); }
+  // paints
+  const paintsEl = document.getElementById('paints');
+  function paint(p) { stage.paint(p); const r = document.documentElement; r.style.setProperty('--ground', p.ground); r.dataset.ink = p.ink; paintsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === p.key)); dirty = true; }
+  for (const p of PAINTS) { const b = document.createElement('button'); b.style.setProperty('--c', p.paint); b.dataset.key = p.key; b.title = p.name; b.setAttribute('aria-label', p.name); b.onclick = () => paint(p); paintsEl.append(b); }
+  paint(PAINTS[0]);
+  // the lid
+  lidIn.addEventListener('input', () => { anim = null; view.lid = +lidIn.value; press(''); dirty = true; });
+
+  // the pointer carries the lamp; dragging turns the laptop; the wheel comes closer
+  let drag = null;
+  const toPlane = e => { const r = canvas.getBoundingClientRect(), f = frame(), k = 2 * f.half / r.height; return [(e.clientX - r.left - r.width / 2) * k, -(e.clientY - r.top - r.height / 2) * k]; };
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch }; anim = null; canvas.setPointerCapture(e.pointerId); canvas.classList.add('turning'); });
+  canvas.addEventListener('pointermove', e => { lamp = toPlane(e); if (drag) { view.yaw = drag.yaw - (e.clientX - drag.x) * 0.4; view.pitch = Math.max(-88, Math.min(88, drag.pitch + (e.clientY - drag.y) * 0.3)); press(''); } dirty = true; });
+  const drop = () => { drag = null; canvas.classList.remove('turning'); };
+  canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); view.zoom = Math.max(0.6, Math.min(6, view.zoom * Math.exp(-e.deltaY * 0.0015))); dirty = true; }, { passive: false });
+  canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (!d) return; e.preventDefault(); anim = null; view.yaw += d[0]; view.pitch = Math.max(-88, Math.min(88, view.pitch + d[1])); press(''); dirty = true; });
+  addEventListener('resize', () => { dirty = true; });
+
+  // the model as a file: millimetres, Y up, the lid where it stands now
+  function obj() {
+    const out = ['# A laptop, from its figures. Millimetres; Y up; the lid at ' + view.lid.toFixed(1) + ' degrees.', '# Figures: Apple\'s dimensional drawing and tech specs for MacBook Neo. The model is ours.'], names = new Map(Object.entries(stage.mats).map(([k, m]) => [m, k]));
+    let base = 1; const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
+    for (const [group, gname] of [[stage.base, 'base'], [stage.lid, 'lid']]) for (const m of group.children) {
+      if (m === stage.markMesh) continue; m.updateMatrixWorld(true); nm.getNormalMatrix(m.matrixWorld);
+      const P = m.geometry.attributes.position, N = m.geometry.attributes.normal, I = m.geometry.index.array; out.push('o ' + gname + '_' + names.get(m.material));
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); out.push('v ' + v.x.toFixed(4) + ' ' + v.y.toFixed(4) + ' ' + v.z.toFixed(4)); }
+      for (let i = 0; i < N.count; i++) { n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); out.push('vn ' + n.x.toFixed(4) + ' ' + n.y.toFixed(4) + ' ' + n.z.toFixed(4)); }
+      for (let i = 0; i < I.length; i += 3) { const a = I[i] + base, b = I[i + 1] + base, c = I[i + 2] + base; out.push('f ' + a + '//' + a + ' ' + b + '//' + b + ' ' + c + '//' + c); }
+      base += P.count;
+    }
+    return out.join('\n') + '\n';
+  }
+  const saveBtn = document.getElementById('save');
+  saveBtn.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([obj()], { type: 'text/plain' })); a.download = 'laptop-from-its-figures.obj'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+
+  window.__m = { stage, view, go, obj, frame, pane, screenEl, redraw: () => { dirty = true; } };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

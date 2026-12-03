@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888">
+<canvas id="gl" style="display:block"></canvas>
+<script src="../../kit/three.bundle.js"></script><script src="../../kit/core.js"></script><script src="model.js"></script><script src="view.js"></script>
+<script>
+'use strict';
+// The model's own frames, for a page that shows the pen without running the model: export.mjs asks for each one.
+const M = window.MODEL, T = THREE, canvas = document.getElementById('gl');
+let pen = null, deskOn = false;
+function ready(desk) { if (!pen) pen = penStage(canvas, { paper: '#ffffff', ink: '#000000' }); if (desk !== deskOn) { pen.setDesk(desk); deskOn = desk; } return pen; }
+const lerp = (a, b, k) => a + (b - a) * k;
+// a drawing as ink alone: where the frame is paper it becomes clear, where it is ink it stays, so the page can give
+// the line its own colour by day and by night
+function inkOnly(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(canvas, 0, 0);
+  const img = x.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const lum = (d[i] + d[i + 1] + d[i + 2]) / 765, a = d[i + 3] / 255; d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = Math.round(255 * a * (1 - lum)); }
+  x.putImageData(img, 0, 0); return c.toDataURL('image/png');
+}
+/* snap({ w, h, half, yaw, pitch, target, turn (0..1: upright to lying across), apart, cap, mode, desk, weight, nib, lamp }) */
+window.snap = (o) => {
+  const p = ready(!!o.desk); canvas.style.width = o.w + 'px'; canvas.style.height = o.h + 'px';
+  const k = o.turn || 0, lay = o.desk ? M.lying(-28, 34, 0.42) : new T.Matrix4().makeRotationZ(k * Math.PI / 2).multiply(new T.Matrix4().makeRotationY(k * Math.PI / 2));
+  p.place(M.pose({ apart: o.apart || 0, cap: o.cap || 'on', lay }));
+  let view = { yaw: o.yaw || 0, pitch: o.pitch || 0, target: o.target || [0, 0, 0], half: o.half };
+  if (o.fit) {                                         // hold everything in the frame, with a margin
+    const ya = XI3D.rad(view.yaw), pa = XI3D.rad(view.pitch), dir = new T.Vector3(Math.sin(ya) * Math.cos(pa), Math.sin(pa), Math.cos(ya) * Math.cos(pa));
+    const right = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), dir).normalize(), up = new T.Vector3().crossVectors(dir, right).normalize(), b = new T.Box3();
+    p.stage.root.updateMatrixWorld(true); for (const m of p.stage.root.children) b.expandByObject(m);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const q = new T.Vector3(x, y, z), u = q.dot(right), v = q.dot(up); x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); }
+    const c = right.clone().multiplyScalar((x0 + x1) / 2).add(up.clone().multiplyScalar((y0 + y1) / 2)).add(dir.clone().multiplyScalar(b.getCenter(new T.Vector3()).dot(dir)));
+    view = { ...view, target: [c.x, c.y, c.z], half: Math.max((y1 - y0) / 2, ((x1 - x0) / 2) * (o.h / o.w)) * (1 + o.fit) };
+  }
+  const lit = o.mode !== 'drawing';
+  p.draw(view, o.w, o.h, { mode: lit ? 'render' : 'drawing', weight: o.weight || 1.6, lamp: [-view.half * 0.5, view.half * 0.7, view.half * 0.9, lit ? (o.lamp || 5200) * Math.pow(view.half / 82, 2) : 0] });
+  const info = { half: view.half, pxPerMm: o.h / (2 * view.half) };
+  if (o.names) {                                       // where each part's leader meets it, and the rows clear of every part
+    const up = { clip: 1, nib: 1, converter: 1 }, reach = { cap: 6.5, clip: 8.6, nib: 3.5, feed: 3, section: 4.4, converter: 3.1, barrel: 6 };
+    info.names = M.NAMES.map((n) => { const a = p.at(n.key, n.at, reach[n.key], up[n.key] ? 0 : Math.PI); return { key: n.key, name: n.name, says: n.says, top: !!up[n.key], x: +(a[0] / o.w).toFixed(4), y: +(a[1] / o.h).toFixed(4) }; });
+    const ys = M.NAMES.flatMap((n) => [0, Math.PI / 2, Math.PI, -Math.PI / 2].map((r) => p.at(n.key, n.at, 10, r)[1] / o.h));
+    info.rows = [+Math.min(...ys).toFixed(4), +Math.max(...ys).toFixed(4)];
+  }
+  if (o.desk) { const q = new T.Vector3(0, 0, 0).applyMatrix4(M.lying(-28, 34, 0.42)), a = p.stage.onPage(q.toArray()); info.pen = [+(a[0] / o.w).toFixed(4), +(a[1] / o.h).toFixed(4)]; }
+  return { png: lit ? canvas.toDataURL('image/png') : inkOnly(o.w, o.h), info };
+};
+document.title = 'ready';
+</script>

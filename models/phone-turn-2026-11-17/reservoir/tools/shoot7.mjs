@@ -1,0 +1,26 @@
+// The lamp's switch: off puts the lamp at nothing everywhere and stills the slider; on brings back what was set.
+import { createRequire } from 'node:module';
+const require = createRequire('/Users/lesz/Developer/xi_pro_lab/');
+const puppeteer = require('puppeteer-core');
+const [page_, out] = process.argv.slice(2);
+const browser = await puppeteer.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--no-sandbox', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage(); const errs = [];
+page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+await page.setViewport({ width: 1760, height: 1100, deviceScaleFactor: 2 });
+await page.goto('file://' + page_, { waitUntil: 'load' });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const h = await page.$('.stack:has(#d-svg)'); await h.scrollIntoView(); await wait(500);
+await page.evaluate(() => { window.__d.go(180, 0); window.__d.drawNow(); }); await wait(150);
+const read = () => page.evaluate(() => ({ pressed: document.querySelector('.lampswitch').getAttribute('aria-pressed'), sliderDisabled: document.querySelector('.dial input').disabled, markGain: window.__d.stage.mark.uniforms.uGain.value, studyGain: window.__e.state.gain, lamp: +window.__d.stage.lamp.intensity.toFixed(1) }));
+const log = {};
+await page.evaluate(() => { const i = document.querySelector('.dial input'); i.value = 1.5; i.dispatchEvent(new Event('input', { bubbles: true })); }); await wait(150);
+const b = await h.boundingBox(); await page.mouse.move(b.x + b.width / 2 - 55, b.y + b.height / 2 + 95); await wait(200);
+log.on = await read(); await h.screenshot({ path: `${out}/s-lamp-on.png` });
+await page.click('.lampswitch'); await page.mouse.move(b.x + b.width / 2 - 55, b.y + b.height / 2 + 95); await wait(200);
+log.off = await read(); await h.screenshot({ path: `${out}/s-lamp-off.png` });
+await page.focus('.lampswitch'); await page.keyboard.press('Space'); await page.mouse.move(b.x + b.width / 2 - 55, b.y + b.height / 2 + 96); await wait(200);
+log.onAgain = await read();
+console.log(JSON.stringify({ errs, log }, null, 1));
+await browser.close();

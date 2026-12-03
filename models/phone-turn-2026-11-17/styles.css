@@ -1,0 +1,235 @@
+/* Turn — one voice (Switzer, regular, five sizes), grounds that change where a chapter begins, black kept for what
+   matters, and one colour, rust, no bigger than an arrow. The drawing keeps Paper Mono for its figures: a drawing is a
+   picture, and its numbers are part of it. */
+@font-face{font-family:"Switzer";src:url("assets/fonts/switzer-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Switzer";src:url("assets/fonts/switzer-medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Paper Mono";src:url("assets/fonts/PaperMono-VF.ttf") format("truetype");font-weight:100 900;font-display:swap}
+
+:root{
+  --paper:#ffffff; --ground:#f2f1ee; --band:#e4e2dd; --hair:#d9d7d2; --track:#b4b2ad; --quiet:#67655f; --ink:#121211;
+  --night:#000000; --plate:#151514; --night-ink:#f2f0ec; --night-quiet:#9a9893;
+  --rust:#6b3f2c; --rust-night:#c27c55;
+  --film:#efe7d8; --film-ink:#2a231b; --film-soft:rgba(42,35,27,.62);
+  --soft:var(--quiet); --rule:var(--hair);
+  --mar:clamp(20px,6.67vw,128px); --gut:clamp(16px,2.1vw,30px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --bars:112px; --site:62px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:66px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.25 "Switzer",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0;font-weight:400}
+ul{list-style:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+.night :focus-visible{outline-color:var(--night-ink)}
+.skip{position:absolute;left:var(--mar);top:-60px;z-index:20;background:var(--ink);color:var(--paper);padding:6px 12px}
+.skip:focus{top:12px}
+
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gut);padding-inline:var(--mar)}
+
+/* the arrow, and the only colour the page owns */
+.arw{width:14px;height:10px;flex:none;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:square}
+.link{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.link .arw{stroke:var(--rust);transition:transform .35s var(--ease)}
+.link:hover .arw{transform:translateX(3px)}
+.night .link{color:var(--night-ink)} .night .link .arw{stroke:var(--rust-night)}
+
+/* actions: square, and only as tall as a line of type. Black does the real thing; an outline asks softly */
+.btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;font-size:15px;line-height:1;white-space:nowrap;transition:background-color .3s var(--ease),color .3s var(--ease)}
+.btn.fill{background:var(--ink);color:var(--paper)}
+.btn.fill:hover{background:#2c2c2a}
+.btn.line{box-shadow:inset 0 0 0 1px var(--ink)}
+.btn.line:hover{background:var(--ground)}
+
+/* the bars: the site's above, the object's beneath; read on, and only the object's row stays */
+.bars{position:sticky;top:calc(-1 * var(--site));z-index:10;background:var(--paper)}
+.site{height:var(--site);display:flex;align-items:center;padding-inline:var(--mar)}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.sail{width:22px;height:22px;fill:currentColor}
+.wordmark{font-weight:500;font-size:19px;letter-spacing:-.03em;line-height:1}
+.object{height:50px;display:flex;align-items:center;justify-content:space-between;gap:30px;padding-inline:var(--mar)}
+.chapters{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;align-self:stretch;align-items:center}
+.chapters::-webkit-scrollbar{display:none}
+.chapters a{white-space:nowrap;text-decoration:underline 2px transparent;text-underline-offset:9px;transition:text-decoration-color .3s var(--ease)}
+.chapters a[aria-current="true"]{text-decoration-color:var(--ink)}
+.chapters a:hover{text-decoration-color:var(--track)}
+.acts{display:flex;gap:8px}
+
+/* chapters: told apart by their ground, never by a rule */
+.ch{padding-block:clamp(72px,8vw,120px)}
+.paper{background:var(--paper)} .ground{background:var(--ground)} .band{background:var(--band)}
+.night{background:var(--night);color:var(--night-ink)}
+.night .ch{padding-block:clamp(72px,8vw,112px)}
+.head{margin-bottom:clamp(36px,4vw,56px);align-items:start}
+.label{grid-column:1 / span 4;font-size:24px;line-height:1.08;letter-spacing:-.005em}
+.statement{grid-column:5 / span 7}
+.st{font-size:24px;line-height:1.12;letter-spacing:-.005em;max-width:34em;text-wrap:pretty}
+.fine{text-wrap:pretty;margin-top:16px;font-size:12px;line-height:1.4;color:var(--quiet);max-width:62em}
+.night .fine,.night .quiet{color:var(--night-quiet)}
+
+/* the reveal: a statement's lines rise through their own masks as you reach them, once */
+.js .st .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.js .st .ln>span{display:block;transform:translateY(110%);transition:transform .95s var(--ease)}
+.js .st.in .ln>span{transform:none}
+@media (prefers-reduced-motion:reduce){.js .st .ln>span{transform:none;transition:none}}
+
+/* a picture that can't be made says so plainly */
+.gone{position:absolute;left:16px;top:16px;z-index:3;margin:0;font-size:12px;color:var(--quiet);max-width:40em}
+.night .gone{color:var(--night-quiet)}
+
+/* hero: one picture to the edges, the name small in its corner */
+.film{position:relative;height:calc(100svh - var(--bars));min-height:560px;background:var(--film);color:var(--film-ink);overflow:hidden;transition:background-color .6s var(--ease),color .6s var(--ease)}
+.film canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-surface{position:absolute;inset:0}
+.nameplate{position:absolute;left:var(--mar);bottom:clamp(28px,4vw,48px);display:grid;gap:8px;pointer-events:none}
+.nameplate h1{font-size:30px;line-height:1.04;letter-spacing:-.01em}
+.nameplate .said{color:var(--film-soft)}
+.figures{display:flex;gap:30px;margin-top:22px}
+.figures div{display:grid;gap:4px}
+.figures dt{font-size:12px;color:var(--film-soft)}
+.figures dd{font-size:15px}
+
+/* a render with the drawing's lines over it */
+.filmstack{position:relative;background:var(--film);overflow:hidden;--ink:var(--film-ink);transition:background-color .6s var(--ease)}
+.filmstack canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.filmstack>svg{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;transition:opacity .45s var(--ease)}
+.filmstack .hull{fill:#fff}
+.filmstack .dim text{stroke:#fff}
+.filmstack>svg.off{opacity:0}
+.filmstack>svg.off>g{visibility:hidden}
+:root[data-film="light"] .filmstack>svg{mix-blend-mode:screen}
+:root[data-film="light"] .filmstack .hull{fill:#000}
+:root[data-film="light"] .filmstack .dim text{stroke:#000}
+
+/* a closer look: the rail picks the part, the stage answers */
+.railstage{align-items:stretch}
+.rail{grid-column:1 / span 4;display:flex;flex-direction:column;justify-content:center;padding-right:var(--gut)}
+.rows{border-left:2px solid var(--hair)}
+.row{margin-left:-2px;border-left:2px solid transparent;transition:border-color .4s var(--ease)}
+.row.open{border-left-color:var(--ink)}
+.row>button{display:block;width:100%;text-align:left;padding:7.5px 0 7.5px 15px;font-size:15px;transition:color .4s var(--ease)}
+.rows.has-open .row:not(.open)>button{color:var(--quiet)}
+.row>button:hover{color:var(--ink)}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.row.open .more{grid-template-rows:1fr}
+.more>div{overflow:hidden;min-height:0;padding-left:15px}
+.more p{color:var(--quiet);max-width:34em;padding:2px 0 14px}
+.more .picked{color:var(--ink);padding:10px 0 18px}
+.stepnav{display:flex;gap:4px;margin-top:22px;padding-left:15px}
+.stepnav button{width:30px;height:30px;display:grid;place-items:center;color:var(--ink)}
+.stepnav button:disabled{color:var(--track);cursor:default}
+.stepnav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.2}
+.stage{grid-column:5 / span 8;height:min(76vh,720px);min-height:460px}
+
+/* the choosers: a ring, with a gap, round the chosen one; the material itself untouched */
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.swatch{width:34px;height:34px;display:block;flex:none}
+.swatch svg{display:block;width:100%;height:100%}
+.swatch[aria-checked="true"]{outline:1px solid var(--ink);outline-offset:-1px;box-shadow:inset 0 0 0 3px var(--paper)}
+.words-pick{display:flex;flex-wrap:wrap;gap:6px 18px;padding-bottom:16px}
+.words-pick button{color:var(--quiet);text-decoration:underline 1px transparent;text-underline-offset:6px;transition:color .3s var(--ease),text-decoration-color .3s var(--ease)}
+.words-pick button[aria-checked="true"]{color:var(--ink);text-decoration-color:var(--ink)}
+
+/* A: a white panel inset on the ground, so it has an edge without a line */
+.panel{margin-inline:var(--mar);background:var(--paper);padding:clamp(8px,2.4vw,36px);--paper:#fff}
+.panel svg{display:block;width:100%;height:auto}
+
+/* B and D: a turning model, and where you stand */
+.turnwrap{padding-inline:var(--mar)}
+.turnsvg{display:block;width:100%;touch-action:none;cursor:grab;outline:none}
+.turnsvg:active{cursor:grabbing}
+.turnsvg:focus-visible{outline:1.5px solid var(--ink);outline-offset:-3px}
+#turn{height:min(74vh,720px);min-height:460px}
+.stations{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:18px}
+.stations button{color:var(--quiet);text-decoration:underline 1px transparent;text-underline-offset:6px;transition:color .3s var(--ease),text-decoration-color .3s var(--ease)}
+.stations button:hover{color:var(--ink)}
+.stations button[aria-pressed="true"]{color:var(--ink);text-decoration-color:var(--ink)}
+
+/* C: words over a long picture */
+.long{position:relative;margin-inline:var(--mar)}
+.long canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cells{display:grid;gap:var(--gut)}
+.cells.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cells i{display:block;aspect-ratio:9 / 16}
+
+/* D: the picture beside its words */
+.beside{align-items:start}
+.picture{grid-column:1 / span 8}
+.picture .stage{height:min(72vh,680px);min-height:440px}
+.words{grid-column:9 / span 4;display:grid;gap:22px;padding-top:6px}
+.words .lead{font-size:15px;max-width:26em}
+.flip{display:flex;align-items:center;gap:10px;width:max-content;font-size:15px;text-align:left}
+.flip .box{flex:none;width:11px;height:11px;box-shadow:inset 0 0 0 1px var(--ink);transition:background-color .25s var(--ease)}
+.flip[aria-pressed="true"] .box{background:var(--ink)}
+.dial{display:grid;gap:10px;color:var(--quiet)}
+.dial.off{opacity:.4}
+.dial input{-webkit-appearance:none;appearance:none;width:100%;max-width:280px;height:18px;margin:0;background:none;cursor:ew-resize;--v:50%}
+.dial input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(var(--ink),var(--ink)) 0 50% / var(--v) 2px no-repeat,linear-gradient(var(--hair),var(--hair)) 0 50% / 100% 1px no-repeat}
+.dial input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:14px;margin-top:-6px;background:var(--ink);border:0;border-radius:0}
+.dial input::-moz-range-track{height:1px;background:var(--hair)}
+.dial input::-moz-range-progress{height:2px;background:var(--ink)}
+.dial input::-moz-range-thumb{width:2px;height:14px;background:var(--ink);border:0;border-radius:0}
+.dial.off input{cursor:default}
+
+/* the night: the mark, lit like a specimen */
+.specimen{align-items:end}
+.plate{grid-column:1 / span 7;position:relative;background:var(--plate);aspect-ratio:4 / 3}
+.plate canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.about{grid-column:9 / span 4;display:grid;gap:14px;padding-bottom:6px}
+.about h3{font-size:24px;line-height:1.08}
+.about p{max-width:28em;text-wrap:pretty}
+
+
+/* yours: one sentence, said once */
+.ending{padding-inline:var(--mar);text-align:center;padding-top:clamp(12px,3vw,40px)}
+.sentence{font-size:30px;line-height:1.12;letter-spacing:-.01em;max-width:21em;margin:0 auto;min-height:2.3em}
+.ending-acts{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:30px}
+.receipt{margin-top:14px;font-size:12px;color:var(--quiet);min-height:1.4em}
+
+/* the footer: one line of law */
+.foot{background:var(--ground);padding-block:48px 56px}
+.foot .grid{align-items:start;row-gap:24px}
+.foot .brand{grid-column:1 / span 3}
+.law{grid-column:4 / span 6;font-size:12px;line-height:1.45;color:var(--quiet);max-width:62em}
+.foot .link{grid-column:10 / span 3;justify-self:end;font-size:15px}
+
+/* the drawing (as in the reservoir): solids as hulls, loops, dimensions and their figures */
+.hull{fill:var(--paper);stroke:var(--ink);stroke-width:1.35;stroke-linejoin:round}
+.loop{fill:none;stroke:var(--ink);stroke-width:.9;stroke-linejoin:round;stroke-linecap:round}
+.est{stroke-dasharray:5 3.2}
+.dim line,.dim path{fill:none;stroke:var(--ink);stroke-width:.7}
+.dim .ext{stroke-width:.5}
+.dim text,.lbl{font:11px/1 "Paper Mono",ui-monospace,Menlo,monospace;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.cap{font:12px/1 "Switzer",system-ui,sans-serif;fill:var(--ink)}
+.ref{fill:none;stroke:var(--ink);stroke-width:.6;stroke-dasharray:7 3 1.5 3}
+.cross{stroke:var(--ink);stroke-width:.8}
+.thin{fill:none;stroke:var(--ink);stroke-width:.5}
+
+/* narrower screens: one column, the rail above its stage */
+@media (max-width:900px){
+  :root{--bars:104px;--site:54px}
+  .object{height:50px}
+  .label,.statement{grid-column:1 / -1}
+  .statement{margin-top:12px}
+  .rail,.stage,.picture,.words,.plate,.about{grid-column:1 / -1}
+  .rail{padding:0 0 24px}
+  .stage{height:62vh;min-height:380px}
+  .words{padding-top:28px}
+  .about{padding-top:24px}
+  .cells.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .law,.foot .brand,.foot .link{grid-column:1 / -1;justify-self:start}
+  .sentence{font-size:24px}
+}
+@media (max-width:640px){
+  .acts .line{display:none}
+  .chapters{-webkit-mask-image:linear-gradient(to right,#000 78%,transparent);mask-image:linear-gradient(to right,#000 78%,transparent);padding-right:28px}
+  .panel{overflow-x:auto;scrollbar-width:none}
+  .panel::-webkit-scrollbar{display:none}
+  .panel svg{min-width:880px}
+  .figures{gap:22px}
+  .chapters{gap:18px}
+}

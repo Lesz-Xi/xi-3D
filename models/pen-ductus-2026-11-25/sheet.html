@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ductus No. 1 · the sheet</title>
+<style>
+@font-face{font-family:Switzer;src:url(../../kit/fonts/switzer-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--ground:#F8F6F1;--ink:#14161D;--quiet:#6A6964;--line:rgba(20,22,29,.14);--wet:#2B45C8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.45 Switzer,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:40px 40px 8px;max-width:76ch}
+h1{margin:0 0 8px;font-size:30px;font-weight:400;letter-spacing:-.015em}
+header p{margin:0;color:var(--quiet)}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:32px 40px 96px}
+figure{margin:0;position:relative}
+.f3{grid-column:span 3}.f4{grid-column:span 4}.f6{grid-column:span 6}.f12{grid-column:span 12}
+.frame{position:relative;border-top:1px solid var(--line);overflow:hidden}
+.tall .frame{aspect-ratio:3/5}.wide .frame{aspect-ratio:16/7}.sq .frame{aspect-ratio:5/4}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+figcaption{padding:12px 0 0;display:grid;gap:2px}
+figcaption span{color:var(--quiet)}
+.names{position:absolute;inset:0;pointer-events:none}
+.leaders{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.leaders line{stroke:var(--ink);stroke-width:1;opacity:.45}
+.leaders circle{fill:var(--ink)}
+.name{position:absolute;margin:0;transform:translate(-50%,0);text-align:center;white-space:nowrap;display:grid;gap:1px;font-size:14px}
+.name--top{transform:translate(-50%,-100%)}
+.name b{font-weight:400}
+.name span{color:var(--quiet);font-size:13px;max-width:170px;white-space:normal;line-height:1.3}
+.dim{position:absolute;margin:0;transform:translate(-50%,-50%);font-size:12px;color:var(--ink);background:var(--ground);padding:0 4px;white-space:nowrap}
+@media (max-width:900px){.f3,.f4{grid-column:span 6}.f6{grid-column:span 12}.wide .frame{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ductus No. 1, from its figures</h1>
+  <p>One pen, built once in millimetres (model.js), then lit, drawn, uncapped, taken apart and laid on the desk. Every frame below is that one model seen again: nothing is redrawn by hand. A sketch to judge the geometry and the line before any of it goes into the page.</p>
+</header>
+<main id="sheet"></main>
+<script src="../../kit/three.bundle.js"></script>
+<script src="../../kit/core.js"></script>
+<script src="model.js"></script>
+<script src="view.js"></script>
+<script>
+'use strict';
+(() => {
+  const M = window.MODEL, T = THREE, main = document.getElementById('sheet');
+  const V = Object.fromEntries(M.VIEWS.map((v) => [v.key, v]));
+  const FRAMES = [
+    { id: 'lit', cls: 'f3 tall', view: 'front', mode: 'render', t: 'Lit', d: 'Ebonite and steel under one lamp. The ends are true domes; the band stands 0.1 mm proud.' },
+    { id: 'blot', cls: 'f3 tall', view: 'front', mode: 'render', blot: 0.46, t: 'The blot', d: 'One plane across the pen: lit below it, drawn above it, and wet only where it cuts the pen.' },
+    { id: 'drawn', cls: 'f3 tall', view: 'front', mode: 'drawing', t: 'Drawn', d: 'The same model as its line: outline, the band, the clip, the lip. Nothing hidden shows.' },
+    { id: 'side', cls: 'f3 tall', view: 'side', mode: 'drawing', t: 'From the side', d: 'The clip in profile: sprung off the cap, its ball resting on it.' },
+    { id: 'open', cls: 'f6 sq', view: 'open', mode: 'drawing', t: 'Uncapped', d: 'The cap lifted along the axis: the nib, the feed under it, the section, the cap\'s bore.' },
+    { id: 'nib', cls: 'f6 sq', view: 'nib', mode: 'render', t: 'The nib', d: 'A plate bent to the feed, slit to its breather hole, ground to an edge 1.1 mm wide.' },
+    { id: 'apart', cls: 'f12 wide', view: 'apart', mode: 'drawing', names: true, t: 'Its seven parts', d: 'On one axis, in the order they go together. Each name stands clear of its part, on a leader.' },
+    { id: 'apart-lit', cls: 'f12 wide', view: 'apart', mode: 'render', t: 'Its seven parts, lit', d: 'The same pose, lit.' },
+    { id: 'desk', cls: 'f6 sq', view: 'desk', mode: 'drawing', t: 'On the desk', d: 'The whole desk inside the frame, drawn with its hidden lines hidden: the lamp, the ink, the pen on a sheet of A5.' },
+    { id: 'plan', cls: 'f6 sq', view: 'plan', mode: 'drawing', dims: true, t: 'The desk in plan', d: 'From straight above, as an architect draws a room: the pen is larger, measured, and nothing leaves the frame.' },
+  ];
+  const made = [], MID_S = (M.F.CAP_TOP + M.F.BARREL[1]) / 2;
+  function poseOf(v) {
+    if (v.desk) return M.pose({ cap: 'on', lay: M.lying(-28, 34, 0.42) });
+    return M.pose({ ...v.pose, lay: v.pose && v.pose.across ? M.across() : null });
+  }
+  // the view that holds everything in the frame, with a margin: the model's box seen from where the view stands
+  function fit(pen, v, w, h, pad) {
+    const ya = XI3D.rad(v.yaw), pa = XI3D.rad(v.pitch), dir = new T.Vector3(Math.sin(ya) * Math.cos(pa), Math.sin(pa), Math.cos(ya) * Math.cos(pa));
+    const right = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), dir).normalize(), up = new T.Vector3().crossVectors(dir, right).normalize();
+    const b = new T.Box3(); pen.stage.root.updateMatrixWorld(true);
+    for (const m of pen.stage.root.children) b.expandByObject(m);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const p = new T.Vector3(x, y, z), u = p.dot(right), q = p.dot(up); x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, q); y1 = Math.max(y1, q); }
+    const c = right.clone().multiplyScalar((x0 + x1) / 2).add(up.clone().multiplyScalar((y0 + y1) / 2)).add(dir.clone().multiplyScalar(b.getCenter(new T.Vector3()).dot(dir)));
+    const half = Math.max((y1 - y0) / 2, ((x1 - x0) / 2) * (h / w)) * (1 + pad);
+    return { yaw: v.yaw, pitch: v.pitch, target: [c.x, c.y, c.z], half };
+  }
+  for (const f of FRAMES) {
+    const fig = document.createElement('figure'); fig.className = f.cls; fig.id = f.id;
+    fig.innerHTML = '<div class="frame"><canvas></canvas><div class="names"></div></div><figcaption><b style="font-weight:400">' + f.t + '</b><span>' + f.d + '</span></figcaption>';
+    main.appendChild(fig);
+    const canvas = fig.querySelector('canvas'), v = V[f.view];
+    const pen = penStage(canvas, { desk: !!v.desk });
+    pen.place(poseOf(v));
+    made.push({ f, v, fig, canvas, pen, names: fig.querySelector('.names') });
+  }
+  function dims(pen, host) {
+    // the pen's length beside it, and the sheet's two sides: lines in the drawing, figures on the page
+    const lay = M.lying(-28, 34, 0.42), P = (s, out, z) => new T.Vector3(out, M.Y(s), z).applyMatrix4(lay);
+    const off = 30, a = P(M.F.CAP_TOP, off, 6.6), b = P(M.F.BARREL[1], off, 6.6), segs = [[a.toArray(), b.toArray()]];
+    for (const s of [M.F.CAP_TOP, M.F.BARREL[1]]) segs.push([P(s, 12, 6.6).toArray(), P(s, off + 6, 6.6).toArray()]);
+    pen.lines(segs);
+    return () => {
+      host.textContent = '';
+      const xy = pen.stage.onPage(P(MID_S, off + 16, 6.6).toArray());
+      const el = document.createElement('p'); el.className = 'dim'; el.textContent = M.F.CAPPED + ' mm'; el.style.left = xy[0] + 'px'; el.style.top = xy[1] + 'px'; host.appendChild(el);
+    };
+  }
+  function paint() {
+    for (const m of made) {
+      const w = m.canvas.clientWidth, h = m.canvas.clientHeight;
+      if (!w || !h) continue;
+      const after = m.f.dims && !m.dimmed ? (m.dimmed = dims(m.pen, m.names)) : m.dimmed;
+      const view = m.f.view === 'apart' || m.f.view === 'open' || m.v.desk ? fit(m.pen, m.v, w, h, m.f.names ? 0.16 : 0.1) : { yaw: m.v.yaw, pitch: m.v.pitch, target: m.v.target || M.FRAME.target, half: m.v.half || M.FRAME.half };
+      m.pen.draw(view, w, h, { mode: m.f.mode, blot: m.f.blot === undefined ? null : m.f.blot, lamp: [-view.half * 0.5, view.half * 0.7, view.half * 0.9, m.f.mode === 'render' ? 5200 * Math.pow(view.half / 82, 2) : 0] });
+      if (m.f.names) penNames(m.names, m.pen);
+      if (after) after();
+    }
+  }
+  paint();
+  let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 120); });
+  window.__sheet = { made, paint };
+  document.documentElement.classList.add('ready');
+})();
+</script>
+</body>
+</html>

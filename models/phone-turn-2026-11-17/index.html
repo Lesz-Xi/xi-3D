@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn · Odysxi</title>
+<meta name="description" content="Turn: a phone drawn from its figures in millimetres, then lit, and chosen part by part.">
+<!--
+  Turn — a landing page template by Odysxi.
+  Its engine (engine.js) is cut from reservoir/index.html, the sketch it was drawn from, kept whole.
+  Direction: after the operator's Polestar boards (Layout structures, Design system) and the XI Polestar principle:
+  the taste and the structures, never the identity. No mark, name, typeface, colour or words of Polestar's are used.
+  Figures: Apple's accessory dimensional drawing for this phone (the numbers only). Linework, paints, materials, light,
+  layout and words are ours. Credits are in the footer and README.md.
+-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 242'%3E%3Cpath d='M110 170L110 10A110 160 0 0 0 0 170ZM122 170L122 50A118 120 0 0 1 240 170ZM0 184H240L216 232H24Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#look">Skip to a closer look</a>
+
+<header class="bars">
+  <div class="site">
+    <a class="brand" href="#top" aria-label="Odysxi, to the top">
+      <svg class="sail" viewBox="0 0 240 242" aria-hidden="true"><path d="M110 170L110 10A110 160 0 0 0 0 170ZM122 170L122 50A118 120 0 0 1 240 170ZM0 184H240L216 232H24Z"/></svg>
+      <span class="wordmark">odysxi</span>
+    </a>
+  </div>
+  <nav class="object" aria-label="Turn">
+    <ul class="chapters">
+      <li><a href="#top" data-for="top">Turn</a></li>
+      <li><a href="#look" data-for="look">Closer look</a></li>
+      <li><a href="#drawing" data-for="drawing">Drawing</a></li>
+      <li><a href="#light" data-for="light">Light</a></li>
+      <li><a href="#mark" data-for="mark">Mark</a></li>
+      <li><a href="#yours" data-for="yours">Yours</a></li>
+    </ul>
+    <div class="acts">
+      <a class="btn line" href="reservoir/index.html">The sketch</a>
+      <a class="btn fill" href="#look" data-open="paint">Make yours <svg class="arw" viewBox="0 0 14 10" aria-hidden="true"><path d="M0 5H12M8 1l4 4-4 4"/></svg></a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- Hero: one picture to the edges; the name small in its corner, and its figures -->
+  <section class="film" id="top" data-chapter="top" aria-label="Turn">
+    <canvas id="hero-gl" aria-hidden="true"></canvas>
+    <div class="hero-surface" id="hero-surface"></div>
+    <div class="nameplate">
+      <h1>Turn</h1>
+      <p class="said">Drawn from its figures in millimetres, then lit.</p>
+      <dl class="figures">
+        <div><dt>Wide</dt><dd>71.85 mm</dd></div>
+        <div><dt>Tall</dt><dd>150.01 mm</dd></div>
+        <div><dt>Deep</dt><dd>8.75 mm</dd></div>
+      </dl>
+    </div>
+    <p class="gone" id="hero-note" hidden>No light here: this browser gave no WebGL. The drawing below is the same phone.</p>
+  </section>
+
+  <!-- A closer look: the rail and the stage -->
+  <section class="ch paper" id="look" data-chapter="look">
+    <div class="head grid">
+      <h2 class="label">A closer look</h2>
+      <div class="statement">
+        <p class="st">Open a line, and the phone turns to the part you asked about. A choice is clearer when the object answers it.</p>
+        <p class="fine">Six lines, one stage. The gesture comes from Apple's closer look; the rows, the words and the poses are ours.</p>
+      </div>
+    </div>
+    <div class="railstage grid">
+      <div class="rail" id="look-rail"></div>
+      <div class="stage filmstack" id="look-stage">
+        <canvas id="look-gl" aria-hidden="true"></canvas>
+        <svg id="look-svg" class="off" role="img" aria-label="The phone, turned and brought close for the line that is open"></svg>
+        <p class="gone" id="look-note" hidden>No light here: this browser gave no WebGL.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- A · Flat sheet: the drawing on a panel, inset on the ground -->
+  <section class="ch ground" id="drawing" data-chapter="drawing">
+    <div class="head grid">
+      <h2 class="label">A · Flat sheet</h2>
+      <div class="statement">
+        <p class="st">Everything on this page began as one model in millimetres. Draw it once, and every view after it is the same promise kept.</p>
+        <p class="fine">Figures read from Apple's accessory drawing for this phone; the linework is ours, in the manner of Enes Ozturk's dimensional-drawing (MIT). Dashed outlines are scaled from that drawing, which gives them no figure.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <svg id="sheet" viewBox="0 0 1720 1090" role="img" aria-label="Dimensional drawing of the phone: left side, front, right side and back, with the corner and edge profiles"></svg>
+    </div>
+  </section>
+
+  <!-- B · Turning model -->
+  <section class="ch paper" data-chapter="drawing">
+    <div class="head grid">
+      <h2 class="label">B · Turning model</h2>
+      <div class="statement">
+        <p class="st">A drawing that turns must keep its word from every side: an edge hidden from you stays hidden, at any angle.</p>
+        <p class="fine">Each part is its own outline, laid back to front. Drag it, use the arrow keys, or choose a side.</p>
+      </div>
+    </div>
+    <div class="turnwrap">
+      <svg id="turn" class="turnsvg" tabindex="0" role="img" aria-label="The same model, turning. Drag, or use the arrow keys."></svg>
+      <div class="stations" data-for="turn" role="group" aria-label="Side">
+        <button type="button" data-yaw="0" data-pitch="0">Front</button>
+        <button type="button" data-yaw="-90" data-pitch="0">Right</button>
+        <button type="button" data-yaw="180" data-pitch="0">Back</button>
+        <button type="button" data-yaw="90" data-pitch="0">Left</button>
+        <button type="button" data-yaw="-142" data-pitch="24">Three-quarter</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- C · Rendered sheet: words over a long picture -->
+  <section class="ch ground" id="light" data-chapter="light">
+    <div class="head grid">
+      <h2 class="label">C · Rendered sheet</h2>
+      <div class="statement">
+        <p class="st">The light reads the same model the drawing does: surfaces where the drawing reads edges. Laid over each other, the two disagree by less than half a pixel.</p>
+        <p class="fine">Four views under a studio drawn in code. No photograph, no image file.</p>
+      </div>
+    </div>
+    <div class="long" id="c-host">
+      <canvas id="c-gl" aria-hidden="true"></canvas>
+      <div class="cells four" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="gone" id="c-note" hidden>No light here: this browser gave no WebGL.</p>
+    </div>
+  </section>
+
+  <!-- D · Rendered, turning: the picture beside its words -->
+  <section class="ch paper" data-chapter="light">
+    <div class="head grid">
+      <h2 class="label">D · Rendered, turning</h2>
+      <div class="statement">
+        <p class="st">Light is optics, not paint. Nothing is laid on the mark: its edges show the lamp because they reflect it.</p>
+        <p class="fine">Your pointer carries the lamp; a drag turns the phone. With the lamp off, the mark keeps a light of its own.</p>
+      </div>
+    </div>
+    <div class="beside grid">
+      <div class="picture">
+        <div class="stage filmstack" id="d-stage">
+          <canvas id="d-gl" aria-hidden="true"></canvas>
+          <svg id="d-svg" class="turnsvg off" tabindex="0" role="img" aria-label="The rendered phone, turning. Drag, or use the arrow keys; the pointer carries the lamp."></svg>
+          <p class="gone" id="d-note" hidden>No light here: this browser gave no WebGL.</p>
+        </div>
+        <div class="stations" data-for="d" role="group" aria-label="Side">
+          <button type="button" data-yaw="0" data-pitch="0">Front</button>
+          <button type="button" data-yaw="-90" data-pitch="0">Right</button>
+          <button type="button" data-yaw="180" data-pitch="0">Back</button>
+          <button type="button" data-yaw="90" data-pitch="0">Left</button>
+          <button type="button" data-yaw="-142" data-pitch="24">Three-quarter</button>
+        </div>
+      </div>
+      <div class="words" id="d-words"></div>
+    </div>
+  </section>
+
+  <!-- The night: the mark, lit like a specimen -->
+  <div class="night">
+    <!-- E · The mark, close: one specimen -->
+    <section class="ch" id="mark" data-chapter="mark">
+      <div class="head grid">
+        <h2 class="label">E · The mark, close</h2>
+        <div class="statement">
+          <p class="st">Turn's edges are rounded, so each catches the lamp only where it faces it. Move the light, and it runs round the quarters one by one.</p>
+          <p class="fine">After a clip of light running a flower's edges, petal by petal. The mechanism is ours.</p>
+        </div>
+      </div>
+      <div class="specimen grid">
+        <div class="plate" id="e-plate">
+          <canvas id="e-gl" role="img" aria-label="The Turn mark as a polished inlay on dark glass. Move the pointer over it: the pointer is the lamp."></canvas>
+          <p class="gone" id="e-note" hidden>No light here: this browser gave no WebGL2.</p>
+        </div>
+        <div class="about">
+          <h3>Turn</h3>
+          <p>Four quarter-discs, each a quarter-turn from the last, 16.32 mm across and 95.30 mm from the top: the place the drawing keeps for a maker's mark.</p>
+          <p class="quiet" id="e-light"></p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Yours: the ending -->
+  <section class="ch band" id="yours" data-chapter="yours">
+    <div class="head grid">
+      <h2 class="label">Yours</h2>
+      <div class="statement">
+        <p class="st">A choice needs an ending. Your phone, said once, and kept in the page's address so it opens again as you left it.</p>
+      </div>
+    </div>
+    <div class="ending">
+      <p class="sentence" id="yours-sentence" aria-live="polite"></p>
+      <div class="ending-acts">
+        <button type="button" class="btn line" id="copy-link">Copy link</button>
+        <a class="link" href="#look" data-open="paint">Change it <svg class="arw" viewBox="0 0 14 10" aria-hidden="true"><path d="M0 5H12M8 1l4 4-4 4"/></svg></a>
+      </div>
+      <p class="receipt" id="copy-receipt" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="grid">
+    <a class="brand" href="#top" aria-label="Odysxi, to the top"><svg class="sail" viewBox="0 0 240 242" aria-hidden="true"><path d="M110 170L110 10A110 160 0 0 0 0 170ZM122 170L122 50A118 120 0 0 1 240 170ZM0 184H240L216 232H24Z"/></svg><span class="wordmark">odysxi</span></a>
+    <p class="law">Turn is a study by Odysxi. Its figures are read from Apple's accessory dimensional drawing for this phone; nothing of Apple's drawing, name or mark is ours to use, and none is used as ours. The linework, paints, materials, light, layout and words are ours. Drawing manner after Enes Ozturk's dimensional-drawing (MIT). three.js (MIT). Switzer by the Indian Type Foundry. Paper Mono by Paper (OFL).</p>
+    <a class="link" href="reservoir/index.html">The sketch it came from <svg class="arw" viewBox="0 0 14 10" aria-hidden="true"><path d="M0 5H12M8 1l4 4-4 4"/></svg></a>
+  </div>
+</footer>
+
+<script src="assets/vendor/three.bundle.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

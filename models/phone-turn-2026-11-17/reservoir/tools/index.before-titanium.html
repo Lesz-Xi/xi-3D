@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPhone 17 Pro · dimensional drawing, a sketch</title>
+<!--
+  A sketch, outside the Lab. One model in millimetres; the flat sheet and the turning model
+  are both drawn from it by the same code.
+
+  Figures: Apple's accessory dimensional drawing for this phone (the numbers only, each read
+  from the sheet named beside it below). The linework is ours; nothing of Apple's drawing or
+  its marks is reproduced.
+  Manner: after dimensional-drawing by Enes Ozturk (MIT), github.com/enesozturk/dimensional-drawing.
+  The gesture only: one dense monochrome sheet, measured and labelled. None of its code is used.
+-->
+<style>
+@font-face{font-family:"Paper Mono";src:url("PaperMono-VF.ttf") format("truetype");font-weight:100 900;font-display:swap}
+:root{--paper:#efe7d8;--ink:#2a231b;--soft:rgba(42,35,27,.62);--rule:rgba(42,35,27,.2);color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:15px/1.5 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;padding:28px 32px 64px;-webkit-font-smoothing:antialiased}
+h1{font-size:15px;font-weight:500;margin:0}
+.lede{margin:2px 0 26px;color:var(--soft);max-width:72ch}
+section{margin:0 0 34px}
+.bar{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin:0 0 8px}
+h2{font-size:15px;font-weight:500;margin:0}
+.frame{border:1px solid var(--rule);background:var(--paper);overflow-x:auto}
+.frame svg{display:block}
+#sheet{width:100%;min-width:1180px;height:auto}
+.turn{width:100%;height:min(82vh,860px);min-height:650px;touch-action:none;cursor:grab;outline:none}
+.turn:active{cursor:grabbing}
+.turn:focus-visible{outline:1.5px solid var(--ink);outline-offset:-3px}
+/* a render with the drawing over it: the lines multiply onto the render, and the solids' white fills still hide what is behind them */
+.stack{position:relative;isolation:isolate;background:var(--paper)}
+.stack canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stack>svg{position:relative;mix-blend-mode:multiply}
+.stack .hull{fill:#fff}
+/* over a render the figures' knockout is white too: white multiplies to nothing, yet still covers the lines beneath it */
+.stack .dim text{stroke:#fff}
+.stack>svg.off>g{visibility:hidden}
+/* on a dark paint the ink is light, so the lines screen onto the render and the solids' fills are black */
+:root[data-ink="light"] .stack>svg{mix-blend-mode:screen}
+:root[data-ink="light"] .stack .hull{fill:#000}
+:root[data-ink="light"] .stack .dim text{stroke:#000}
+/* the cards: a paint chart, as a car's configurator has one; white whatever the paint */
+.cards{position:absolute;left:14px;top:14px;z-index:2;display:flex;flex-direction:column;gap:10px;width:206px}
+.card{background:#fff;color:#141414;padding:16px 18px 15px;border:1px solid rgba(20,20,20,.12)}
+.card h3{margin:0 0 12px;font-size:17px;font-weight:400}
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.swatch{aspect-ratio:1;border:0;border-radius:0;padding:0;cursor:pointer;display:block}
+.swatch svg{display:block;width:100%;height:100%}
+.swatch[aria-checked="true"]{outline:1px solid #6d6d6d;outline-offset:-1px;box-shadow:inset 0 0 0 5px #fff}
+.swatch:focus-visible{outline:2px solid #141414;outline-offset:2px}
+.picked{margin:12px 0 0;font-size:15px}
+.lampswitch{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:12px 0 0;border:0;border-top:1px solid rgba(20,20,20,.12);border-radius:0;background:none;font:inherit;font-size:13px;color:#141414;text-align:left;cursor:pointer}
+.lampswitch .box{flex:none;width:11px;height:11px;border:1px solid #141414}
+.lampswitch[aria-pressed="true"] .box{background:#141414}
+.lampswitch:focus-visible{outline:1.5px solid #141414;outline-offset:3px}
+.dial{display:flex;flex-direction:column;gap:5px;margin-top:10px;font-size:13px;color:rgba(20,20,20,.62)}
+.dial.off{opacity:.36}
+.dial.off input{cursor:default}
+.dial input{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:0;background:none;cursor:ew-resize}
+.dial input::-webkit-slider-runnable-track{height:1px;background:rgba(20,20,20,.4)}
+.dial input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:14px;margin-top:-6.5px;border:0;border-radius:0;background:#141414}
+.dial input::-moz-range-track{height:1px;background:rgba(20,20,20,.4)}
+.dial input::-moz-range-thumb{width:2px;height:14px;border:0;border-radius:0;background:#141414}
+.dial input:focus-visible{outline:1.5px solid #141414;outline-offset:3px}
+.cards.right{left:auto;right:14px}
+.lampswitch+.lampswitch{margin-top:9px;padding-top:0;border-top:0}
+.words{display:grid;grid-template-columns:1fr 1fr;justify-items:start;gap:7px 0;margin-top:13px;padding-top:11px;border-top:1px solid rgba(20,20,20,.12)}
+.words button{font:inherit;font-size:13px;color:rgba(20,20,20,.5);background:none;border:0;border-bottom:1px solid transparent;border-radius:0;padding:0 0 2px;cursor:pointer}
+.words button[aria-checked="true"]{color:#141414;border-bottom-color:#141414}
+.words button:focus-visible{outline:1.5px solid #141414;outline-offset:3px}
+/* the interior, as a sheet and close */
+.sheet7{position:relative;aspect-ratio:1720 / 548;min-width:1180px}
+.sheet7 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pick{position:absolute;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;border:0;border-radius:0;background:none;padding:0 0 15px;font:inherit;font-size:13px;color:var(--soft);cursor:pointer}
+.pick span{padding-bottom:3px;border-bottom:1px solid transparent}
+.pick[aria-checked="true"] span{color:var(--ink);border-bottom-color:var(--ink)}
+.pick:focus-visible,.tile:focus-visible{outline:1.5px solid var(--ink);outline-offset:-3px}
+.tiles{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;max-width:1240px}
+.tiles canvas{position:absolute;left:0;top:0;width:100%;display:block;pointer-events:none}
+.tile{position:relative;border:0;border-radius:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--soft);text-align:left;cursor:crosshair}
+.tile i{display:block;aspect-ratio:1}
+.tile span{display:inline-block;margin-top:8px;padding-bottom:3px;border-bottom:1px solid transparent}
+.tile[aria-checked="true"] span{color:var(--ink);border-bottom-color:var(--ink)}
+#c-stack{min-width:1180px}
+#c-svg{width:100%;height:auto}
+.gone{margin:0;padding:14px 16px;color:var(--soft);font-size:13px;position:absolute;left:0;top:0}
+.stations{display:flex;gap:2px}
+.stations button{font:inherit;font-size:13px;color:var(--ink);background:none;border:1px solid transparent;padding:3px 10px;cursor:pointer}
+.stations button:hover{border-color:var(--rule)}
+.stations button[aria-pressed="true"]{border-color:var(--ink)}
+.stations button:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px}
+.notes{margin:10px 0 0;padding:0;list-style:none;color:var(--soft);font-size:13px;max-width:96ch}
+.notes li{margin:0 0 2px}
+.close{display:grid;grid-template-columns:104px repeat(3,1fr);grid-template-rows:1fr 1fr auto;column-gap:0;max-width:1240px}
+.closeframe{grid-column:2 / 5;grid-row:1 / 3;position:relative;overflow:hidden}
+#e-gl{display:block;width:100%;aspect-ratio:3 / 2;cursor:crosshair;touch-action:none}
+.rowname,.colname{margin:0;font-size:13px;color:var(--soft)}
+.rowname{grid-column:1;align-self:center}
+.colname{grid-row:3;padding-top:8px}
+/* the drawing */
+.hull{fill:var(--paper);stroke:var(--ink);stroke-width:1.35;stroke-linejoin:round}
+.loop{fill:none;stroke:var(--ink);stroke-width:.9;stroke-linejoin:round;stroke-linecap:round}
+.est{stroke-dasharray:5 3.2}
+.dim line,.dim path{fill:none;stroke:var(--ink);stroke-width:.7}
+.dim .ext{stroke-width:.5}
+.dim text,.lbl{font:11px/1 "Paper Mono",ui-monospace,Menlo,monospace;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.cap{font:12px/1 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;fill:var(--ink)}
+.ref{fill:none;stroke:var(--ink);stroke-width:.6;stroke-dasharray:7 3 1.5 3}
+.cross{stroke:var(--ink);stroke-width:.8}
+.thin{fill:none;stroke:var(--ink);stroke-width:.5}
+</style>
+</head>
+<body>
+<h1>iPhone 17 Pro, exterior</h1>
+<p class="lede">One model in millimetres. Everything below is that model: drawn, or lit.</p>
+
+<section>
+  <div class="bar"><h2>A · Flat sheet</h2></div>
+  <div class="frame"><svg id="sheet" viewBox="0 0 1720 1090" role="img" aria-label="Dimensional drawing of the phone: left side, front, right side and back, with the corner and edge profiles"></svg></div>
+  <ul class="notes">
+    <li>Millimetres. The figures are Apple's, read from its accessory drawing for this phone. The linework is ours.</li>
+    <li>Dashed outlines are scaled from that drawing, which gives them no dimension: the camera plateau's outline.</li>
+    <li>Not drawn yet: ports, antenna bands, the inner rings of the lenses. The mark on the back is ours, Turn: it sits in the box Apple's drawing keeps for the maker's mark.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="bar">
+    <h2>B · Turning model</h2>
+    <div class="stations" data-for="turn" role="group" aria-label="View">
+      <button type="button" data-yaw="0" data-pitch="0">Front</button>
+      <button type="button" data-yaw="-90" data-pitch="0">Right</button>
+      <button type="button" data-yaw="180" data-pitch="0">Back</button>
+      <button type="button" data-yaw="90" data-pitch="0">Left</button>
+      <button type="button" data-yaw="-142" data-pitch="24">Three-quarter</button>
+    </div>
+  </div>
+  <div class="frame"><svg id="turn" class="turn" tabindex="0" role="img" aria-label="The same model, turning. Drag, or use the arrow keys."></svg></div>
+</section>
+
+<section>
+  <div class="bar">
+    <h2>C · Rendered sheet</h2>
+    <div class="stations"><button type="button" id="c-lines" aria-pressed="false">Lines</button></div>
+  </div>
+  <div class="frame"><div class="stack" id="c-stack">
+    <canvas id="c-gl" aria-hidden="true"></canvas>
+    <svg id="c-svg" viewBox="0 0 1720 770" role="img" aria-label="The same four views, rendered in beige: left side, front, right side and back"></svg>
+    <p class="gone" id="c-note" hidden>No render here: this browser gave no WebGL. The flat sheet above is the same model.</p>
+  </div></div>
+  <ul class="notes">
+    <li>The envelope is Apple's figures, as above. The finish is ours: the paints (none is Apple's), the bevels, the lens barrels and their glass, the back's glass panel, the mark.</li>
+    <li>The light is a studio drawn in code: no photograph, no image file.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="bar">
+    <h2>D · Rendered, turning</h2>
+    <div class="stations" data-for="d" role="group" aria-label="View">
+      <button type="button" data-yaw="0" data-pitch="0">Front</button>
+      <button type="button" data-yaw="-90" data-pitch="0">Right</button>
+      <button type="button" data-yaw="180" data-pitch="0">Back</button>
+      <button type="button" data-yaw="90" data-pitch="0">Left</button>
+      <button type="button" data-yaw="-142" data-pitch="24">Three-quarter</button>
+    </div>
+    <div class="stations"><button type="button" id="d-lines" aria-pressed="false">Lines</button><button type="button" id="d-self" aria-pressed="true">Plays by itself</button></div>
+  </div>
+  <div class="frame"><div class="stack">
+    <canvas id="d-gl" aria-hidden="true"></canvas>
+    <svg id="d-svg" class="turn" tabindex="0" role="img" aria-label="The rendered model, turning, with the drawing's lines over it. Drag, or use the arrow keys."></svg>
+    <div class="cards" id="d-cards"></div>
+    <div class="cards right" id="d-cards-r"></div>
+    <p class="gone" id="d-note" hidden style="left:auto;right:0">No render here: this browser gave no WebGL. The lines are the same model.</p>
+  </div></div>
+  <ul class="notes">
+    <li>Anodised and Silicone are after what Apple says this phone and its case are made of: an aluminium body, a silicone case. How each answers light is ours; no colour or finish of Apple's is used.</li>
+    <li>Ceramic is the paint fired into a glaze: the paint gives the colour, and its finish says how the glaze was left.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="bar">
+    <h2>E · The mark, close</h2>
+    <div class="stations"><button type="button" id="e-self" aria-pressed="true">Plays by itself</button></div>
+  </div>
+  <div class="close">
+    <p class="rowname" style="grid-row:1">Slate matte</p>
+    <p class="rowname" style="grid-row:2">Ink</p>
+    <div class="frame closeframe"><canvas id="e-gl" role="img" aria-label="The Turn mark as a polished inlay, six times: on matte and on gloss glass, with a hairline of light, with bloom and with a faint spectrum. Move the pointer over it: the pointer is the lamp."></canvas>
+      <p class="gone" id="e-note" hidden>No light here: this browser gave no WebGL2.</p></div>
+    <p class="colname" style="grid-column:2">Hairline</p>
+    <p class="colname" style="grid-column:3">With bloom</p>
+    <p class="colname" style="grid-column:4">With a faint spectrum</p>
+  </div>
+  <ul class="notes">
+    <li>Your pointer is the lamp, in all six at once. The light is the inlay's rounded edge reflecting it: nothing is painted on.</li>
+    <li>The mark's gap is measured from your sheet's picture, not from a vector, so its last decimal is not settled.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="bar"><h2>F · Interior sheet</h2></div>
+  <div class="frame"><div class="sheet7" id="f-sheet" role="radiogroup" aria-label="Interior">
+    <canvas id="f-gl" aria-hidden="true"></canvas>
+    <p class="gone" id="f-note" hidden>No render here: this browser gave no WebGL.</p>
+  </div></div>
+  <ul class="notes">
+    <li>The back, once for each thing its panel can be made of.</li>
+    <li>Six are after cabin materials you brought: a knit, a reconstructed birch, a flax composite, aluminium, steel, ash. Each is drawn in code from how the stuff is made, a colour and a height: no photograph, and nothing of a car maker's.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="bar"><h2>G · The interior, close</h2></div>
+  <div class="tiles" id="g-tiles" role="radiogroup" aria-label="Interior, close"><canvas id="g-gl" aria-hidden="true"></canvas></div>
+  <p class="gone" id="g-note" hidden style="position:static">No render here: this browser gave no WebGL.</p>
+  <ul class="notes">
+    <li>Twenty-six millimetres of each, under the lamp your pointer carries.</li>
+  </ul>
+</section>
+
+<script src="three.bundle.js"></script>
+<script>
+'use strict';
+/* ───────────────────────── 1. The model, in millimetres ─────────────────────────
+   Sheet coordinates, as Apple's drawing has them: x from the left of the front view,
+   y down from the top, z through the thickness (front positive, zero at the middle).
+   Every figure names where it was read. status: 'doc' read from the sheet,
+   'der' derived from documented figures, 'est' scaled from the sheet (drawn dashed). */
+const W = 71.85, L = 150.01, T = 8.75;            // main sheet: product width, length, thickness
+const ZF = T / 2, ZB = -T / 2;
+const GLASS = 1.20;                                // der: (71.85 − 69.45) ÷ 2, and detail B
+const ACTIVE = 2.64;                               // main sheet: housing to display active area
+const CORNER = [[0, 19.43], [0.04, 13.90], [0.92, 8.46], [3.80, 3.80], [8.46, 0.92], [13.90, 0.04], [19.43, 0]]; // detail A
+// detail B, back to front: [inset from the exterior, z]. The sheet prints ±4.38 at the faces; the
+// product thickness is 8.75, so the faces sit at ±4.375. The pairing of its two rows is by order.
+const EDGE = [[3.79, -4.375], [2.35, -4.35], [0.97, -4.01], [0.17, -2.86], [0, -1.44], [0, 0],
+              [0.01, 1.50], [0.15, 2.99], [0.90, 4.24], [1.20, 4.29], [2.61, 4.375]];
+const ISLAND = { cy: 7.99, h: 6.07, x0: 20.76 };   // main sheet; its width is der: 71.85 − 2 × 20.76
+const PLATEAU = { h: 2.55, x0: 4.65, y0: 5.06, y1: 44.33, r: 9.6 }; // h doc; outline est
+const LENS = { r: 8.10, h: 1.88 };                 // detail D: 3× Ø16.20. h: the sheet's arrows span plateau to glass
+// detail D gives the back view's x from its own left, which is the model's right: x = W − value
+const CAMS = [[W - 14.37, 14.37], [W - 32.36, 23.99], [W - 14.37, 33.61]];
+const FLASH = { c: [W - 58.03, 13.82], r: 3.40 }, MIC = { c: [W - 58.03, 23.99], r: 0.525 }, SENSOR = { c: [W - 58.03, 34.16], r: 3.325 };
+const PROUD = 0.45;                                // main sheet: buttons stand 0.45 proud
+const LEFT_BTNS = [{ cy: 34.28, half: 3.45, w: 2.66 }, { cy: 48.43, half: 5.60, w: 2.66 }, { cy: 62.63, half: 5.60, w: 2.66 }];
+const SIDE_BTN = { cy: 55.53, half: 8.85, w: 2.66 };
+const CAM_CTRL = { cy: 98.40, half: 8.55, w: 3.03 };  // flush (0.00)
+const SIM = { cy: 114.19, half: 8.05, w: 2.56 };      // flush (0.00)
+// The mark on the back is ours: Turn. It sits where Apple's sheet keeps a box for the maker's mark,
+// 16.32 wide and centred 95.30 from the top. Four quarter-discs of side a, a gap g between them;
+// g = 0.088 a is measured from the operator's sheet of marks (a picture, not a vector).
+const TURN = { size: 16.32, cy: 95.30 }; TURN.a = TURN.size / 2.088; TURN.g = TURN.a * 0.088;
+
+/* ───────────────────────── 2. Geometry ───────────────────────── */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// centripetal Catmull–Rom through P[1]…P[n−2]; P[0] and P[n−1] only set the end tangents
+function spline(P, per) {
+  const out = [], tj = (t, p, q) => t + Math.sqrt(Math.hypot(q[0] - p[0], q[1] - p[1]));
+  const mix = (p, q, ta, tb, t) => { const k = (t - ta) / (tb - ta); return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
+  for (let i = 0; i + 3 < P.length; i++) {
+    const p0 = P[i], p1 = P[i + 1], p2 = P[i + 2], p3 = P[i + 3];
+    const t0 = 0, t1 = tj(t0, p0, p1), t2 = tj(t1, p1, p2), t3 = tj(t2, p2, p3);
+    for (let k = 0; k < per; k++) {
+      const t = t1 + (t2 - t1) * k / per;
+      const a1 = mix(p0, p1, t0, t1, t), a2 = mix(p1, p2, t1, t2, t), a3 = mix(p2, p3, t2, t3, t);
+      const b1 = mix(a1, a2, t0, t2, t), b2 = mix(a2, a3, t1, t3, t);
+      out.push(mix(b1, b2, t1, t2, t));
+    }
+  }
+  out.push(P[P.length - 2].slice());
+  return out;
+}
+// the body's outline at the widest point of the edge: four corners from detail A's points, joined by straight sides
+const TL = spline([[0, 26], ...CORNER, [26, 0]], 6).map(([x, y]) => [Math.max(0, x), Math.max(0, y)]);
+const OUT = [
+  ...TL,
+  ...TL.map(([x, y]) => [W - x, y]).reverse(),
+  ...TL.map(([x, y]) => [W - x, L - y]),
+  ...TL.map(([x, y]) => [x, L - y]).reverse(),
+];
+const ON = OUT.map((p, i) => {                     // outward normals, sheet coordinates
+  const a = OUT[(i + OUT.length - 1) % OUT.length], b = OUT[(i + 1) % OUT.length];
+  let nx = b[1] - a[1], ny = -(b[0] - a[0]); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+  if (nx * (p[0] - W / 2) + ny * (p[1] - L / 2) < 0) { nx = -nx; ny = -ny; }
+  return [nx, ny];
+});
+const inset = d => OUT.map((p, i) => [p[0] - ON[i][0] * d, p[1] - ON[i][1] * d]);
+const PROF = spline([[5.6, -4.375], ...EDGE, [4.4, 4.375]], 5).map(([d, z]) => [Math.max(0, d), clamp(z, ZB, ZF)]);
+
+// to drawing space: centred, y up
+const M = (x, y, z) => [x - W / 2, L / 2 - y, z];
+const circle = (cx, cy, r, n = 72) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+function stadium(cu, cv, half, w, n = 18) {          // long axis along u
+  const r = w / 2, k = half - r, pts = [];
+  for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + i / n * Math.PI; pts.push([cu + k + Math.cos(a) * r, cv + Math.sin(a) * r]); }
+  for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + i / n * Math.PI; pts.push([cu - k + Math.cos(a) * r, cv + Math.sin(a) * r]); }
+  return pts;
+}
+function rrect(x0, y0, x1, y1, r, n = 14) {
+  const pts = [], c = [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]];
+  for (const [cx, cy, a0] of c) for (let i = 0; i <= n; i++) { const a = (a0 + i / n * 90) * Math.PI / 180; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  return pts;
+}
+// Turn's four quarters as seen on the back: u to the right of the back view, v down, from the mark's centre.
+// Each is the last, a quarter-turn round.
+function turnQuarters(n = 20) {
+  const { a, g } = TURN, c0 = [-g / 2, -g / 2 - a], q = [c0, [c0[0] - a, c0[1]]];
+  for (let i = 1; i <= n; i++) { const t = i / n * Math.PI / 2; q.push([c0[0] - a * Math.cos(t), c0[1] + a * Math.sin(t)]); }
+  const out = []; let cur = q;
+  for (let k = 0; k < 4; k++) { out.push(cur); cur = cur.map(([x, y]) => [-y, x]); }
+  return out;
+}
+const FACE_N = { front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0] };
+const loopZ = (pts2, z, face, o = {}) => ({ pts: pts2.map(([x, y]) => M(x, y, z)), n: FACE_N[face], ...o });
+const loopX = (pts2, x, face, o = {}) => ({ pts: pts2.map(([y, z]) => M(x, y, z)), n: FACE_N[face], ...o });
+// a loop on the body's curved edge carries a normal per point: nr along the outline's normal, nz along z
+const loopEdge = (d, z, nr, nz) => { const l = Math.hypot(nr, nz) || 1; return { pts: inset(d).map(([x, y]) => M(x, y, z)), ns: ON.map(([nx, ny]) => [nx * nr / l, -ny * nr / l, nz / l]) }; };
+const centroid = pts => { const c = [0, 0, 0]; for (const p of pts) { c[0] += p[0]; c[1] += p[1]; c[2] += p[2]; } return c.map(v => v / pts.length); };
+function solid(id, pts, loops, on, o = {}) { return { id, pts, loops, on, c: centroid(pts), kids: [], ...o }; }
+
+const body = solid('body', PROF.flatMap(([d, z]) => inset(d).map(([x, y]) => M(x, y, z))), [
+  loopEdge(0, -1.44, 1, 0), loopEdge(0.01, 1.50, 1, 0),                     // where the edge's flat band ends (detail B)
+  loopEdge(GLASS, 4.29, 4.375 - 4.24, 2.61 - 0.90),                         // the glass's edge
+  loopZ(inset(ACTIVE), ZF, 'front'),                                        // display active area
+  loopZ(inset(3.79), ZB, 'back'),                                           // where the back's flat begins (detail B)
+  loopZ(stadium(W / 2, ISLAND.cy, W / 2 - ISLAND.x0, ISLAND.h), ZF, 'front'),
+  loopX(stadium(CAM_CTRL.cy, 0, CAM_CTRL.half, CAM_CTRL.w), W, 'right'),
+  loopX(stadium(SIM.cy, 0, SIM.half, SIM.w), 0, 'left'),
+  ...turnQuarters().map(q => loopZ(q.map(([u, v]) => [W / 2 - u, TURN.cy + v]), ZB, 'back')),
+], null);
+const ZP = ZB - PLATEAU.h, ZL = ZP - LENS.h;
+const plateauLoop = rrect(PLATEAU.x0, PLATEAU.y0, W - PLATEAU.x0, PLATEAU.y1, PLATEAU.r);
+const plateau = solid('plateau', [...plateauLoop.map(([x, y]) => M(x, y, ZB)), ...plateauLoop.map(([x, y]) => M(x, y, ZP))], [
+  loopZ(plateauLoop, ZP, 'back', { est: true }),
+  loopZ(circle(...FLASH.c, FLASH.r), ZP, 'back'), loopZ(circle(...MIC.c, MIC.r, 24), ZP, 'back'), loopZ(circle(...SENSOR.c, SENSOR.r), ZP, 'back'),
+], FACE_N.back, { est: true });
+body.kids.push(plateau);
+for (const [i, [cx, cy]] of CAMS.entries()) {
+  const c = circle(cx, cy, LENS.r);
+  plateau.kids.push(solid('lens' + i, [...c.map(([x, y]) => M(x, y, ZP)), ...c.map(([x, y]) => M(x, y, ZL))], [loopZ(c, ZL, 'back')], FACE_N.back));
+}
+const button = (id, b, x0, x1, face) => { const s = stadium(b.cy, 0, b.half, b.w); return solid(id, [...s.map(([y, z]) => M(x0, y, z)), ...s.map(([y, z]) => M(x1, y, z))], [loopX(s, x1, face)], FACE_N[face]); };
+LEFT_BTNS.forEach((b, i) => body.kids.push(button('left' + i, b, 0, -PROUD, 'left')));
+body.kids.push(button('side', SIDE_BTN, W, W + PROUD, 'right'));
+
+/* ───────────────────────── 3. Dimensions ─────────────────────────
+   lin: a length between a and b measured along `dir`, its line drawn at `at` on the face's other axis.
+   ord: a position from the datum, as an extension line with its figure at the end.
+   dia: a diameter, on a leader. ref: a detail's dashed circle. */
+const lin = (face, a, b, dir, at, text) => ({ k: 'lin', face, a, b, dir, at, text });
+const ord = (face, p, dir, at, text) => ({ k: 'ord', face, p, dir, at, text });
+const dia = (face, c, r, to, text) => ({ k: 'dia', face, c, r, to, text });
+const ref = (face, c, r, to, text) => ({ k: 'ref', face, c, r, to, text, sheet: true });
+const B = (x, y) => [x, y, ZB];
+const DIMS = [
+  lin('front', [0, 0, ZF], [W, 0, ZF], 'x', -18, '71.85'),
+  lin('front', [0, 0, ZF], [ISLAND.x0, ISLAND.cy, ZF], 'x', -8.5, '20.76'),
+  lin('front', [0, 0, ZF], [ISLAND.x0, ISLAND.cy, ZF], 'y', -9, '7.99'),
+  lin('front', [48, ISLAND.cy - ISLAND.h / 2, ZF], [48, ISLAND.cy + ISLAND.h / 2, ZF], 'y', 57, '6.07'),
+  lin('front', [W, ACTIVE, ZF], [W, L - ACTIVE, ZF], 'y', W + 11, '144.73'),
+  lin('front', [W, GLASS, ZF], [W, L - GLASS, ZF], 'y', W + 24, '147.61'),
+  lin('front', [W, 0, ZF], [W, L, ZF], 'y', W + 37, '150.01'),
+  lin('front', [ACTIVE, L, ZF], [W - ACTIVE, L, ZF], 'x', L + 9, '66.57'),
+  lin('front', [GLASS, L, ZF], [W - GLASS, L, ZF], 'x', L + 18, '69.45'),
+  ref('front', [9, L - 9, ZF], 15, [-12, L - 27, ZF], 'A'),
+
+  lin('left', [0, 0, ZB], [0, 34.28, 0], 'y', -19, '34.28'),
+  lin('left', [0, 0, ZB], [0, 48.43, 0], 'y', -29, '48.43'),
+  lin('left', [0, 0, ZB], [0, 62.63, 0], 'y', -39, '62.63'),
+  lin('left', [0, 0, ZB], [0, 114.19, 0], 'y', -49, '114.19'),
+  lin('left', [0, 34.28 - 3.45, 0], [0, 34.28, 0], 'y', 11, '2× 3.45'),
+  lin('left', [0, 48.43, 0], [0, 48.43 + 5.60, 0], 'y', 11, '4× 5.60'),
+  lin('left', [0, 114.19, 0], [0, 114.19 + 8.05, 0], 'y', 11, '2× 8.05'),
+  lin('left', [0, 67, -1.33], [0, 67, 1.33], 'z', 75, '3× 2.66'),
+  lin('left', [0, 107.3, -1.28], [0, 107.3, 1.28], 'z', 100, '2.56'),
+  ref('left', [0, L - 2, 0], 9, [0, L + 8, 13], 'B'),
+
+  lin('right', [W, 0, ZF], [W, 55.53, 0], 'y', 22, '55.53'),
+  lin('right', [W, 0, ZF], [W, 98.40, 0], 'y', 35, '98.40'),
+  lin('right', [W, 55.53 - 8.85, 0], [W, 55.53, 0], 'y', 10, '2× 8.85'),
+  lin('right', [W, 98.40 - 8.55, 0], [W, 98.40, 0], 'y', 10, '2× 8.55'),
+  lin('right', [W, 63, -1.33], [W, 63, 1.33], 'z', 71, '2.66'),
+  lin('right', [W, 105.6, -1.515], [W, 105.6, 1.515], 'z', 113.5, '3.03'),
+  lin('right', [W, L, ZB], [W, L, ZF], 'z', L + 9, '8.75'),
+  lin('right', [W, 0, ZB], [W, PLATEAU.y0, ZP], 'z', -8.5, '2.55'),
+  lin('right', [W, PLATEAU.y0, ZP], [W, CAMS[0][1] - LENS.r, ZL], 'z', -18, '1.88'),
+
+  ord('back', B(W, 0), 'x', -8, '0'), ord('back', B(...CAMS[0]), 'x', -8, '14.37'), ord('back', B(...CAMS[1]), 'x', -8, '32.36'), ord('back', B(...FLASH.c), 'x', -8, '58.03'),
+  ord('back', B(W, 0), 'y', W + 8, '0'), ord('back', B(...CAMS[0]), 'y', W + 8, '14.37'), ord('back', B(...CAMS[1]), 'y', W + 8, '23.99'), ord('back', B(...CAMS[2]), 'y', W + 8, '33.61'),
+  ord('back', B(...FLASH.c), 'y', -8, '13.82'), ord('back', B(...SENSOR.c), 'y', -8, '34.16'),
+  dia('back', B(...CAMS[2]), LENS.r, [W + 5, 50], '3× Ø16.20'),
+  dia('back', B(...FLASH.c), FLASH.r, [-5, 5], 'Ø6.80'),
+  dia('back', B(...MIC.c), MIC.r, [-5, 26.5], 'Ø1.05'),
+  dia('back', B(...SENSOR.c), SENSOR.r, [-5, 45], 'Ø6.65'),
+  ord('back', B(W / 2 - TURN.size / 2, TURN.cy), 'y', -8, '95.30'),
+  lin('back', [W / 2 + TURN.size / 2, TURN.cy + TURN.size / 2, ZB], [W / 2 - TURN.size / 2, TURN.cy + TURN.size / 2, ZB], 'x', TURN.cy + 15, '16.32'),
+];
+const AX = { x: 0, y: 1, z: 2 }, OTHER = { front: { x: 'y', y: 'x' }, back: { x: 'y', y: 'x' }, left: { y: 'z', z: 'y' }, right: { y: 'z', z: 'y' } };
+const put = (p, axis, v) => { const q = p.slice(); q[AX[axis]] = v; return q; };
+
+/* ───────────────────────── 4. Drawing a view ───────────────────────── */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const f = v => (Math.round(v * 100) / 100).toString();
+function rot(yawDeg, pitchDeg) {
+  const y = yawDeg * Math.PI / 180, p = pitchDeg * Math.PI / 180, c = Math.cos(y), s = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p);
+  return [c, 0, s, sp * s, cp, -sp * c, -cp * s, sp, cp * c];
+}
+const depth = (R, v) => R[6] * v[0] + R[7] * v[1] + R[8] * v[2];
+function hull(P) {                                   // P: flat [x0,y0,x1,y1,…] → convex outline
+  const n = P.length / 2, idx = new Uint32Array(n); for (let i = 0; i < n; i++) idx[i] = i;
+  idx.sort((a, b) => P[a * 2] - P[b * 2] || P[a * 2 + 1] - P[b * 2 + 1]);
+  const cross = (o, a, b) => (P[a * 2] - P[o * 2]) * (P[b * 2 + 1] - P[o * 2 + 1]) - (P[a * 2 + 1] - P[o * 2 + 1]) * (P[b * 2] - P[o * 2]);
+  const h = [];
+  for (let i = 0; i < n; i++) { while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], idx[i]) <= 0) h.pop(); h.push(idx[i]); }
+  const lo = h.length + 1;
+  for (let i = n - 2; i >= 0; i--) { while (h.length >= lo && cross(h[h.length - 2], h[h.length - 1], idx[i]) <= 0) h.pop(); h.push(idx[i]); }
+  h.pop();
+  let d = ''; for (let i = 0; i < h.length; i++) d += (i ? 'L' : 'M') + f(P[h[i] * 2]) + ' ' + f(P[h[i] * 2 + 1]);
+  return d + 'Z';
+}
+
+class View {
+  /* g: an svg group. only: a face name (the flat sheet's views show that face's dimensions),
+     or null (the turning model shows whichever face is turned to you). */
+  constructor(g, only) {
+    this.only = only;
+    this.gs = el('g', {}, g); this.gd = el('g', {}, g);
+    const mk = s => {
+      s.buf = new Float64Array(s.pts.length * 2);
+      s.g = el('g'); s.path = el('path', { class: 'hull' + (s.est ? ' est' : '') }, s.g);
+      for (const l of s.loops) l.path = el('path', { class: 'loop' + (l.est ? ' est' : '') }, s.g);
+      s.kids.forEach(mk);
+    };
+    this.root = structuredCloneSolid(body); mk(this.root);
+    this.dims = DIMS.filter(d => only ? d.face === only : !d.sheet).map(d => this.makeDim(d));
+  }
+  makeDim(d) {
+    const g = el('g', { class: 'dim' }, this.gd), o = { d, g };
+    if (d.k === 'lin') { o.e1 = el('line', { class: 'ext' }, g); o.e2 = el('line', { class: 'ext' }, g); o.l1 = el('path', {}, g); o.l2 = el('path', {}, g); }
+    else if (d.k === 'ord') { o.l1 = el('line', { class: 'ext' }, g); }
+    else if (d.k === 'dia') { o.l1 = el('path', { 'marker-start': 'url(#arr)' }, g); }
+    else if (d.k === 'ref') { o.c = el('circle', { class: 'ref' }, g); o.l1 = el('line', { class: 'ext' }, g); }
+    o.t = el('text', d.k === 'ref' ? { class: 'cap', 'font-size': 17 } : {}, g); o.t.textContent = d.text;
+    o.tw = d.text.length * 6.7;
+    return o;
+  }
+  render(R, s, cx, cy) {
+    const P = v => [cx + s * (R[0] * v[0] + R[1] * v[1] + R[2] * v[2]), cy - s * (R[3] * v[0] + R[4] * v[1] + R[5] * v[2])];
+    const order = [];
+    const walk = node => {
+      const behind = [], ahead = [];
+      for (const k of node.kids) (depth(R, k.on) > 1e-6 ? ahead : behind).push(k);
+      const far = (a, b) => depth(R, a.c) - depth(R, b.c);
+      behind.sort(far).forEach(walk); order.push(node); ahead.sort(far).forEach(walk);
+    };
+    walk(this.root);
+    for (const sld of order) {
+      const b = sld.buf, pts = sld.pts;
+      for (let i = 0; i < pts.length; i++) { const v = pts[i]; b[i * 2] = cx + s * (R[0] * v[0] + R[1] * v[1] + R[2] * v[2]); b[i * 2 + 1] = cy - s * (R[3] * v[0] + R[4] * v[1] + R[5] * v[2]); }
+      sld.path.setAttribute('d', hull(b));
+      for (const l of sld.loops) {
+        let d = '';
+        if (l.n) { if (depth(R, l.n) > 1e-3) { for (let i = 0; i < l.pts.length; i++) { const q = P(l.pts[i]); d += (i ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1]); } d += 'Z'; } }
+        else {                                       // on the curved edge: only the stretches turned to you
+          const n = l.pts.length; let pen = false;
+          for (let i = 0; i <= n; i++) { const j = i % n, vis = depth(R, l.ns[j]) > 1e-3; if (vis) { const q = P(l.pts[j]); d += (pen ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1]); } pen = vis; }
+        }
+        l.path.setAttribute('d', d);
+      }
+      this.gs.appendChild(sld.g);                    // painter's order: far first
+    }
+    for (const o of this.dims) this.drawDim(o, R, s, P);
+  }
+  drawDim(o, R, s, P) {
+    const d = o.d, facing = depth(R, FACE_N[d.face]);
+    const op = this.only ? 1 : clamp((facing - 0.82) / 0.15, 0, 1);
+    o.g.setAttribute('opacity', f(op)); o.g.style.display = op > 0 ? '' : 'none'; if (!op) return;
+    const S = (x, y, z) => P(M(x, y, z)), set = (e, a) => { for (const k in a) e.setAttribute(k, f(a[k])); };
+    const unit = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l, l]; };
+    if (d.k === 'lin') {
+      const other = OTHER[d.face][d.dir];
+      const a = S(...d.a), b = S(...d.b), da = S(...put(d.a, other, d.at)), db = S(...put(d.b, other, d.at));
+      for (const [e, p, q] of [[o.e1, a, da], [o.e2, b, db]]) { const u = unit(p, q); set(e, { x1: p[0] + u[0] * Math.min(3, u[2]), y1: p[1] + u[1] * Math.min(3, u[2]), x2: q[0] + u[0] * 5, y2: q[1] + u[1] * 5 }); }
+      const u = unit(da, db), mid = [(da[0] + db[0]) / 2, (da[1] + db[1]) / 2];
+      if (u[2] > o.tw + 20) {
+        o.l1.setAttribute('d', `M${f(da[0])} ${f(da[1])}L${f(db[0])} ${f(db[1])}`); o.l1.setAttribute('marker-start', 'url(#arr)'); o.l1.setAttribute('marker-end', 'url(#arr)'); o.l2.setAttribute('d', '');
+        set(o.t, { x: mid[0], y: mid[1] + 3.8 }); o.t.setAttribute('text-anchor', 'middle');
+      } else {                                       // too short for its figure: arrows outside, figure beyond
+        o.l1.removeAttribute('marker-start'); o.l1.setAttribute('marker-end', 'url(#arr)'); o.l2.setAttribute('marker-end', 'url(#arr)');
+        o.l1.setAttribute('d', `M${f(da[0] - u[0] * 13)} ${f(da[1] - u[1] * 13)}L${f(da[0])} ${f(da[1])}`);
+        o.l2.setAttribute('d', `M${f(db[0] + u[0] * 13)} ${f(db[1] + u[1] * 13)}L${f(db[0])} ${f(db[1])}`);
+        const horiz = Math.abs(u[0]) > Math.abs(u[1]);
+        if (horiz) { set(o.t, { x: db[0] + u[0] * 18, y: db[1] + 3.8 }); o.t.setAttribute('text-anchor', u[0] > 0 ? 'start' : 'end'); }
+        else { const v = unit(a, da), side = v[0] >= 0 ? 1 : -1; set(o.t, { x: mid[0] + side * 9, y: mid[1] + 3.8 }); o.t.setAttribute('text-anchor', side > 0 ? 'start' : 'end'); }
+      }
+    } else if (d.k === 'ord') {
+      const other = OTHER[d.face][d.dir], p = S(...d.p), q = S(...put(d.p, other, d.at)), u = unit(p, q);
+      set(o.l1, { x1: p[0], y1: p[1], x2: q[0], y2: q[1] });
+      const horiz = Math.abs(u[0]) > Math.abs(u[1]);
+      if (horiz) { set(o.t, { x: q[0] + u[0] * 6, y: q[1] + 3.8 }); o.t.setAttribute('text-anchor', u[0] > 0 ? 'start' : 'end'); }
+      else { set(o.t, { x: q[0], y: q[1] + u[1] * 12 + 3.8 }); o.t.setAttribute('text-anchor', 'middle'); }
+    } else if (d.k === 'dia' || d.k === 'ref') {
+      const c = S(...d.c), to = d.to.length === 3 ? S(...d.to) : S(d.to[0], d.to[1], d.c[2]), u = unit(c, to), rr = d.r * s, e = [c[0] + u[0] * rr, c[1] + u[1] * rr];
+      const dir = to[0] >= c[0] ? 1 : -1;
+      if (d.k === 'dia') o.l1.setAttribute('d', `M${f(e[0])} ${f(e[1])}L${f(to[0])} ${f(to[1])}l${dir * 9} 0`);
+      else { set(o.c, { cx: c[0], cy: c[1], r: rr }); set(o.l1, { x1: e[0], y1: e[1], x2: to[0], y2: to[1] }); }
+      set(o.t, { x: to[0] + dir * (d.k === 'dia' ? 13 : 5), y: to[1] + (d.k === 'dia' ? 3.8 : 6) }); o.t.setAttribute('text-anchor', dir > 0 ? 'start' : 'end');
+    }
+  }
+}
+function structuredCloneSolid(s) {                   // each view keeps its own svg nodes; the points are shared
+  return { ...s, loops: s.loops.map(l => ({ ...l })), kids: s.kids.map(structuredCloneSolid) };
+}
+const defs = svg => { const d = el('defs', {}, svg); const m = el('marker', { id: 'arr', viewBox: '0 0 8 5', refX: 8, refY: 2.5, markerWidth: 8, markerHeight: 5, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' }, d); el('path', { d: 'M0 0L8 2.5L0 5Z', style: 'fill:var(--ink);stroke:none' }, m); };
+
+/* ───────────────────────── 5. A · the flat sheet ───────────────────────── */
+const SHEET = { s: 3.7, top: 128 };
+(function sheet() {
+  const svg = document.getElementById('sheet'); defs(svg);
+  const { s, top } = SHEET, cy = top + s * L / 2;
+  const views = [['left', 90, 262], ['front', 0, 622], ['right', -90, 1084], ['back', 180, 1404]];
+  window.__views = {};
+  for (const [face, yaw, cx] of views) { const v = new View(el('g', {}, svg), face); v.render(rot(yaw, 0), s, cx, cy); window.__views[face] = v; }
+
+  // Detail A: the corner, from detail A's seven points
+  const fan = (nat, gap, lead) => { const out = []; nat.forEach((v, i) => out.push(i ? Math.max(v, out[i - 1] + gap) : v - lead)); return out; };
+  const cross = (g, x, y) => { el('line', { class: 'cross', x1: x - 4, y1: y, x2: x + 4, y2: y }, g); el('line', { class: 'cross', x1: x, y1: y - 4, x2: x, y2: y + 4 }, g); };
+  const label = (g, x, y, t, anchor) => { const e = el('text', { class: 'lbl', x: f(x), y: f(y), 'text-anchor': anchor }, g); e.textContent = t; };
+  {
+    const g = el('g', {}, svg), k = 10.5, ox = 250, oy = 834, X = x => ox + x * k, Y = y => oy + y * k;
+    const pts = [[0, 22], ...TL, [22, 0]];
+    el('path', { class: 'hull', style: 'fill:none', d: pts.map((p, i) => (i ? 'L' : 'M') + f(X(p[0])) + ' ' + f(Y(p[1]))).join('') }, g);
+    const gl = inset(GLASS).slice(0, TL.length); el('path', { class: 'loop', d: [[GLASS, 22], ...gl, [22, GLASS]].map((p, i) => (i ? 'L' : 'M') + f(X(p[0])) + ' ' + f(Y(p[1]))).join('') }, g);
+    const P7 = CORNER.slice().sort((a, b) => a[0] - b[0]);     // the seven points, by rising x
+    const sx = fan(P7.map(p => X(p[0])), 31, 16);
+    P7.forEach((p, i) => { cross(g, X(p[0]), Y(p[1])); el('path', { class: 'thin', d: `M${f(X(p[0]))} ${f(Y(p[1]) - 6)}V${f(oy - 12)}L${f(sx[i])} ${f(oy - 34)}` }, g); label(g, sx[i], oy - 39, p[0].toFixed(2), 'middle'); });
+    const byY = P7.slice().sort((a, b) => a[1] - b[1]), sy = fan(byY.map(p => Y(p[1])), 14.5, 14);
+    byY.forEach((p, i) => { el('path', { class: 'thin', d: `M${f(X(p[0]) - 6)} ${f(Y(p[1]))}H${f(ox - 12)}L${f(ox - 34)} ${f(sy[i])}` }, g); label(g, ox - 38, sy[i] + 3.8, p[1].toFixed(2), 'end'); });
+    const t = el('text', { class: 'cap', x: ox + 120, y: oy + 140 }, g); t.textContent = 'Detail A · corner profile, all four corners';
+  }
+  // Detail B: the edge, from detail B's ten points
+  {
+    const g = el('g', {}, svg), k = 21, ox = 800, oy = 925, X = d => ox + d * k, Y = z => oy - z * k;
+    el('path', { class: 'hull', style: 'fill:none', d: [[6.6, ZB], ...PROF, [6.6, ZF]].map((p, i) => (i ? 'L' : 'M') + f(X(p[0])) + ' ' + f(Y(p[1]))).join('') }, g);
+    el('line', { class: 'ref', x1: X(-0.8), y1: Y(0), x2: X(6.6), y2: Y(0) }, g);
+    const pr = z => (Math.abs(z) > 4.37 ? (z < 0 ? '−4.38' : '4.38') : (z < 0 ? '−' : '') + Math.abs(z).toFixed(2));   // the faces as the sheet prints them
+    const byZ = EDGE.slice().sort((a, b) => b[1] - a[1]), sy = fan(byZ.map(p => Y(p[1])), 14.5, 12);
+    byZ.forEach((p, i) => { cross(g, X(p[0]), Y(p[1])); el('path', { class: 'thin', d: `M${f(X(p[0]) - 6)} ${f(Y(p[1]))}H${f(ox - 16)}L${f(ox - 40)} ${f(sy[i])}` }, g); label(g, ox - 44, sy[i] + 3.8, pr(p[1]), 'end'); });
+    const front = EDGE.filter(p => p[1] > 0), back = EDGE.filter(p => p[1] < 0).sort((a, b) => a[0] - b[0]);
+    const sf = fan(front.map(p => X(p[0])), 33, 0), sb = fan(back.map(p => X(p[0])), 33, 0);
+    front.forEach((p, i) => { el('path', { class: 'thin', d: `M${f(X(p[0]))} ${f(Y(p[1]) - 6)}V${f(Y(ZF) - 14)}L${f(sf[i])} ${f(Y(ZF) - 34)}` }, g); label(g, sf[i], Y(ZF) - 39, p[0].toFixed(2), 'middle'); });
+    back.forEach((p, i) => { el('path', { class: 'thin', d: `M${f(X(p[0]))} ${f(Y(p[1]) + 6)}V${f(Y(ZB) + 14)}L${f(sb[i])} ${f(Y(ZB) + 34)}` }, g); label(g, sb[i], Y(ZB) + 46, p[0].toFixed(2), 'middle'); });
+    const t = el('text', { class: 'cap', x: ox + 190, y: oy + 4 }, g); t.textContent = 'Detail B · edge profile, all sides';
+    const t2 = el('text', { class: 'cap', x: ox + 190, y: oy + 22, style: 'fill:var(--soft)' }, g); t2.textContent = 'front above, back below';
+  }
+})();
+
+/* ───────────────────────── 6. Turning ─────────────────────────
+   One authority over the view at a time: a drag, the keys, or a station you chose.
+   onFrame, when given, is told each view so a render can be drawn under the lines.
+   tick, when given, runs before each frame and says whether it needs another (a lamp still moving). */
+function turntable(svg, buttons, onFrame, tick) {
+  defs(svg);
+  const view = new View(el('g', {}, svg), null);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const st = { yaw: -142, pitch: 24, w: 0, h: 0, raf: 0, anim: null, dragging: false };
+  const norm = a => ((a + 180) % 360 + 360) % 360 - 180;
+  const scale = () => Math.min(st.h / (L + 96), st.w / (W + 150));
+  const draw = now => {
+    st.raf = 0; if (typeof now !== 'number') now = performance.now();
+    if (st.anim) {
+      const k = Math.min(1, (now - st.anim.t0) / st.anim.ms), e = 1 - Math.pow(1 - k, 4);
+      st.yaw = st.anim.y0 + st.anim.dy * e; st.pitch = st.anim.p0 + (st.anim.p1 - st.anim.p0) * e;
+      if (k >= 1) st.anim = null; else ask();
+    }
+    if (!st.w) return;
+    const more = tick ? tick(now) : false;
+    const s = scale(), R = rot(st.yaw, st.pitch);
+    view.render(R, s, st.w / 2, st.h / 2);
+    if (onFrame) onFrame([{ R, s, cx: st.w / 2, cy: st.h / 2 }], st.w, st.h);
+    for (const b of buttons) b.setAttribute('aria-pressed', String(Math.abs(norm(st.yaw - +b.dataset.yaw)) < 0.5 && Math.abs(st.pitch - +b.dataset.pitch) < 0.5));
+    if (more) ask();
+  };
+  const ask = () => { if (!st.raf) st.raf = requestAnimationFrame(draw); };
+  const go = (yaw, pitch, ms = 700) => {
+    const dy = norm(yaw - st.yaw);
+    if (still.matches || ms === 0) { st.anim = null; st.yaw = norm(yaw); st.pitch = pitch; }
+    else st.anim = { t0: performance.now(), ms, y0: st.yaw, dy, p0: st.pitch, p1: pitch };
+    ask();
+  };
+  buttons.forEach(b => b.addEventListener('click', () => go(+b.dataset.yaw, +b.dataset.pitch)));
+  let drag = null;
+  svg.addEventListener('pointerdown', e => { if (e.button) return; st.anim = null; st.dragging = true; drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', e => { if (!drag) return; st.yaw = drag.yaw - (e.clientX - drag.x) * 0.42; st.pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.3, -42, 42); ask(); });
+  const drop = () => {
+    if (!drag) return; drag = null; st.dragging = false;
+    const face = Math.round(st.yaw / 90) * 90;       // let go near a face, and it comes square to you
+    if (Math.abs(st.yaw - face) < 16 && Math.abs(st.pitch) < 14) go(face, 0, 420); else { st.yaw = norm(st.yaw); ask(); }
+  };
+  svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
+  svg.addEventListener('keydown', e => {
+    const k = e.key; if (!k.startsWith('Arrow')) return; e.preventDefault();
+    const face = Math.round(st.yaw / 90) * 90;
+    if (k === 'ArrowLeft') go(face + 90, 0); else if (k === 'ArrowRight') go(face - 90, 0);
+    else go(st.yaw, clamp(Math.round(st.pitch / 12) * 12 + (k === 'ArrowUp' ? 12 : -12), -36, 36), 300);
+  });
+  new ResizeObserver(() => { const r = svg.getBoundingClientRect(); st.w = r.width; st.h = r.height; svg.setAttribute('viewBox', `0 0 ${f(r.width)} ${f(r.height)}`); ask(); }).observe(svg);
+  return { go: (y, p) => go(y, p, 0), state: st, drawNow: draw, ask, scale, view };
+}
+const stationsOf = id => [...document.querySelectorAll(`.stations[data-for="${id}"] button[data-yaw]`)];
+window.__turn = turntable(document.getElementById('turn'), stationsOf('turn'));
+
+/* ───────────────────────── 7. The same model as surfaces ─────────────────────────
+   The drawing reads the model's edges. A render reads its surfaces: the same generators,
+   emitting triangles with normals. What Apple gives no figure for is authored here and
+   named so: the bevels, the lens barrels and their glass, the back's glass panel. */
+class Mesher {
+  constructor() { this.P = []; this.N = []; this.I = []; }
+  v(p, n) { this.P.push(p[0], p[1], p[2]); this.N.push(n[0], n[1], n[2]); return this.P.length / 3 - 1; }
+  tri(a, b, c) {                                     // wound to agree with its normals
+    const P = this.P, N = this.N, ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2];
+    const vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+    const nx = N[a * 3] + N[b * 3] + N[c * 3], ny = N[a * 3 + 1] + N[b * 3 + 1] + N[c * 3 + 1], nz = N[a * 3 + 2] + N[b * 3 + 2] + N[c * 3 + 2];
+    if (cx * nx + cy * ny + cz * nz < 0) this.I.push(a, c, b); else this.I.push(a, b, c);
+  }
+  strip(A, B) { const n = A.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; this.tri(A[i], A[j], B[j]); this.tri(A[i], B[j], B[i]); } }
+  fan(Rg, c) { const n = Rg.length; for (let i = 0; i < n; i++) this.tri(c, Rg[i], Rg[(i + 1) % n]); }
+  geometry() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.N, 3)); g.setIndex(this.I); return g; }
+}
+const loopNormals = pts => { const c = [0, 0]; pts.forEach(p => { c[0] += p[0] / pts.length; c[1] += p[1] / pts.length; }); return pts.map((p, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length]; let nx = b[1] - a[1], ny = -(b[0] - a[0]); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; return nx * (p[0] - c[0]) + ny * (p[1] - c[1]) < 0 ? [-nx, -ny] : [nx, ny]; }); };
+const mid2 = pts => { const c = [0, 0]; pts.forEach(p => { c[0] += p[0] / pts.length; c[1] += p[1] / pts.length; }); return c; };
+// extruded along z (the back's parts) or along x (the buttons)
+const zPlace = (x, y, h) => M(x, y, h), zN = (nx, ny) => [nx, -ny, 0], xPlace = (y, z, h) => M(h, y, z), xN = (ny, nz) => [0, -ny, nz];
+function prism(m, loop, place, nplace, axisN, h0, h1, bevel) {
+  const n2 = loopNormals(loop), hb = h1 - Math.sign(h1 - h0) * bevel;
+  m.strip(loop.map((p, i) => m.v(place(p[0], p[1], h0), nplace(...n2[i]))), loop.map((p, i) => m.v(place(p[0], p[1], hb), nplace(...n2[i]))));
+  const top = loop.map((p, i) => [p[0] - n2[i][0] * bevel, p[1] - n2[i][1] * bevel]);
+  const bn = i => { const q = nplace(...n2[i]), v = [q[0] + axisN[0], q[1] + axisN[1], q[2] + axisN[2]], l = Math.hypot(...v); return v.map(x => x / l); };
+  m.strip(loop.map((p, i) => m.v(place(p[0], p[1], hb), bn(i))), top.map((p, i) => m.v(place(p[0], p[1], h1), bn(i))));
+  const c = mid2(top); m.fan(top.map(p => m.v(place(p[0], p[1], h1), axisN)), m.v(place(c[0], c[1], h1), axisN));
+}
+// a flat face; dome leans its normals outward toward the rim, as a lens's glass curves
+function face(m, loop, place, nplace, axisN, h, dome = 0) {
+  const c = mid2(loop), cs = Math.cos(dome), sn = Math.sin(dome);
+  m.fan(loop.map(p => { const dx = p[0] - c[0], dy = p[1] - c[1], l = Math.hypot(dx, dy) || 1, r = nplace(dx / l, dy / l); return m.v(place(p[0], p[1], h), [axisN[0] * cs + r[0] * sn, axisN[1] * cs + r[1] * sn, axisN[2] * cs + r[2] * sn]); }), m.v(place(c[0], c[1], h), axisN));
+}
+function buildMeshers() {
+  const ms = {}, use = k => ms[k] || (ms[k] = new Mesher()), n = PROF.length, GI = 45;   // PROF[45] is the glass's edge
+  const ring = (m, i) => {
+    const [d, z] = PROF[i], a = PROF[Math.max(i - 1, 0)], b = PROF[Math.min(i + 1, n - 1)], dd = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dd, dz) || 1;
+    return inset(d).map((p, j) => m.v(M(p[0], p[1], z), [dz / l * ON[j][0], -dz / l * ON[j][1], dd / l]));
+  };
+  const cap = (m, i, nz) => { const [d, z] = PROF[i]; m.fan(inset(d).map(p => m.v(M(p[0], p[1], z), [0, 0, nz])), m.v(M(W / 2, L / 2, z), [0, 0, nz])); };
+  { const m = use('frame'); let prev = ring(m, 0); for (let i = 1; i <= GI; i++) { const cur = ring(m, i); m.strip(prev, cur); prev = cur; } cap(m, 0, -1); }
+  { const m = use('glass'); let prev = ring(m, GI); for (let i = GI + 1; i < n; i++) { const cur = ring(m, i); m.strip(prev, cur); prev = cur; } cap(m, n - 1, 1); }
+  const back = [0, 0, -1], e = 0.012;                // faces laid on a surface sit a hair proud of it
+  prism(use('frame'), plateauLoop, zPlace, zN, back, ZB, ZP, 0.5);
+  face(use('back'), rrect(4.3, 50.4, W - 4.3, L - 4.3, 10), zPlace, zN, back, ZB - e);
+  for (const [cx, cy] of CAMS) {
+    prism(use('ring'), circle(cx, cy, LENS.r, 96), zPlace, zN, back, ZP, ZL, 0.45);
+    face(use('dark'), circle(cx, cy, 6.95), zPlace, zN, back, ZL - e);
+    face(use('lens'), circle(cx, cy, 6.3), zPlace, zN, back, ZL - 2 * e, 0.14);
+    face(use('iris'), circle(cx, cy, 3.5), zPlace, zN, back, ZL - 3 * e, 0.22);
+    face(use('pupil'), circle(cx, cy, 1.5, 32), zPlace, zN, back, ZL - 4 * e);
+  }
+  face(use('flash'), circle(...FLASH.c, FLASH.r), zPlace, zN, back, ZP - e, 0.35);
+  face(use('flashCore'), circle(...FLASH.c, 1.5, 32), zPlace, zN, back, ZP - 2 * e);
+  face(use('lens'), circle(...SENSOR.c, SENSOR.r), zPlace, zN, back, ZP - e, 0.1);
+  face(use('pupil'), circle(...MIC.c, MIC.r, 24), zPlace, zN, back, ZP - e);
+  for (const b of LEFT_BTNS) prism(use('frame'), stadium(b.cy, 0, b.half, b.w), xPlace, xN, [-1, 0, 0], 0, -PROUD, 0.15);
+  prism(use('frame'), stadium(SIDE_BTN.cy, 0, SIDE_BTN.half, SIDE_BTN.w), xPlace, xN, [1, 0, 0], W, W + PROUD, 0.15);
+  face(use('ctrl'), stadium(CAM_CTRL.cy, 0, CAM_CTRL.half, CAM_CTRL.w), xPlace, xN, [1, 0, 0], W + e);
+  return ms;
+}
+/* The kit that never changes with the paint: glass, lenses, flash. */
+const KIT = {
+  frame: { color: '#cbc1b1', metalness: 0.55, roughness: 0.44 },
+  ring: { color: '#d3cabb', metalness: 1, roughness: 0.22 },
+  back: { color: '#ddd5c7', metalness: 0, roughness: 0.6, clearcoat: 0, clearcoatRoughness: 0.08 },
+  glass: { color: '#050505', metalness: 0, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.2 },
+  dark: { color: '#1b1915', metalness: 0, roughness: 0.55 },
+  lens: { color: '#07070a', metalness: 0, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.16 },
+  iris: { color: '#101219', metalness: 0, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.2 },
+  pupil: { color: '#020202', metalness: 0, roughness: 0.35 },
+  flash: { color: '#f0e9d8', metalness: 0, roughness: 0.35 },
+  flashCore: { color: '#e6d39b', metalness: 0, roughness: 0.4 },
+  ctrl: { color: '#b4aa9a', metalness: 0, roughness: 0.14, clearcoat: 1 },
+};
+/* A paint is a body colour, a finish, and the page it stands on: the ground takes the paint's family.
+   Beige is ours. The other six are sampled from the operator's six car pictures (each paint from the
+   door panels, each ground the picture's own), and carry our names, not the car maker's. */
+const PAINTS = [
+  { key: 'beige', name: 'Beige', paint: '#cbc1b1', finish: 'satin', ground: '#efe7d8', ink: 'dark' },
+  { key: 'chalk', name: 'Chalk', paint: '#d4d4d4', finish: 'gloss', ground: '#fdfdfc', ink: 'dark' },
+  { key: 'mist', name: 'Mist', paint: '#a9aaac', finish: 'gloss', ground: '#dadada', ink: 'dark' },
+  { key: 'lichen', name: 'Lichen', paint: '#8b8d85', finish: 'gloss', ground: '#a7a89d', ink: 'dark' },
+  { key: 'haze', name: 'Haze matte', paint: '#7b808d', finish: 'matte', ground: '#b9becb', ink: 'dark' },
+  { key: 'slate', name: 'Slate matte', paint: '#3f4447', finish: 'matte', ground: '#5a5a5a', ink: 'light' },
+  { key: 'ink', name: 'Ink', paint: '#111112', finish: 'gloss', ground: '#201f1f', ink: 'light' },
+];
+const FINISH = { matte: { frame: 0.62, back: 0.85, clear: 0 }, satin: { frame: 0.44, back: 0.6, clear: 0 }, gloss: { frame: 0.3, back: 0.42, clear: 0.3 } };
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+const hex = c => '#' + c.map(v => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join('');
+const toward = (h, target, k) => hex(rgb(h).map(v => v + (target - v) * k));
+const LIGHTS = [{ key: 0, name: 'Hairline' }, { key: 1, name: 'With bloom' }, { key: 2, name: 'With a faint spectrum' }];
+
+/* The interior: what the back's panel is made of. A car has a paint outside and a material inside; so has this.
+   Six structures after cabin materials the operator brought (a knit, a reconstructed wood, a flax composite,
+   aluminium, steel, ash). Each is drawn here in code, as a colour and a height, from how the stuff is made:
+   no photograph, no file, and nothing of a car maker's. Glass is the panel as it was.
+   The shell: Anodised and Silicone are after what Apple says this phone and its case are made of
+   (an aluminium unibody; a silicone case with a soft-touch finish). The response only: no colour or finish of Apple's. */
+const hash2 = (x, y, s) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const wrapi = (a, p) => ((a % p) + p) % p;
+// value noise that repeats every px by py cells, so a sheet of it tiles
+const vnoise = (x, y, px, py, s) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = (a, b) => hash2(wrapi(a, px), wrapi(b, py), s); return (w(xi, yi) * (1 - u) + w(xi + 1, yi) * u) * (1 - v) + (w(xi, yi + 1) * (1 - u) + w(xi + 1, yi + 1) * u) * v; };
+const fbm = (x, y, px, py, s, oct = 4) => { let a = 0, f = 1, w = 0.5, t = 0; for (let i = 0; i < oct; i++) { a += w * vnoise(x * f, y * f, px * f, py * f, s + i * 17); t += w; f *= 2; w *= 0.5; } return a / t; };
+// one square of a material: fn(u, v) gives its colour and its height there, both 0 to 1
+function sheet(N, fn, after) {
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
+  const col = mk(), hgt = mk(), cc = col.getContext('2d'), hc = hgt.getContext('2d'), ci = cc.createImageData(N, N), hi = hc.createImageData(N, N), mean = [0, 0, 0];
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i += 4) {
+    const o = fn((x + 0.5) / N, (y + 0.5) / N), h = clamp(o[3], 0, 1) * 255;
+    for (let k = 0; k < 3; k++) { const c = clamp(o[k], 0, 1); ci.data[i + k] = c * 255; mean[k] += c; hi.data[i + k] = h; }
+    ci.data[i + 3] = hi.data[i + 3] = 255;
+  }
+  cc.putImageData(ci, 0, 0); hc.putImageData(hi, 0, 0); if (after) after(cc, hc, N);
+  return { col, hgt, mean: mean.map(v => v / (N * N)) };
+}
+const INNER_DRAW = {
+  // two families of yarn crossing as diamonds, one over the other by turns; the openings fall away dark
+  knit: () => sheet(512, (u, v) => {
+    const a = (u + v) * 8, b = (u - v) * 8, over = (Math.round(a) + Math.round(b)) & 1;
+    const ha = Math.pow(Math.abs(Math.cos(Math.PI * a)), 3) * (over ? 1 : 0.78), hb = Math.pow(Math.abs(Math.cos(Math.PI * b)), 3) * (over ? 0.78 : 1);
+    const t = Math.max(ha, hb) * (0.88 + 0.12 * Math.sin((ha > hb ? b : a) * Math.PI * 10));   // the yarn's own twist, along its run
+    const c = 0.45 + 0.4 * t + 0.05 * (vnoise(u * 96, v * 96, 96, 96, 11) - 0.5);
+    return [c * 0.975, c, c * 1.03, t];
+  }),
+  // thin layers of wood pressed together and cut across: each layer its own tone, a dark line where two meet
+  birch: () => sheet(1024, (u, v) => {
+    const x = u * 128 + (fbm(u * 3, v * 2, 3, 2, 21, 3) - 0.5) * 5, li = Math.floor(x), f = x - li;
+    const t0 = hash2(wrapi(li, 128), 0, 22), t1 = hash2(wrapi(li + 1, 128), 0, 22), t = t0 + (t1 - t0) * f * f * (3 - 2 * f);
+    const seam = Math.pow(Math.abs(Math.cos(Math.PI * x)), 14), fibre = vnoise(u * 520, v * 10, 520, 10, 23);
+    const k = 0.28 + 0.6 * t + 0.16 * (fibre - 0.5) - 0.22 * seam;
+    return [0.33 + 0.38 * k, 0.305 + 0.365 * k, 0.265 + 0.33 * k, 0.5 + 0.3 * (t - 0.5) - 0.3 * seam + 0.14 * (fibre - 0.5)];
+  }),
+  // tows of flax in a two-over, two-under twill: each tow round across its width, its fibres running along it
+  flax: () => sheet(512, (u, v) => {
+    const x = u * 8, y = v * 8, i = Math.floor(x), j = Math.floor(y), up = wrapi(i - j, 4) < 2;
+    const crown = Math.sin(Math.PI * (up ? x - i : y - j)), fibre = up ? fbm(x * 12, y, 96, 8, 61, 3) : fbm(y * 12, x, 96, 8, 62, 3);
+    const k = (0.42 + 0.58 * Math.sqrt(crown)) * (0.78 + 0.44 * fibre) * (up ? 1 : 0.88);
+    return [0.7 * k, 0.645 * k, 0.535 * k, Math.pow(crown, 0.7) * (0.7 + 0.3 * fibre)];
+  }),
+  // cast aluminium, etched: the metal's own grains, each lying its own way, a fine seam between them
+  aluminium: () => {
+    const G = 18, site = (i, j) => [i + 0.15 + 0.7 * hash2(wrapi(i, G), wrapi(j, G), 31), j + 0.15 + 0.7 * hash2(wrapi(i, G), wrapi(j, G), 32)];
+    return sheet(1024, (u, v) => {
+      const x = u * G, y = v * G, xi = Math.floor(x), yi = Math.floor(y); let d1 = 9, d2 = 9, bi = 0, bj = 0, bx = 0, by = 0;
+      for (let j = yi - 1; j <= yi + 1; j++) for (let i = xi - 1; i <= xi + 1; i++) { const s = site(i, j), dx = x - s[0], dy = y - s[1], d = Math.hypot(dx, dy); if (d < d1) { d2 = d1; d1 = d; bi = i; bj = j; bx = dx; by = dy; } else if (d < d2) d2 = d; }
+      const gi = wrapi(bi, G), gj = wrapi(bj, G), tone = hash2(gi, gj, 33), ang = hash2(gi, gj, 34) * Math.PI, ca = Math.cos(ang), sa = Math.sin(ang);
+      const streak = fbm((bx * ca + by * sa) * 3, (by * ca - bx * sa) * 46, 4096, 4096, 35 + gi * 8 + gj, 3);
+      const seam = clamp((d2 - d1) / 0.05, 0, 1), c = (0.66 + 0.2 * (tone - 0.5) + 0.12 * (streak - 0.5)) * (0.86 + 0.14 * seam);
+      return [c * 0.985, c, c * 1.02, (0.5 + 0.4 * (streak - 0.5) + 0.3 * (tone - 0.5)) * (0.7 + 0.3 * seam)];
+    });
+  },
+  // a milled face: the cutter's arcs, one pass over another, and a few pits. One sheet for the whole panel.
+  steel: () => sheet(1536, (u, v) => {
+    const T = 110, a = 0.5 + 0.5 * Math.cos(Math.hypot(u + 0.55, v - 0.3) * T / 0.7 * 2 * Math.PI), b = 0.5 + 0.5 * Math.cos(Math.hypot(u - 1.7, v - 0.75) * T / 0.7 * 2 * Math.PI);
+    const chat = fbm(u * 9, v * 9, 64, 64, 41, 3), fine = vnoise(u * 400, v * 400, 512, 512, 44), line = a * a * 0.75 + b * b * 0.25;
+    const c = 0.36 + 0.09 * line + 0.1 * (chat - 0.5) + 0.03 * (fine - 0.5);
+    return [c * 0.99, c, c * 1.03, 0.25 + 0.55 * line + 0.15 * chat];
+  }, (cc, hc, N) => {
+    for (let n = 0; n < 16; n++) { const x = hash2(n, 1, 45) * N, y = hash2(n, 2, 45) * N, r = 0.8 + 1.6 * hash2(n, 3, 45); for (const [ctx, style] of [[cc, 'rgba(26,26,28,.5)'], [hc, 'rgba(0,0,0,.7)']]) { ctx.fillStyle = style; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } }
+  }),
+  // pale ash, its pores left open: short dark strokes along the grain, crowding where each year's growth began
+  ash: () => {
+    const band = (u, v) => { const x = u * 10 + (fbm(u * 5, v * 3, 5, 3, 51, 3) - 0.5) * 1.2; return x - Math.floor(x); };
+    return sheet(1024, (u, v) => {
+      const early = clamp(1 - band(u, v) / 0.26, 0, 1), fibre = vnoise(u * 360, v * 10, 360, 10, 52), c = 0.875 - 0.035 * early + 0.03 * (fibre - 0.5);
+      return [c * 0.99, c, c * 1.012, 0.72 - 0.08 * early + 0.08 * (fibre - 0.5)];
+    }, (cc, hc, N) => {
+      const mm = N / 48; cc.lineCap = hc.lineCap = 'round';
+      for (let n = 0; n < 9000; n++) {
+        const u = hash2(n, 1, 53), v = hash2(n, 2, 53); if (hash2(n, 3, 53) > (band(u, v) < 0.26 ? 0.75 : 0.06)) continue;
+        const len = (0.4 + 1.4 * hash2(n, 4, 53)) * mm, w = (0.05 + 0.06 * hash2(n, 5, 53)) * mm, al = 0.3 + 0.35 * hash2(n, 6, 53), lean = (hash2(n, 7, 53) - 0.5) * 0.08 * len;
+        for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) {
+          const x = u * N + ox, y = v * N + oy; if (x < -len || x > N + len || y < -len || y > N + len) continue;
+          for (const [ctx, style] of [[cc, `rgba(92,94,98,${al})`], [hc, `rgba(0,0,0,${al})`]]) { ctx.strokeStyle = style; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + lean, y + len); ctx.stroke(); }
+        }
+      }
+    });
+  },
+};
+// tile: how many millimetres one square of the sheet covers
+const INNERS = [
+  { key: 'glass', name: 'Glass' },
+  { key: 'knit', name: 'Knit', tile: 12, rough: 0.9, sheen: 0.5, bump: 1.6 },
+  { key: 'birch', name: 'Birch', tile: 48, rough: 0.66, bump: 1 },
+  { key: 'flax', name: 'Flax', tile: 12, rough: 0.55, clear: 0.6, bump: 1.4 },
+  { key: 'aluminium', name: 'Aluminium', tile: 56, metal: 1, rough: 0.36, bump: 0.6 },
+  { key: 'steel', name: 'Steel', tile: 110, metal: 1, rough: 0.42, bump: 0.5 },
+  { key: 'ash', name: 'Ash', tile: 48, rough: 0.72, bump: 1 },
+];
+const SHELLS = [{ key: 'paint', name: 'Paint' }, { key: 'anodised', name: 'Anodised' }, { key: 'silicone', name: 'Silicone' }, { key: 'ceramic', name: 'Ceramic' }];
+// Ceramic is the paint fired into a glaze: the paint gives the colour, and its finish says how the glaze was left (coat, and how soft the coat is)
+const GLAZE = { gloss: [0.6, 0.1], satin: [0.45, 0.3], matte: [0.2, 0.55] };
+const lum = c => (c[0] + c[1] + c[2]) / 3;
+const glassTone = p => toward(p.paint, 1, lum(rgb(p.paint)) < 0.2 ? 0.02 : 0.07);   // the glass panel, a tone lighter than the metal
+const innerSheet = it => it.sheet || (it.sheet = INNER_DRAW[it.key]());
+const innerMaps = it => {
+  if (!it.maps) {
+    const s = innerSheet(it), tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / it.tile, 1 / it.tile); t.offset.set(0.5, 0.5); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    it.maps = { map: tex(s.col, true), bump: tex(s.hgt, false) };
+  }
+  return it.maps;
+};
+// a few millimetres of a material, as a picture for its swatch
+const chip = (it, mm = 9, px = 132) => { const s = innerSheet(it), N = s.col.width, w = mm / it.tile * N, c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(s.col, (N - w) / 2, (N - w) / 2, w, w, 0, 0, px, px); return c.toDataURL(); };
+// make a material the panel's; answers with the panel's own tone, for the mark that sits on it
+function dressBack(mat, inner, p) {
+  if (inner.key === 'glass') {
+    const F = FINISH[p.finish], tone = glassTone(p);
+    mat.map = null; mat.bumpMap = null; mat.color.set(tone); mat.metalness = 0; mat.roughness = F.back; mat.clearcoat = F.clear; mat.clearcoatRoughness = 0.5; mat.sheen = 0; mat.needsUpdate = true;
+    return rgb(tone);
+  }
+  const t = innerMaps(inner);
+  mat.map = t.map; mat.bumpMap = t.bump; mat.bumpScale = inner.bump; mat.color.set('#ffffff'); mat.metalness = inner.metal || 0; mat.roughness = inner.rough;
+  mat.clearcoat = inner.clear || 0; mat.clearcoatRoughness = 0.3; mat.sheen = inner.sheen || 0; mat.sheenRoughness = 0.6; mat.sheenColor.set('#ffffff'); mat.needsUpdate = true;
+  return inner.sheet.mean;
+}
+// the mark is a polished inlay: darker than a light panel, a little lighter than a dark one, until the lamp is on it
+const markFace = (tone, key, p) => key === 'glass' ? rgb(lum(rgb(p.paint)) < 0.2 ? toward(p.paint, 1, 0.07) : toward(hex(tone), 0, 0.42)) : rgb(lum(tone) < 0.3 ? toward(hex(tone), 1, 0.14) : toward(hex(tone), 0, 0.45));
+
+/* Turn's light, in GLSL, shared by the close study and by the mark on the phone.
+   p and L are millimetres from the mark's centre, as seen on the back (u right, v down); h is the lamp's height. */
+const TURN_GLSL = `
+const float A = ${TURN.a.toFixed(4)}, G = ${TURN.g.toFixed(4)};
+float glint(vec2 v, vec2 n, float off) {             // a rounded edge's reflection of the lamp, at one point of the edge
+  float tang = dot(v, vec2(-n.y, n.x)) + off, along = dot(v, n);
+  return exp(-pow(tang / .13, 2.)) * smoothstep(-.1, .28, along) / pow(1. + dot(v, v), 1.15);
+}
+// one edge: c is its nearest point to this pixel, n its outward normal there
+void edge(vec2 q, vec2 c, vec2 n, vec2 Lq, float h, float mode, float sg, inout float rim, inout vec3 gl, inout vec3 bloom) {
+  float d = length(q - c); vec2 v = (Lq - c) / h;
+  vec3 g = mode > 1.5 ? vec3(glint(v, n, -.055), glint(v, n, 0.), glint(v, n, .055)) : vec3(glint(v, n, 0.));   // a faint spectrum at the reflection's ends
+  float w = exp(-pow(d / sg, 2.));
+  rim = max(rim, w); gl = max(gl, w * g); bloom += exp(-pow(d / 1.1, 2.)) * g;
+}
+void turn(vec2 p, vec2 L, float h, float mode, float sg, out float sd, out float rim, out vec3 gl, out vec3 bloom) {
+  sd = 1e3; rim = 0.; gl = vec3(0.); bloom = vec3(0.); vec2 pi = p, Li = L;
+  for (int i = 0; i < 4; i++) {                      // each quarter is the last, a quarter-turn round
+    // in the top-left cell's own frame the quarter's disc is centred on the cell's top-right corner
+    vec2 c0 = vec2(-G * .5, -G * .5 - A), q = pi - c0, Lq = Li - c0;
+    sd = min(sd, max(length(q) - A, max(q.x, -q.y)));
+    vec2 ca = (q.x <= 0. && q.y >= 0.) ? A * normalize(q) : (distance(q, vec2(-A, 0.)) < distance(q, vec2(0., A)) ? vec2(-A, 0.) : vec2(0., A));
+    edge(q, ca, ca / A, Lq, h, mode, sg, rim, gl, bloom);                                   // the arc
+    edge(q, vec2(0., clamp(q.y, 0., A)), vec2(1., 0.), Lq, h, mode, sg, rim, gl, bloom);    // the upright edge
+    edge(q, vec2(clamp(q.x, -A, 0.), 0.), vec2(0., -1.), Lq, h, mode, sg, rim, gl, bloom);  // the level edge
+    pi = vec2(pi.y, -pi.x); Li = vec2(Li.y, -Li.x);
+  }
+}`;
+/* The studio, drawn in code: soft lights round the camera's axis, tall strips to the sides.
+   The phone turns under it, as on a turntable; the lights and the camera stay. */
+function studio() {
+  const s = new THREE.Scene(), lamp = (w, h, x, y, z, i, t = [1, 0.985, 0.965]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.material.color.setRGB(i * t[0], i * t[1], i * t[2]); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  const room = new THREE.Mesh(new THREE.BoxGeometry(70, 70, 70), new THREE.MeshBasicMaterial({ side: THREE.BackSide })); room.material.color.setRGB(0.5, 0.49, 0.475); s.add(room);
+  lamp(14, 24, -12, 2, 17, 3.0); lamp(14, 24, 12, 2, 17, 3.0);     // either side of the camera
+  lamp(30, 8, 0, 19, 8, 3.6);                                      // above
+  lamp(4, 28, -24, 0, -1, 6.5); lamp(4, 28, 24, 0, -1, 6.5);       // strips
+  lamp(34, 22, 0, 0, -26, 1.1);                                    // behind, for the far edges
+  lamp(44, 44, 0, -22, 0, 0.85);                                   // floor
+  return s;
+}
+const LAMP_Z = 30, LAMP_POWER = 950;                 // the lamp you carry: 30 mm in front of the phone's middle
+// where the lamp rests for a view: up and to the left of the mark, as that view sees it
+const markInView = R => { const m = M(W / 2, TURN.cy, ZB); return [R[0] * m[0] + R[1] * m[1] + R[2] * m[2], R[3] * m[0] + R[4] * m[1] + R[5] * m[2]]; };
+const restLamp = R => { const m = markInView(R); return [m[0] - 12, m[1] + 15, LAMP_Z]; };
+class Stage {
+  constructor(canvas) {
+    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; r.autoClear = false; r.setClearColor(0x000000, 0);
+    this.scene = new THREE.Scene();
+    const pm = new THREE.PMREMGenerator(r); this.env = pm.fromScene(studio(), 0.02).texture; pm.dispose(); this.scene.environment = this.env;
+    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1000); this.cam.position.z = 500;
+    this.model = new THREE.Group(); this.model.matrixAutoUpdate = false; this.scene.add(this.model);
+    const ms = buildMeshers(); this.mats = {};
+    for (const k in ms) { const mat = this.mats[k] = new THREE.MeshPhysicalMaterial(KIT[k]), mesh = new THREE.Mesh(ms[k].geometry(), mat); this.model.add(mesh); if (k === 'back') this.panel = mesh; }
+    { const g = this.panel.geometry, P = g.getAttribute('position'), uv = []; g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); for (let i = 0; i < P.count; i++) uv.push(P.getX(i) - c.x, P.getY(i) - c.y); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); }   // the panel's own millimetres from its middle, for a material's structure
+    this.backs = new Map(); this.p = PAINTS[0]; this.inner = INNERS[0];   // one panel material for each interior this stage has shown
+    this.lamp = new THREE.PointLight(0xffffff, LAMP_POWER, 0, 2); this.scene.add(this.lamp);
+    // the mark: a square of the back's plane that draws Turn's polished face and the lamp on its edges
+    const h = 13, z = ZB - 0.03, quad = new THREE.BufferGeometry();
+    quad.setAttribute('position', new THREE.Float32BufferAttribute([[-h, -h], [h, -h], [h, h], [-h, h]].flatMap(([dx, dy]) => M(W / 2 + dx, TURN.cy + dy, z)), 3)); quad.setIndex([0, 1, 2, 0, 2, 3]);
+    this.mark = new THREE.ShaderMaterial({
+      uniforms: { uLamp: { value: new THREE.Vector2() }, uH: { value: 26 }, uMode: { value: 0 }, uGain: { value: 1 }, uFace: { value: new THREE.Vector3(0.3, 0.3, 0.3) } },
+      vertexShader: `varying vec2 vP; void main(){ vP = vec2(-position.x, ${(L / 2 - TURN.cy).toFixed(3)} - position.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+      fragmentShader: `varying vec2 vP; uniform vec2 uLamp; uniform float uH, uMode, uGain; uniform vec3 uFace;${TURN_GLSL}
+void main(){
+  float sd, rim; vec3 gl, bloom; float h = max(uH, 1.), lit = smoothstep(2., 9., uH) * uGain;   // a lamp behind the phone lights nothing here
+  float sg = max(.13, .6 * length(fwidth(vP)));                                                   // never thinner than the screen can draw
+  turn(vP, uLamp, h, uMode, sg, sd, rim, gl, bloom);
+  vec2 vp = (uLamp - vP) / h; float aa = fwidth(sd), inside = smoothstep(aa, -aa, sd);
+  vec3 col = (uFace + vec3(.55) * exp(-dot(vp, vp) / .045) * lit) * inside + vec3(rim * .07) + gl * 1.3 * lit;
+  if (uMode > .5 && uMode < 1.5) col += min(bloom, vec3(1.5)) * .3 * lit;
+  gl_FragColor = vec4(col, inside);
+}`,
+      transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    });
+    const markMesh = new THREE.Mesh(quad, this.mark); markMesh.renderOrder = 2; this.model.add(markMesh);
+    this.w = this.h = 0; this.lost = false; this.gain = 1; this.markGain = 1;
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; canvas.dispatchEvent(new Event('stage-lost')); });
+  }
+  dress(p, shell, inner) {                            // a paint, what the shell is made of, what the panel is made of; the kit stays
+    const m = this.mats, f = m.frame; this.p = p; this.inner = inner;
+    f.color.set(p.paint); f.metalness = 0.55; f.roughness = FINISH[p.finish].frame; f.sheen = 0; f.clearcoat = 0; f.specularIntensity = 1;
+    if (shell.key === 'anodised') { f.color.set(toward(p.paint, 1, 0.05)); f.metalness = 0.95; f.roughness = 0.5; }   // blasted, then anodised: all metal, no gloss
+    if (shell.key === 'silicone') { f.color.set(toward(p.paint, 0, 0.16)); f.metalness = 0; f.roughness = 0.86; f.sheen = 0.22; f.sheenRoughness = 0.5; f.sheenColor.set(toward(p.paint, 1, 0.25)); }   // soft to the touch: no mirror, a pale bloom toward its edges
+    if (shell.key === 'ceramic') { const g = GLAZE[p.finish]; f.color.set(toward(p.paint, 0, 0.16)); f.metalness = 0; f.roughness = 0.62; f.specularIntensity = 0.3; f.clearcoat = g[0]; f.clearcoatRoughness = g[1]; }   // no metal in it: a dense body under a glaze, so the colour sits deep and the light sits on top. The body itself mirrors little; the glaze does that
+    m.ring.color.set(toward(p.paint, 1, 0.06)); m.ctrl.color.set(toward(p.paint, 0, 0.1));
+    for (const [k, b] of this.backs) b.face = markFace(dressBack(b.mat, INNERS.find(it => it.key === k), p), k, p);
+  }
+  backFor(inner) { let b = this.backs.get(inner.key); if (!b) { b = { mat: new THREE.MeshPhysicalMaterial(KIT.back) }; b.face = markFace(dressBack(b.mat, inner, this.p), inner.key, this.p); this.backs.set(inner.key, b); } return b; }
+  light(mode, gain, markGain) { this.mark.uniforms.uMode.value = mode; this.mark.uniforms.uGain.value = this.markGain = markGain; this.gain = gain; this.lamp.intensity = LAMP_POWER * gain; }
+  draw(views, w, h, lamp, markLamp) {                  // markLamp: where the mark's own light is, when it is not the lamp's
+    if (this.lost || !w || !h) return; const r = this.r;
+    if (w !== this.w || h !== this.h) { r.setSize(w, h, false); this.w = w; this.h = h; }
+    r.clear();
+    for (const v of views) {
+      const { R, s, cx, cy } = v, lp = v.lamp || lamp || restLamp(R), mp = !v.lamp && markLamp || lp, b = this.backFor(v.inner || this.inner);
+      this.panel.material = b.mat; this.mark.uniforms.uFace.value.set(...b.face);
+      this.model.matrix.set(R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0, 0, 0, 0, 1); this.model.matrixWorldNeedsUpdate = true;
+      this.lamp.position.set(lp[0], lp[1], lp[2]);
+      this.lamp.intensity = LAMP_POWER * this.gain * clamp((depth(R, FACE_N.back) + 0.1) / 0.6, 0, 1);   // the lamp is for the back: it fades as the back turns away, so it never puts a dot on the screen's glass
+      const lm = [R[0] * mp[0] + R[3] * mp[1] + R[6] * mp[2], R[1] * mp[0] + R[4] * mp[1] + R[7] * mp[2], R[2] * mp[0] + R[5] * mp[1] + R[8] * mp[2]];   // the mark's light, in the phone's own space
+      this.mark.uniforms.uLamp.value.set(-lm[0], (L / 2 - TURN.cy) - lm[1]); this.mark.uniforms.uH.value = ZB - lm[2];
+      const c = this.cam; c.left = -cx / s; c.right = (w - cx) / s; c.top = cy / s; c.bottom = -(h - cy) / s; c.updateProjectionMatrix();
+      r.clearDepth(); r.render(this.scene, c);
+    }
+  }
+  bounds(views, w, h, lamp, markLamp) {                         // where the render actually put the phone, in css pixels
+    this.draw(views, w, h, lamp, markLamp); const gl = this.r.getContext(), W2 = gl.drawingBufferWidth, H2 = gl.drawingBufferHeight, px = new Uint8Array(W2 * H2 * 4);
+    gl.readPixels(0, 0, W2, H2, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let x0 = W2, y0 = H2, x1 = -1, y1 = -1;
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) if (px[(y * W2 + x) * 4 + 3] > 127) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const k = W2 / w; return [x0 / k, (H2 - 1 - y1) / k, (x1 + 1) / k, (H2 - y0) / k];
+  }
+}
+function makeStage(canvas, note) {                   // a render, or a plain sentence where one can't be made
+  try { if (!window.THREE) throw new Error('three.js did not load'); const s = new Stage(canvas); canvas.addEventListener('stage-lost', () => { note.hidden = false; }); return s; }
+  catch (err) { note.hidden = false; console.warn('No render:', err.message); return null; }
+}
+const linesSwitch = (btn, svg, on) => { const set = v => { btn.setAttribute('aria-pressed', String(v)); svg.classList.toggle('off', !v); }; set(on); btn.addEventListener('click', () => set(btn.getAttribute('aria-pressed') !== 'true')); };
+
+/* What you have chosen, for every frame on the page. */
+const LOOK = { paint: PAINTS[0], shell: SHELLS[0], inner: INNERS[0], mode: 0, gain: 1, on: true, markSelf: true, stages: [], repaint: [] };
+function applyLook() {
+  const p = LOOK.paint, root = document.documentElement.style, light = p.ink === 'light';
+  root.setProperty('--paper', p.ground);              // the paint is the page: the ground and the ink follow it
+  root.setProperty('--ink', light ? '#f1f0ed' : p.key === 'beige' ? '#2a231b' : '#1b1b1c');
+  root.setProperty('--soft', light ? 'rgba(241,240,237,.66)' : 'rgba(27,27,28,.62)');
+  root.setProperty('--rule', light ? 'rgba(241,240,237,.24)' : 'rgba(27,27,28,.2)');
+  document.documentElement.dataset.ink = p.ink;
+  const power = LOOK.on ? LOOK.gain : 0;              // the lamp off is the lamp at nothing: the studio's own light stays
+  const markPower = LOOK.on || LOOK.markSelf ? LOOK.gain : 0;   // the mark can keep its light when the lamp is off
+  for (const s of LOOK.stages) { s.dress(p, LOOK.shell, LOOK.inner); s.light(LOOK.mode, power, markPower); }
+  if (window.__e) window.__e.gain(markPower);
+  LOOK.repaint.forEach(fn => fn());
+}
+
+/* ───────────────────────── 8. C · the sheet, rendered ───────────────────────── */
+(function renderedSheet() {
+  const svg = document.getElementById('c-svg'), canvas = document.getElementById('c-gl'), stack = document.getElementById('c-stack'); defs(svg);
+  const { s, top } = SHEET, cy = top + s * L / 2, list = [['left', 90, 262], ['front', 0, 622], ['right', -90, 1084], ['back', 180, 1404]];
+  for (const [face, yaw, cx] of list) new View(el('g', {}, svg), face).render(rot(yaw, 0), s, cx, cy);
+  linesSwitch(document.getElementById('c-lines'), svg, false);
+  const stage = makeStage(canvas, document.getElementById('c-note')); if (!stage) return;
+  const views = k => list.map(([, yaw, cx]) => ({ R: rot(yaw, 0), s: s * k, cx: cx * k, cy: cy * k }));
+  const paint = () => { const r = stack.getBoundingClientRect(); stage.draw(views(r.width / 1720), r.width, r.height); };
+  new ResizeObserver(paint).observe(stack);
+  LOOK.stages.push(stage); LOOK.repaint.push(paint);
+  window.__c = { stage, paint };
+})();
+
+/* ───────────────────────── 9. D · rendered, turning ─────────────────────────
+   Hover carries the lamp; a drag turns the phone. Let go of the lamp and it comes back to rest. */
+function card(host, title, items, picked, onPick) {
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML = `<h3>${title}</h3><div class="swatches" role="radiogroup" aria-label="${title}"></div><p class="picked" aria-live="polite"></p>`;
+  const grid = c.querySelector('.swatches'), name = c.querySelector('.picked');
+  const set = (i, fire) => { btns.forEach((b, j) => { b.setAttribute('aria-checked', String(i === j)); b.tabIndex = i === j ? 0 : -1; }); name.textContent = items[i].name; if (fire) onPick(items[i]); };
+  const btns = items.map((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', it.name); it.draw(b); b.addEventListener('click', () => set(i, true)); grid.appendChild(b); return b; });
+  grid.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 3, ArrowLeft: -1, ArrowUp: -3 }[e.key]; if (!d) return; e.preventDefault(); const j = clamp(btns.findIndex(b => b.getAttribute('aria-checked') === 'true') + d, 0, btns.length - 1); set(j, true); btns[j].focus(); });
+  set(Math.max(0, items.findIndex(it => it === picked)), false); host.appendChild(c); c.pick = it => set(Math.max(0, items.indexOf(it)), false); return c;
+}
+(function renderedTurning() {
+  const svg = document.getElementById('d-svg'), canvas = document.getElementById('d-gl'), self = document.getElementById('d-self');
+  const stage = makeStage(canvas, document.getElementById('d-note'));
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const lamp = { x: 0, y: 0, tx: 0, ty: 0, set: false, over: false, px: 0, py: 0, self: true, seen: false, last: 0, idle: 0 };
+  const own = { w: 0, idle: 0, x: 0, y: 0 };            // the mark's own light, and how far the mark has gone over to it
+  const tick = now => {
+    const st = t.state, R = rot(st.yaw, st.pitch), s = t.scale(), dt = Math.min(0.05, (now - (lamp.last || now)) / 1000); lamp.last = now;
+    const rest = restLamp(R), mark = markInView(R), facing = depth(R, FACE_N.back) > 0.35;
+    const playing = lamp.self && !lamp.over && facing && lamp.seen && !still.matches && !st.dragging && !st.anim;
+    if (lamp.over && !st.dragging) { lamp.tx = (lamp.px - st.w / 2) / s; lamp.ty = (st.h / 2 - lamp.py) / s; }
+    else if (playing) { lamp.idle += dt; const a = lamp.idle * (Math.PI * 2 / 9) + 2.25; lamp.tx = mark[0] + Math.cos(a) * 19; lamp.ty = mark[1] + Math.sin(a) * 19; }   // once round the mark in nine seconds
+    else if (!lamp.over) { lamp.tx = rest[0]; lamp.ty = rest[1]; }
+    if (!lamp.set) { lamp.x = lamp.tx; lamp.y = lamp.ty; lamp.set = true; }
+    const k = still.matches ? 1 : 1 - Math.exp(-dt / 0.11);                    // the lamp has a little weight
+    lamp.x += (lamp.tx - lamp.x) * k; lamp.y += (lamp.ty - lamp.y) * k;
+    // the mark's own light: when nobody is carrying a lit lamp, it goes round the mark by itself, once in seven seconds
+    const mine = LOOK.markSelf && !(LOOK.on && (lamp.over || playing)), turning = mine && facing && lamp.seen && !still.matches && !st.dragging && !st.anim;
+    if (turning) own.idle += dt;
+    const b = own.idle * (Math.PI * 2 / 7) + 2.25; own.w += ((mine ? 1 : 0) - own.w) * (still.matches ? 1 : 1 - Math.exp(-dt / 0.25));
+    own.x = lamp.x + (mark[0] + Math.cos(b) * 12 - lamp.x) * own.w; own.y = lamp.y + (mark[1] + Math.sin(b) * 12 - lamp.y) * own.w;
+    const more = playing || turning || Math.abs((mine ? 1 : 0) - own.w) > 0.01 || Math.hypot(lamp.tx - lamp.x, lamp.ty - lamp.y) > 0.02; if (!more) lamp.last = 0; return more;
+  };
+  const t = turntable(svg, stationsOf('d'), stage ? (v, w, h) => stage.draw(v, w, h, [lamp.x, lamp.y, LAMP_Z], [own.x, own.y, LAMP_Z]) : null, stage ? tick : null);
+  linesSwitch(document.getElementById('d-lines'), svg, false);
+  const aim = e => { const r = svg.getBoundingClientRect(); lamp.px = e.clientX - r.left; lamp.py = e.clientY - r.top; lamp.over = e.pointerType !== 'touch'; t.ask(); };
+  svg.addEventListener('pointermove', aim);
+  svg.addEventListener('pointerleave', () => { lamp.over = false; lamp.idle = 0; t.ask(); });
+  self.addEventListener('click', () => { lamp.self = self.getAttribute('aria-pressed') !== 'true'; self.setAttribute('aria-pressed', String(lamp.self)); lamp.idle = 0; t.ask(); });
+  new IntersectionObserver(es => { lamp.seen = es[0].isIntersecting; if (lamp.seen) t.ask(); }).observe(svg);
+  if (stage) { LOOK.stages.push(stage); LOOK.repaint.push(() => t.ask()); }
+
+  // the cards. Left: Body, a paint chart, and what the shell is made of; Interior, what the panel is made of.
+  // Right: Light, the three you kept, the lamp, the mark's own light, and how bright.
+  const host = document.getElementById('d-cards'), hostR = document.getElementById('d-cards-r');
+  const bc = card(host, 'Body', PAINTS.map(p => Object.assign(p, { draw: b => { b.style.background = p.paint; } })), LOOK.paint, p => { LOOK.paint = p; applyLook(); });
+  const words = document.createElement('div'); words.className = 'words'; words.setAttribute('role', 'radiogroup'); words.setAttribute('aria-label', 'Shell');
+  const wb = SHELLS.map(sh => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = sh.name; b.addEventListener('click', () => { LOOK.shell = sh; applyLook(); }); words.appendChild(b); return b; });
+  words.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 2, ArrowUp: -2 }[e.key]; if (!d) return; e.preventDefault(); const j = clamp(SHELLS.indexOf(LOOK.shell) + d, 0, SHELLS.length - 1); LOOK.shell = SHELLS[j]; applyLook(); wb[j].focus(); });
+  bc.appendChild(words);
+  let glassChip = null;
+  const ic = card(host, 'Interior', INNERS.map(it => Object.assign(it, { draw: b => { if (it.key === 'glass') glassChip = b; else b.style.background = `url(${chip(it)}) center / cover`; } })), LOOK.inner, it => { LOOK.inner = it; applyLook(); });
+  LOOK.repaint.push(() => { wb.forEach((b, i) => { const on = SHELLS[i] === LOOK.shell; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }); ic.pick(LOOK.inner); glassChip.style.background = glassTone(LOOK.paint); });
+  const arc = 'M9 8 A30 30 0 0 0 39 38', pic = inner => b => { b.style.background = '#161617'; b.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`; };
+  const lights = [
+    pic(`<path d="${arc}" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`),
+    pic(`<path d="${arc}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".28" style="filter:blur(3px)"/><path d="${arc}" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`),
+    pic(`<defs><linearGradient id="spectrum" x1="9" y1="8" x2="39" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6ea8ff"/><stop offset=".35" stop-color="#fff"/><stop offset=".65" stop-color="#fff"/><stop offset="1" stop-color="#ff9a4d"/></linearGradient></defs><path d="${arc}" fill="none" stroke="url(#spectrum)" stroke-width="1.6" stroke-linecap="round"/>`),
+  ];
+  const lc = card(hostR, 'Light', LIGHTS.map((l, i) => Object.assign(l, { draw: lights[i] })), LIGHTS[0], l => { LOOK.mode = l.key; applyLook(); });
+  const flip = (label, on) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lampswitch'; b.setAttribute('aria-pressed', String(on)); b.innerHTML = `<span class="box"></span>${label}`; return b; };
+  const sw = flip('Lamp', LOOK.on), ms = flip('Mark plays by itself', LOOK.markSelf);
+  const dial = document.createElement('label'); dial.className = 'dial';
+  dial.innerHTML = '<span>Brightness</span><input type="range" min="0" max="2" step="0.01" value="1">';
+  const range = dial.querySelector('input');
+  range.addEventListener('input', e => { LOOK.gain = +e.target.value; applyLook(); });
+  const lit = () => { const any = LOOK.on || LOOK.markSelf; range.disabled = !any; dial.classList.toggle('off', !any); own.idle = 0; applyLook(); };   // the slider has something to set while either is on
+  sw.addEventListener('click', () => { LOOK.on = !LOOK.on; sw.setAttribute('aria-pressed', String(LOOK.on)); lit(); });
+  ms.addEventListener('click', () => { LOOK.markSelf = !LOOK.markSelf; ms.setAttribute('aria-pressed', String(LOOK.markSelf)); lit(); });
+  lc.append(sw, ms, dial);
+  window.__d = { ...t, stage, lamp, own, bounds: () => { const st = t.state, s = t.scale(); return stage.bounds([{ R: rot(st.yaw, st.pitch), s, cx: st.w / 2, cy: st.h / 2 }], st.w, st.h, [lamp.x, lamp.y, LAMP_Z]); } };
+})();
+
+/* ───────────────────────── 10. E · the mark, close ─────────────────────────
+   Turn as a polished inlay with a fine rounded edge, under one near lamp that your pointer carries.
+   The light is the edge's own reflection: on an arc it sits where the arc faces the lamp, so it
+   runs round the arc as the lamp moves; on a straight edge it slides to stay abeam of the lamp.
+   Gesture after a clip of light running a flower's edges, petal by petal (the operator's reference).
+   The mechanism is ours: no glow is painted on; three strengths of it are shown to choose from. */
+(function markClose() {
+  const canvas = document.getElementById('e-gl'), note = document.getElementById('e-note'), hold = document.getElementById('e-self');
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+  if (!gl) { note.hidden = false; return; }
+  const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+  const FS = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform vec2 uLamp; uniform float uH, uGain;
+out vec4 o;
+const float SPAN = 30.0;${TURN_GLSL}
+void main() {
+  vec2 uv = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes;
+  vec2 tile = floor(uv * vec2(3., 2.)), f = fract(uv * vec2(3., 2.));
+  vec2 p = (f - .5) * SPAN, L = uLamp;
+  bool gloss = tile.y > .5; float mode = tile.x;
+  float sd, rim; vec3 gl, bloom; turn(p, L, uH, mode, .13, sd, rim, gl, bloom);
+  vec2 vp = (L - p) / uH; float d = length(L - p);
+  // the back's glass under the lamp: a broad pool on matte, a tighter one on gloss, neither with an edge
+  vec3 panel = gloss ? vec3(.020, .020, .022) : vec3(.565, .578, .595);
+  vec3 col = gloss ? panel + vec3(.17, .172, .176) * pow(smoothstep(16., 2., d), 1.6) * uGain
+                   : panel * (.86 + .34 * uGain / pow(1. + dot(vp, vp) * 1.6, 1.6));
+  // the inlay's face: polished, so it shows the lamp only when the lamp is over it
+  float aa = fwidth(sd), inside = smoothstep(aa, -aa, sd);
+  vec3 face = (gloss ? vec3(.105, .105, .11) : vec3(.40, .41, .425)) + vec3(.55) * exp(-dot(vp, vp) / .045) * uGain;
+  col = mix(col, face, inside) + vec3(rim * .07) + gl * 1.3 * uGain;    // a hairline on the outline: a faint rim at rest, the reflection on it
+  if (mode > .5 && mode < 1.5) col += min(bloom, vec3(1.5)) * .3 * uGain;   // bloom: light spilling off the edge
+  vec2 e = min(f, 1. - f) * uRes / vec2(3., 2.);     // a hairline of paper between the six
+  if (min(e.x, e.y) < 1.) col = vec3(.937, .906, .847);
+  o = vec4(clamp(col, 0., 1.), 1.);
+}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  let prog;
+  try { prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog)); }
+  catch (err) { note.hidden = false; console.error('The mark, close:', err.message); return; }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.useProgram(prog); const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(prog, n), uRes = U('uRes'), uLamp = U('uLamp'), uH = U('uH'), uGain = U('uGain');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const REST = [-12, -15], st = { x: REST[0], y: REST[1], tx: REST[0], ty: REST[1], over: false, self: true, seen: false, lost: false, raf: 0, last: 0, idle: 0, gain: 1 };
+  const size = () => { const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * k), h = Math.round(r.height * k); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } };
+  const paint = () => { if (st.lost) return; size(); gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(uRes, canvas.width, canvas.height); gl.uniform2f(uLamp, st.x, st.y); gl.uniform1f(uH, 26); gl.uniform1f(uGain, st.gain); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  const frame = now => {
+    st.raf = 0; const dt = Math.min(.05, (now - (st.last || now)) / 1000); st.last = now;
+    const playing = st.self && !st.over && !still.matches && st.seen;
+    if (playing) { st.idle += dt; const a = st.idle * (Math.PI * 2 / 9); st.tx = Math.cos(a - 2.25) * 19; st.ty = Math.sin(a - 2.25) * 19; }   // once round in nine seconds
+    else if (!st.over) { st.tx = REST[0]; st.ty = REST[1]; }
+    const k = still.matches ? 1 : 1 - Math.exp(-dt / .11);                       // the lamp has a little weight
+    st.x += (st.tx - st.x) * k; st.y += (st.ty - st.y) * k;
+    paint();
+    if (playing || Math.hypot(st.tx - st.x, st.ty - st.y) > .02) ask(); else st.last = 0;
+  };
+  const ask = () => { if (!st.raf && !st.lost) st.raf = requestAnimationFrame(frame); };
+  const aim = e => {                                  // wherever the pointer is in a square, the lamp is there in all six
+    const r = canvas.getBoundingClientRect(), fx = ((e.clientX - r.left) / r.width * 3) % 1, fy = ((e.clientY - r.top) / r.height * 2) % 1;
+    st.tx = (fx - .5) * 30; st.ty = (fy - .5) * 30; st.over = true; ask();
+  };
+  canvas.addEventListener('pointermove', aim); canvas.addEventListener('pointerdown', aim);
+  canvas.addEventListener('pointerleave', () => { st.over = false; st.idle = 0; ask(); });
+  hold.addEventListener('click', () => { st.self = hold.getAttribute('aria-pressed') !== 'true'; hold.setAttribute('aria-pressed', String(st.self)); st.idle = 0; ask(); });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); st.lost = true; note.hidden = false; });
+  new IntersectionObserver(es => { st.seen = es[0].isIntersecting; if (st.seen) ask(); }).observe(canvas);   // nothing runs off screen
+  new ResizeObserver(() => { if (!st.raf) paint(); }).observe(canvas);
+  window.__e = { at: (x, y) => { st.over = true; st.x = st.tx = x; st.y = st.ty = y; paint(); }, gain: v => { st.gain = v; if (!st.raf) paint(); }, state: st };
+})();
+
+/* The interior's choices, wherever they are shown: one radio group, kept in step by whoever repaints. */
+function innerChoices(host, cls, inside) {
+  const btns = INNERS.map(it => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', it.name); b.innerHTML = inside(it); b.addEventListener('click', () => { LOOK.inner = it; applyLook(); }); host.appendChild(b); return b; });
+  host.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const j = clamp(INNERS.indexOf(LOOK.inner) + d, 0, INNERS.length - 1); LOOK.inner = INNERS[j]; applyLook(); btns[j].focus(); });
+  return { btns, sync: () => btns.forEach((b, i) => { const on = INNERS[i] === LOOK.inner; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }) };
+}
+
+/* ───────────────────────── 11. F · the interior, as a sheet ─────────────────────────
+   The back, seven times: once for each thing its panel can be made of. The same model, the same light. */
+(function interiorSheet() {
+  const host = document.getElementById('f-sheet'), canvas = document.getElementById('f-gl'), VW = 1720, S = 3, n = INNERS.length;
+  const { btns, sync } = innerChoices(host, 'pick', it => `<span>${it.name}</span>`);
+  btns.forEach((b, i) => { b.style.left = (i / n * 100) + '%'; b.style.width = (100 / n) + '%'; });
+  const stage = makeStage(canvas, document.getElementById('f-note'));
+  const views = k => INNERS.map((it, i) => ({ R: rot(180, 0), s: S * k, cx: VW / n * (i + 0.5) * k, cy: (34 + S * L / 2) * k, inner: it }));
+  const paint = () => { if (!stage) return; const r = host.getBoundingClientRect(); stage.draw(views(r.width / VW), r.width, r.height); };
+  if (stage) { new ResizeObserver(paint).observe(host); LOOK.stages.push(stage); }
+  LOOK.repaint.push(() => { sync(); paint(); });
+  window.__f = { stage, paint };
+})();
+
+/* ───────────────────────── 12. G · the interior, close ─────────────────────────
+   Twenty-six millimetres of each, under the lamp your pointer carries: where it is in one square, it is in all seven. */
+(function interiorClose() {
+  const host = document.getElementById('g-tiles'), canvas = document.getElementById('g-gl'), note = document.getElementById('g-note'), SPAN = 26, Z = 14, POWER = 200;
+  const { btns, sync } = innerChoices(host, 'tile', it => `<i></i><span>${it.name}</span>`);
+  let r = null;
+  try { if (!window.THREE) throw new Error('three.js did not load'); r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+  catch (err) { note.hidden = false; console.warn('No render:', err.message); }
+  if (!r) { LOOK.repaint.push(sync); return; }
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.toneMapping = THREE.NeutralToneMapping; r.setClearColor(0x000000, 0); r.setScissorTest(true);
+  const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(studio(), 0.02).texture; pm.dispose();
+  const h = SPAN / 2, geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-h, -h, 0, h, -h, 0, h, h, 0, -h, h, 0], 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([-h, -h, h, -h, h, h, -h, h], 2)); geo.setIndex([0, 1, 2, 0, 2, 3]);   // the square's own millimetres
+  const mats = INNERS.map(() => new THREE.MeshPhysicalMaterial(KIT.back)), mesh = new THREE.Mesh(geo, mats[0]); scene.add(mesh);
+  const light = new THREE.PointLight(0xffffff, 0, 0, 2); scene.add(light);
+  const cam = new THREE.OrthographicCamera(-h, h, h, -h, 1, 100); cam.position.z = 50;
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), REST = [-8, 9], st = { x: REST[0], y: REST[1], tx: REST[0], ty: REST[1], over: false, lost: false, raf: 0, last: 0 };
+  const paint = () => {
+    if (st.lost) return; const R = host.getBoundingClientRect(), sq = btns[0].firstElementChild.getBoundingClientRect(); if (!R.width || !sq.height) return;
+    canvas.style.height = sq.height + 'px'; r.setSize(R.width, sq.height, false);
+    light.position.set(st.x, st.y, Z); light.intensity = LOOK.on ? POWER * LOOK.gain : 0;
+    btns.forEach((b, i) => { const q = b.firstElementChild.getBoundingClientRect(), x = q.left - R.left; r.setViewport(x, 0, q.width, q.height); r.setScissor(x, 0, q.width, q.height); mesh.material = mats[i]; r.render(scene, cam); });
+  };
+  const frame = now => {
+    st.raf = 0; const dt = Math.min(0.05, (now - (st.last || now)) / 1000); st.last = now;
+    if (!st.over) { st.tx = REST[0]; st.ty = REST[1]; }
+    const k = still.matches ? 1 : 1 - Math.exp(-dt / 0.11); st.x += (st.tx - st.x) * k; st.y += (st.ty - st.y) * k;
+    paint(); if (Math.hypot(st.tx - st.x, st.ty - st.y) > 0.02) ask(); else st.last = 0;
+  };
+  const ask = () => { if (!st.raf && !st.lost) st.raf = requestAnimationFrame(frame); };
+  host.addEventListener('pointermove', e => { const t = e.target.closest('.tile'); if (!t || e.pointerType === 'touch') return; const q = t.firstElementChild.getBoundingClientRect(); st.tx = ((e.clientX - q.left) / q.width - 0.5) * SPAN; st.ty = (0.5 - (e.clientY - q.top) / q.height) * SPAN; st.over = true; ask(); });
+  host.addEventListener('pointerleave', () => { st.over = false; ask(); });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); st.lost = true; note.hidden = false; });
+  new ResizeObserver(() => { if (!st.raf) paint(); }).observe(host);
+  LOOK.repaint.push(() => { sync(); INNERS.forEach((it, i) => dressBack(mats[i], it, LOOK.paint)); ask(); });
+  window.__g = { at: (x, y) => { st.over = true; st.x = st.tx = x; st.y = st.ty = y; paint(); }, state: st, paint };
+})();
+applyLook();
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alcove on the phone · a sketch</title>
+<!--
+  A sketch, outside the Lab and outside Turn: is it possible to run one of our templates, live, on the 3D phone's screen?
+  The phone is Turn's engine (a copy of its engine.js). Alcove is opened read-only from Odysx_Redesign_Final, in a real
+  frame at the phone's own width (402 by 874 css pixels), laid on the display by the same projection that draws the phone.
+  Nothing here writes to the Gallery, Turn or Alcove.
+-->
+<style>
+@font-face{font-family:"Switzer";src:url("switzer-regular.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Paper Mono";src:url("PaperMono-VF.ttf") format("truetype");font-weight:100 900}
+:root{--paper:#fff;--ink:#121211;--quiet:#67655f;--hair:#d9d7d2;--film:#efe7d8;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.25 "Switzer",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;cursor:pointer}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+.bar{display:flex;align-items:baseline;gap:22px;padding:22px 32px 14px;flex-wrap:wrap}
+.bar h1{font-size:15px;font-weight:400;margin:0}
+.stations{display:flex;gap:18px}
+.stations button{color:var(--quiet);text-decoration:underline 1px transparent;text-underline-offset:6px}
+.stations button[aria-pressed="true"]{color:var(--ink);text-decoration-color:var(--ink)}
+.note{margin:0 32px 18px;color:var(--quiet);font-size:12px;max-width:72em;line-height:1.45}
+.stage{position:relative;margin:0 32px 32px;height:calc(100vh - 128px);min-height:620px;background:var(--film);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage>svg:active{cursor:grabbing}
+/* the screen: a real page at the phone's width, laid on the display. Rounded as the display is; the island over it */
+.screen{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#000;visibility:hidden;will-change:transform}
+.screen iframe{display:block;width:100%;height:100%;border:0;background:#000}
+.island{position:absolute;background:#000;pointer-events:none}
+.sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.gone{position:absolute;left:16px;top:16px;color:var(--quiet);font-size:12px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Alcove, live on the phone</h1>
+  <div class="stations" role="group" aria-label="Side">
+    <button type="button" data-yaw="0" data-pitch="0">Facing you</button>
+    <button type="button" data-yaw="-24" data-pitch="8">Turned a little</button>
+    <button type="button" data-yaw="-58" data-pitch="10">Turned far</button>
+    <button type="button" data-yaw="180" data-pitch="0">Back</button>
+  </div>
+</div>
+<p class="note">The screen is a real page: scroll it and click it as you would in your hand. Drag anywhere off the screen to turn the phone; the page goes with the glass and steps out once the glass turns away from you.</p>
+<div class="stage" id="stage">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <svg id="surface" role="img" aria-label="The phone; drag to turn it"></svg>
+  <p class="gone" id="note" hidden>No light here: this browser gave no WebGL.</p>
+</div>
+<!-- the engine draws a flat sheet and a turning drawing into these; this sketch doesn't show them -->
+<svg id="sheet" class="hide" viewBox="0 0 1720 1090"></svg><svg id="turn" class="hide"></svg>
+
+<script src="three.bundle.js"></script>
+<script src="engine.js"></script>
+<script>
+'use strict';
+applyLook = function () { for (const s of LOOK.stages) { s.dress(LOOK.paint, LOOK.shell, LOOK.inner); s.light(LOOK.mode, LOOK.on ? LOOK.gain : 0, LOOK.gain); } };   // no page tones, no address
+const PAGE = 'file:///Users/lesz/Developer/xi_pro_lab/Odysx_Redesign_Final/alcove/alcove-standalone.html';
+
+/* The display, in the phone's own css pixels: 402 across, and 1 px = (W − 2·ACTIVE) / 402 mm. Its outline is the
+   housing's outline inset to the active area (the drawing's 66.57 × 144.73 mm), so the corners are the drawing's own. */
+const K = (W - 2 * ACTIVE) / 402, DW = 402, DH = Math.round((L - 2 * ACTIVE) / K);
+const OUTLINE = inset(ACTIVE).map(([x, y]) => [(x - ACTIVE) / K, (y - ACTIVE) / K]);
+const CLIP = 'path("M' + OUTLINE.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + 'Z")';
+
+const stageEl = document.getElementById('stage'), svg = document.getElementById('surface');
+const stage = makeStage(document.getElementById('gl'), document.getElementById('note'));
+if (stage) LOOK.stages.push(stage);
+
+// the screen layer
+const screen = document.createElement('div'); screen.className = 'screen';
+screen.style.width = DW + 'px'; screen.style.height = DH + 'px'; screen.style.clipPath = CLIP;
+const frame = document.createElement('iframe'); frame.title = 'Alcove, a landing page template by Odysxi, running on the phone';
+const island = document.createElement('div'); island.className = 'island';
+const ih = ISLAND.h / K; Object.assign(island.style, { left: ((ISLAND.x0 - ACTIVE) / K) + 'px', top: ((ISLAND.cy - ISLAND.h / 2 - ACTIVE) / K) + 'px', width: ((W - 2 * ISLAND.x0) / K) + 'px', height: ih + 'px', borderRadius: (ih / 2) + 'px' });
+const sheen = document.createElement('div'); sheen.className = 'sheen';
+screen.append(frame, island, sheen); stageEl.appendChild(screen);
+let loaded = false;
+
+// lay the page on the glass: an orthographic view of a plane is an affine map, so one css matrix() places it exactly
+function place(R, s, cx, cy) {
+  const face = R[8];                                   // how squarely the glass faces you
+  if (face < 0.2) { screen.style.visibility = 'hidden'; return; }
+  const x0 = ACTIVE - W / 2, y0 = L / 2 - ACTIVE, z = ZF;   // the display's top-left corner, in the phone's own space
+  const a = s * K * R[0], b = -s * K * R[3], c = -s * K * R[1], d = s * K * R[4];
+  const e = cx + s * (R[0] * x0 + R[1] * y0 + R[2] * z), f = cy - s * (R[3] * x0 + R[4] * y0 + R[5] * z);
+  screen.style.transform = `matrix(${a},${b},${c},${d},${e},${f})`;
+  screen.style.visibility = 'visible';
+  screen.style.opacity = Math.min(1, (face - 0.2) / 0.15).toFixed(3);
+  // the glass over it catches the studio as it turns: one soft band that slides with the turn
+  const band = 50 + R[2] * 120;
+  sheen.style.background = `linear-gradient(105deg, transparent ${band - 22}%, rgba(255,255,255,.06) ${band}%, transparent ${band + 22}%)`;
+  if (!loaded) { frame.src = PAGE; loaded = true; }  // the page loads the first time the glass faces you
+}
+
+// where the phone is, and turning it
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const st = { yaw: 0, pitch: 0, w: 0, h: 0, raf: 0, anim: null };
+const norm = a => ((a + 180) % 360 + 360) % 360 - 180;
+const buttons = [...document.querySelectorAll('.stations button')];
+function draw(now) {
+  st.raf = 0; if (!st.w) return;
+  if (st.anim) {
+    const a = st.anim, k = Math.min(1, (now - a.t0) / a.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    st.yaw = a.y0 + a.dy * e; st.pitch = a.p0 + (a.p1 - a.p0) * e;
+    if (k >= 1) st.anim = null; else ask();
+  }
+  const R = rot(st.yaw, st.pitch), s = st.h * 0.92 / L, cx = st.w / 2, cy = st.h / 2;   // the phone as tall as the stage, near enough
+  if (stage) stage.draw([{ R, s, cx, cy }], st.w, st.h);
+  place(R, s, cx, cy);
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(Math.abs(norm(st.yaw - +b.dataset.yaw)) < 0.5 && Math.abs(st.pitch - +b.dataset.pitch) < 0.5)));
+}
+const ask = () => { if (!st.raf) st.raf = requestAnimationFrame(draw); };
+const go = (yaw, pitch, ms = 900) => {
+  if (still.matches || !ms) { st.anim = null; st.yaw = norm(yaw); st.pitch = pitch; }
+  else st.anim = { t0: performance.now(), ms, y0: st.yaw, dy: norm(yaw - st.yaw), p0: st.pitch, p1: pitch };
+  ask();
+};
+buttons.forEach(b => b.addEventListener('click', () => go(+b.dataset.yaw, +b.dataset.pitch)));
+let drag = null;
+svg.addEventListener('pointerdown', e => { if (e.button) return; st.anim = null; drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch }; svg.setPointerCapture(e.pointerId); });
+svg.addEventListener('pointermove', e => { if (!drag) return; st.yaw = drag.yaw - (e.clientX - drag.x) * 0.42; st.pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.3, -42, 42); ask(); });
+const drop = () => { if (!drag) return; drag = null; const f = Math.round(st.yaw / 90) * 90; if (Math.abs(st.yaw - f) < 14 && Math.abs(st.pitch) < 12) go(f, 0, 420); };
+svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
+new ResizeObserver(() => { const r = stageEl.getBoundingClientRect(); st.w = r.width; st.h = r.height; ask(); }).observe(stageEl);
+applyLook();
+window.__s = { go, st, frame, screen, DW, DH, K };
+</script>
+</body>
+</html>

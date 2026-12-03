@@ -1,0 +1,30 @@
+PASS closed, across: 297.55  297.558
+PASS closed, front to back: 206.39  206.39
+PASS height without feet: 12.75  12.75
+PASS height with feet: 14.70  14.7
+PASS display to base gap: 0.56  0.551
+PASS hinge axis: 2.94 in, 7.95 down  [2.94,7.95]
+PASS lit area: 279.28 × 174.67  [279.28,174.67]
+PASS 78 keys  78
+PASS the lid opens past 110° without meeting the base or the table  [132.5,132]
+PASS at 110° nothing is under the table  {"lowest":0.29,"behind":72.5,"top":194.2,"table":-1.9499999999999993}
+PASS every part has triangles and finite points  {"base":7,"lid":6,"tris":64520}
+PASS view "closed" draws the laptop  0.265
+PASS view "open" draws the laptop  0.361
+PASS view "side" draws the laptop  0.013
+PASS view "under" draws the laptop  0.49
+PASS view "mark" draws the laptop  0.245
+PASS the slider moves the lid
+PASS the OBJ holds the model  {"v":39906,"f":64518,"o":12,"nan":false}
+PASS closed: no page shown
+PASS open: Alcove is on the display  "alcove-standalone.html"
+PASS the page sees a display 1204 × 753  [1204,753,"Alcove — Keep a light on for your people"]
+PASS every edge of the page lies on black glass  [16,16,16,16,16]
+PASS the wheel scrolls the page  700
+PASS a click on "Plans", through the glass, opens its page  "alcove-plans-standalone.html"
+PASS turned far, the page stays on the glass
+PASS from behind: no page
+PASS from under: no page
+PASS the display can be turned off
+PASS no console errors  []
+{"closed":[297.558,14.7,206.39],"withoutFeet":12.75,"withFeet":14.7,"lid":[296.782,10.89,206.006],"base":[297.558,8.75,206.39],"gap":0.551,"limit":[132.5,132],"screen":[279.28,174.67],"hinge":[2.94,7.95],"keys":78,"open110":{"lowest":0.29,"behind":72.5,"top":194.2,"table":-1.9499999999999993},"openMax":{"lowest":-1.21}}

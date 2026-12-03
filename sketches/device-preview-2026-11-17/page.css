@@ -1,0 +1,31 @@
+/* The stage: the fitting room's own (store.css › .fit-stage: its tone, its hairline, its height), with a device of
+   ours on it in place of the flat frame. Everything else on the page is store.css, untouched. */
+.dev { position: relative; width: 100%; height: clamp(540px, 86svh, 980px); background: var(--tone); overflow: hidden; }
+.dev::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; z-index: 5; }
+
+/* One rig per device: its render, and its page laid on the glass. The one not chosen steps back. */
+.rig { position: absolute; inset: 0; transition: opacity .6s var(--ease); }
+.dev[data-device="desktop"] .rig[data-dev="mobile"],
+.dev[data-device="mobile"] .rig[data-dev="desktop"] { opacity: 0; pointer-events: none; }
+.rig canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; outline: none; }
+.rig canvas:focus-visible { box-shadow: inset 0 0 0 1px var(--ink); }
+.dev.turning canvas { cursor: grabbing; }
+
+/* The display: a real page in a frame, placed by one matrix. It is light the display gives out, so it is added to what
+   the rendered glass reflects (screen blending); nothing is painted over it. The dimmer between the two says how bright
+   the display is beside the room. */
+.rig .screen, .rig .dimmer { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; will-change: transform; }
+.rig .dimmer { background: #000; pointer-events: none; z-index: 1; }
+.rig .screen { overflow: hidden; background: #000; mix-blend-mode: screen; z-index: 2; }
+.rig .screen iframe { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+.dev.turning .screen { pointer-events: none; }
+/* the phone keeps a strip for its island, as a phone gives a page; the strip takes the template's own ground */
+.rig .strip { position: absolute; left: 0; right: 0; top: 0; z-index: 1; pointer-events: none; background: #ECE6DC; }
+.rig .island { position: absolute; z-index: 2; background: #000; pointer-events: none; }
+
+.dev .gone { position: absolute; left: 24px; bottom: 24px; max-width: 46ch; color: var(--muted); }
+.dev .gone .go { display: inline-block; margin-top: 8px; color: var(--ink); }
+
+/* On a narrow window the laptop is wide and short: its stage is as tall as it needs; the phone keeps the tall one. */
+@media (max-width: 700px) { .dev[data-device="desktop"] { height: max(320px, 82vw); } }
+@media (prefers-reduced-motion: reduce) { .rig { transition: none; } }

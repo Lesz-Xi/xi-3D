@@ -1,0 +1,423 @@
+{
+ "about": "Points read off the stock car's gallery (Chief's references, kept outside xi-3D in ~/odysxi-arch-sketch/polestar-5/gallery/), in each picture's own pixels (3840 × 2160, y down), read by eye on 3× zoom tiles with a 10 px grid (tools/zoom.sh). Only numbers are kept here, never the pictures. Read 2026-12-03. A '*' in a note marks a reading to ±8 px; the rest are to about ±2 px.",
+ "pictures": {
+  "01": {
+   "file": "01-exterior-0.jpg",
+   "view": "side, the car's left (+Z)"
+  },
+  "02": {
+   "file": "02-exterior-1.jpg",
+   "view": "front three-quarter, the car's right (−Z)"
+  },
+  "03": {
+   "file": "03-exterior-2.jpg",
+   "view": "front"
+  },
+  "04": {
+   "file": "04-exterior-3.jpg",
+   "view": "rear three-quarter, the car's left (+Z)"
+  },
+  "05": {
+   "file": "05-exterior-4.jpg",
+   "view": "rear"
+  },
+  "06": {
+   "file": "06-exterior-5.jpg",
+   "view": "top"
+  }
+ },
+ "points": {
+  "WC": "a wheel's centre cap, the middle of its mark",
+  "MT": "a mirror housing's outermost point, read only where the picture looks along the car's axes (front, rear, top)",
+  "HL": "a headlamp's upper blade, its highest point",
+  "TL": "a tail lamp's red, its outer top corner",
+  "BF": "the front mark's crossing, on the centreline",
+  "BR": "the rear mark's crossing, on the centreline",
+  "QW": "the side glass's rear tip (the rear quarter window's point)",
+  "DHF": "the front door handle's front end, half way up it",
+  "DHR": "the rear door handle's rear end, half way up it"
+ },
+ "readings": {
+  "01": {
+   "WC_FL": [
+    1015,
+    1307
+   ],
+   "WC_RL": [
+    2752,
+    1308
+   ],
+   "QW_L": [
+    2885,
+    878
+   ],
+   "TL_L": [
+    3190,
+    951
+   ],
+   "DHF_L": [
+    1864,
+    1046
+   ],
+   "DHR_L": [
+    2546,
+    1018
+   ]
+  },
+  "02": {
+   "WC_FR": [
+    1400,
+    1440,
+    "*"
+   ],
+   "WC_RR": [
+    668,
+    1290,
+    "*"
+   ],
+   "HL_R": [
+    1609,
+    1034
+   ],
+   "HL_L": [
+    2993,
+    1014
+   ],
+   "BF": [
+    2519,
+    1149
+   ],
+   "QW_R": [
+    808,
+    767
+   ],
+   "DHF_R": [
+    1007,
+    981
+   ],
+   "DHR_R": [
+    760,
+    938
+   ]
+  },
+  "03": {
+   "MT_R": [
+    1100,
+    750
+   ],
+   "MT_L": [
+    2760,
+    750
+   ],
+   "HL_R": [
+    1126,
+    1003
+   ],
+   "HL_L": [
+    2714,
+    1003
+   ],
+   "BF": [
+    1918,
+    1153
+   ]
+  },
+  "04": {
+   "WC_RL": [
+    1892,
+    1381
+   ],
+   "WC_FL": [
+    721,
+    1204,
+    "*"
+   ],
+   "TL_L": [
+    2375,
+    909
+   ],
+   "TL_R": [
+    3243,
+    896
+   ],
+   "QW_L": [
+    2212,
+    792
+   ],
+   "DHF_L": [
+    1227,
+    972
+   ],
+   "DHR_L": [
+    1746,
+    970
+   ],
+   "BR": [
+    2925,
+    862
+   ]
+  },
+  "05": {
+   "TL_L": [
+    1133,
+    891
+   ],
+   "TL_R": [
+    2722,
+    891
+   ],
+   "MT_L": [
+    1193,
+    740
+   ],
+   "MT_R": [
+    2638,
+    740
+   ],
+   "BR": [
+    1920,
+    834
+   ]
+  },
+  "06": {
+   "MT_R": [
+    1630,
+    532
+   ],
+   "MT_L": [
+    1640,
+    1638
+   ],
+   "BF": [
+    650,
+    1080
+   ],
+   "BR": [
+    3186,
+    1076
+   ]
+  }
+ },
+ "spin": {
+  "about": "The 360° (Chief's references, ~/odysxi-arch-sketch/polestar-5/spin/), 200 frames of 1920 × 1080, one camera going round the car 1.8° a frame: frame 0 sees its left side, 50 its rear, 100 its right, 150 its front. Read the same way, to about ±1.5 px. Its front mark is too small there to read; the front sensor below it is not the mark and is left out.",
+  "size": [
+   1920,
+   1080
+  ],
+  "step_deg": 1.8,
+  "readings": {
+   "000": {
+    "WC_FL": [
+     510,
+     696
+    ],
+    "WC_RL": [
+     1363,
+     696
+    ],
+    "TL_L": [
+     1602,
+     524
+    ],
+    "QW_L": [
+     1430,
+     488
+    ],
+    "DHF_L": [
+     927,
+     570
+    ],
+    "DHR_L": [
+     1261,
+     559
+    ]
+   },
+   "025": {
+    "WC_FL": [
+     517,
+     668
+    ],
+    "WC_RL": [
+     1063,
+     722
+    ],
+    "TL_L": [
+     1262,
+     540
+    ],
+    "TL_R": [
+     1561,
+     530
+    ],
+    "BR": [
+     1454,
+     515
+    ],
+    "QW_L": [
+     1178,
+     489
+    ],
+    "DHR_L": [
+     992,
+     562
+    ]
+   },
+   "050": {
+    "TL_L": [
+     699,
+     541
+    ],
+    "TL_R": [
+     1220,
+     539
+    ],
+    "BR": [
+     959,
+     523
+    ],
+    "MT_L": [
+     710,
+     501
+    ],
+    "MT_R": [
+     1205,
+     502
+    ]
+   },
+   "075": {
+    "TL_L": [
+     356,
+     530
+    ],
+    "TL_R": [
+     656,
+     538
+    ],
+    "WC_RR": [
+     857,
+     723
+    ],
+    "WC_FR": [
+     1404,
+     668
+    ],
+    "QW_R": [
+     739,
+     491
+    ],
+    "DHF_R": [
+     1160,
+     567
+    ],
+    "DHR_R": [
+     926,
+     562
+    ]
+   },
+   "100": {
+    "WC_RR": [
+     559,
+     695
+    ],
+    "WC_FR": [
+     1409,
+     696
+    ],
+    "TL_R": [
+     316,
+     522
+    ],
+    "QW_R": [
+     491,
+     485
+    ],
+    "DHF_R": [
+     992,
+     570
+    ],
+    "DHR_R": [
+     658,
+     558
+    ]
+   },
+   "125": {
+    "WC_RR": [
+     542,
+     666
+    ],
+    "WC_FR": [
+     1102,
+     720
+    ],
+    "HL_R": [
+     1207,
+     591
+    ],
+    "HL_L": [
+     1557,
+     613
+    ],
+    "QW_R": [
+     553,
+     482
+    ],
+    "DHF_R": [
+     802,
+     567
+    ],
+    "DHR_R": [
+     602,
+     548
+    ]
+   },
+   "150": {
+    "HL_L": [
+     1215,
+     590
+    ],
+    "HL_R": [
+     705,
+     590
+    ],
+    "MT_R": [
+     689,
+     508
+    ],
+    "MT_L": [
+     1235,
+     508
+    ]
+   },
+   "175": {
+    "WC_FL": [
+     819,
+     721
+    ],
+    "WC_RL": [
+     1377,
+     670
+    ],
+    "HL_L": [
+     715,
+     590
+    ],
+    "HL_R": [
+     360,
+     613
+    ],
+    "QW_L": [
+     1366,
+     482
+    ],
+    "DHF_L": [
+     1118,
+     567
+    ],
+    "DHR_L": [
+     1318,
+     548
+    ]
+   }
+  }
+ }
+}

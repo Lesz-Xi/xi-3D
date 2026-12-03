@@ -1,0 +1,26 @@
+PASS the page reads the shelf: Alcove
+PASS its links: open it alone, and its /system page
+PASS before the lid opens, no page is shown
+PASS the lid opens, and Alcove is on the laptop
+PASS the laptop's page sees 1204 × 753  [1204,753]
+PASS Alcove opens in the page's exposure: day
+PASS every edge of the page lies on the display's black glass  [6,6,6,6]
+PASS the wheel over the display scrolls the template, not the page  350
+PASS a click on "Plans", through the glass, opens it  "alcove-plans-standalone.html"
+PASS a drag turns the laptop, and it comes back to face you  {"turned":{"yaw":-120,"pitch":-18},"rest":{"yaw":0,"pitch":0}}
+PASS night: the page turns, and the laptop with it  ["bdb9b4","3f4447"]
+PASS night: Alcove turns with it, by its own switch
+PASS Phone: the phone takes the stage, with Alcove on it
+PASS the phone's page sees 402 × 809, below its strip  [402,809]
+PASS the phone's Alcove is night, and its strip takes its night ground  "rgb(37, 33, 29)"
+PASS the wheel scrolls the phone's template  300
+PASS day again: the phone's Alcove and its strip follow
+PASS Desktop again: the laptop takes the stage back
+PASS no console errors (served)  []
+PASS reduced motion: the lid is open at once, the page on it
+PASS no console errors (reduced motion)  []
+PASS at 390 wide: no sideways scroll, and the laptop opens with its page  0
+PASS no console errors (390 wide)  []
+PASS from files: the laptop opens with Alcove on it
+NOTE from files the page cannot reach the template; see files-night.png for whether Alcove followed to night
+PASS no console errors (from files)  []

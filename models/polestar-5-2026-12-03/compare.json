@@ -1,0 +1,136 @@
+{
+ "sketch": {
+  "what": "the sketch's car (150886 triangles; the first sketch's loft)",
+  "masks": "vision",
+  "spin": {
+   "frames": 200,
+   "body": 31.83,
+   "body95": 150.09,
+   "whole": 33.42,
+   "within6": 0
+  },
+  "gallery": {
+   "01": {
+    "body": 30.5,
+    "body95": 149.2,
+    "bodyWorst": 196.4,
+    "whole": 28.5
+   },
+   "02": {
+    "body": 32.3,
+    "body95": 103.9,
+    "bodyWorst": 110,
+    "whole": 29.3
+   },
+   "03": {
+    "body": 20.1,
+    "body95": 57.3,
+    "bodyWorst": 90.6,
+    "whole": 25.4
+   },
+   "04": {
+    "body": 54.8,
+    "body95": 274.1,
+    "bodyWorst": 302.6,
+    "whole": 41.1
+   },
+   "05": {
+    "body": 35.5,
+    "body95": 104.4,
+    "bodyWorst": 149.8,
+    "whole": 31.3
+   },
+   "06": {
+    "body": 35.7,
+    "body95": 130.1,
+    "bodyWorst": 199.9,
+    "whole": 35.7
+   }
+  },
+  "byQuarter": [
+   {
+    "from": 0,
+    "body": 34.7
+   },
+   {
+    "from": 50,
+    "body": 34.8
+   },
+   {
+    "from": 100,
+    "body": 28.8
+   },
+   {
+    "from": 150,
+    "body": 29.1
+   }
+  ]
+ },
+ "envelope": {
+  "what": "the carved envelope (521540 triangles, cells of 12 mm, from Vision's masks)",
+  "masks": "vision",
+  "spin": {
+   "frames": 200,
+   "body": 7.03,
+   "body95": 21.47,
+   "whole": 13.6,
+   "within6": 69
+  },
+  "gallery": {
+   "01": {
+    "body": 11.5,
+    "body95": 38.3,
+    "bodyWorst": 53.8,
+    "whole": 27.5
+   },
+   "02": {
+    "body": 5.4,
+    "body95": 15.6,
+    "bodyWorst": 37.1,
+    "whole": 22.1
+   },
+   "03": {
+    "body": 13.1,
+    "body95": 31.8,
+    "bodyWorst": 66.1,
+    "whole": 25.3
+   },
+   "04": {
+    "body": 11.6,
+    "body95": 42.3,
+    "bodyWorst": 54.8,
+    "whole": 23.6
+   },
+   "05": {
+    "body": 12.1,
+    "body95": 25.9,
+    "bodyWorst": 68.7,
+    "whole": 14.2
+   },
+   "06": {
+    "body": 30.8,
+    "body95": 82.7,
+    "bodyWorst": 88.4,
+    "whole": 30.8
+   }
+  },
+  "byQuarter": [
+   {
+    "from": 0,
+    "body": 7.3
+   },
+   {
+    "from": 50,
+    "body": 7.3
+   },
+   {
+    "from": 100,
+    "body": 7.1
+   },
+   {
+    "from": 150,
+    "body": 6.4
+   }
+  ]
+ }
+}

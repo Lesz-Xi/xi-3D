@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A model, from its figures</title>
+<style>
+@font-face{font-family:Switzer;src:url(../../kit/fonts/switzer-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--ground:#eeebe5;--ink:#141414;--quiet:rgba(20,20,20,.5);--line:rgba(20,20,20,.22)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font:400 14px/1.4 Switzer,system-ui,sans-serif;overflow:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#gl.turning{cursor:grabbing}
+#gl:focus-visible{outline:1px solid var(--ink);outline-offset:-6px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:32px;flex-wrap:wrap;padding:20px 28px;z-index:2}
+.group{display:flex;align-items:center;gap:14px}
+label,.quiet{color:var(--quiet)}
+button,select{font:inherit;color:var(--quiet);background:none;border:0;padding:6px 0;cursor:pointer}
+select{color:var(--ink)}
+button:hover{color:var(--ink)}
+button[aria-pressed=true]{color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:160px;height:24px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:16px;margin-top:-8px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:2px;height:16px;border:0;border-radius:0;background:var(--ink)}
+.save{margin-left:auto}
+.credit{position:fixed;left:28px;top:20px;max-width:46ch;color:var(--quiet);z-index:2;pointer-events:none}
+.credit b{display:block;font-weight:400;color:var(--ink)}
+.note{position:fixed;inset:0;display:none;place-items:center;padding:28px;text-align:center}
+.no-gl .note{display:grid}.no-gl #gl,.no-gl .bar{display:none}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="The model. Drag to turn it; the arrow keys turn it too; the wheel comes closer."></canvas>
+<p class="credit"><b id="name"></b><span id="credit"></span></p>
+<p class="note">This needs WebGL, which this browser hasn't given the page.</p>
+<div class="bar">
+  <div class="group" id="views"></div>
+  <div class="group" id="modes"></div>
+  <div class="group" id="sunbox"><label for="month">Sun</label><select id="month"></select><input id="hour" type="range" min="6" max="18" step="0.25" value="10" aria-label="Hour"><span class="quiet" id="sunread"></span></div>
+  <button class="save" id="save">Save as OBJ</button>
+</div>
+<script src="../../kit/three.bundle.js"></script>
+<script src="../../kit/core.js"></script>
+<script src="model.js"></script>
+<script>
+'use strict';
+(() => {
+  const M = window.MODEL, canvas = document.getElementById('gl'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  document.getElementById('name').textContent = M.name; document.getElementById('credit').textContent = M.credit || ''; document.title = M.name;
+  let stage; try { stage = new XI3D.Stage(canvas, { materials: M.MATERIALS, sunlit: M.sunlit, keepFrame: true }); stage.set(M.build()); }
+  catch (e) { console.error(e); document.documentElement.classList.add('no-gl'); return; }
+  canvas.addEventListener('stage-lost', () => document.documentElement.classList.add('no-gl'));
+
+  const view = { yaw: M.VIEWS[0].yaw, pitch: M.VIEWS[0].pitch, zoom: 1 };
+  const frame = () => ({ yaw: view.yaw, pitch: view.pitch, target: M.FRAME.target, half: M.FRAME.half / view.zoom });
+  let dirty = true, step = null, lamp = [0, 0];
+  const go = XI3D.hands(canvas, view, (what, e) => {
+    if (what === 'move' && !M.sunlit) { const r = canvas.getBoundingClientRect(), k = 2 * frame().half / r.height; lamp = [(e.clientX - r.left - r.width / 2) * k, -(e.clientY - r.top - r.height / 2) * k]; }
+    if (what !== 'move') { step = null; press(''); }
+    dirty = true;
+  }, still);
+
+  // views; a view may carry a cut (plan, section)
+  const viewsEl = document.getElementById('views');
+  const press = key => viewsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
+  function stand(v) { press(v.key); stage.cut(v.cut || null); step = go(v); dirty = true; }
+  for (const v of M.VIEWS) { const b = document.createElement('button'); b.textContent = v.name; b.dataset.key = v.key; b.onclick = () => stand(v); viewsEl.append(b); }
+  press(M.VIEWS[0].key);
+
+  // rendered or drawn
+  const modesEl = document.getElementById('modes');
+  for (const [key, name] of [['render', 'Rendered'], ['drawing', 'Drawing']]) {
+    const b = document.createElement('button'); b.textContent = name; b.dataset.key = key; b.setAttribute('aria-pressed', key === 'render');
+    b.onclick = () => { stage.mode(key); modesEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); dirty = true; }; modesEl.append(b);
+  }
+
+  // the sun: a month (on its 21st) and an hour, at the model's latitude; an object has no sun
+  const monthEl = document.getElementById('month'), hourEl = document.getElementById('hour'), read = document.getElementById('sunread');
+  if (!M.sunlit) document.getElementById('sunbox').hidden = true;
+  ['January','February','March','April','May','June','July','August','September','October','November','December'].forEach((n, i) => monthEl.append(new Option(n, i + 1, false, i === 5)));
+  function placeSun() {
+    const h = +hourEl.value, s = XI3D.sun(M.latitude, XI3D.dayOf(+monthEl.value), h, M.north); stage.setSun(s.dir);
+    read.textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')} · ${s.altitude < 0 ? 'below the horizon' : Math.round(s.altitude) + '° up, ' + Math.round(s.azimuth) + '° from north'}`;
+    dirty = true; return s;
+  }
+  monthEl.onchange = hourEl.oninput = placeSun; placeSun();
+
+  function tick(now) {
+    if (step) { if (step(now)) step = null; dirty = true; }
+    if (dirty) { dirty = false; stage.draw(frame(), canvas.clientWidth, canvas.clientHeight, [lamp[0], lamp[1], stage.span * 0.25, 4000]); }
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', () => { dirty = true; });
+
+  const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([obj()], { type: 'text/plain' })); a.download = M.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.obj'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  const obj = () => stage.obj([M.name + '. Units: ' + M.units + '; Y up; ' + (M.sunlit ? 'the plan\'s north is −Z.' : ''), M.credit || '']);
+  document.getElementById('save').onclick = save;
+
+  window.__m = { stage, view, frame, obj, placeSun, stand, redraw: () => { dirty = true; } };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+Solved 62 readings (27 in the gallery's six pictures, 35 in 8 frames of the 360°): 61 unknowns, 184 ms.
+The readings agree to 0.99 of their own uncertainty (RMS; 1 means as well as they were read).
+Gallery lens: f = 7330 px.
+  01 side, the car's left (+Z): camera at (-0.37, 0.98, 13.84) m, 1.89 mm a px at the car; readings off by 1.1, 2.7, 1.1, 1.2, 1.6 px
+  02 front three-quarter, the car's right (−Z): camera at (-9.05, 0.95, -3.75) m, 1.34 mm a px at the car; readings off by 12.2, 13.0, 0.6, 1.1, 2.6, 2.2 px
+  03 front: camera at (-9.58, 1.35, 0.06) m, 1.31 mm a px at the car; readings off by 0.0, 0.0, 0.0 px
+  04 rear three-quarter, the car's left (+Z): camera at (8.81, 1.35, 6.85) m, 1.53 mm a px at the car; readings off by 2.4, 22.5, 3.8, 2.9, 3.0, 1.9 px
+  05 rear: camera at (10.00, 1.39, 0.02) m, 1.37 mm a px at the car; readings off by 0.0, 0.0, 0.0 px
+  06 top: camera at (-0.48, 14.45, -1.79) m, 1.89 mm a px at the car; readings off by 0.6, 2.7, 1.8, 1.0 px
+  360° frame 100: camera at (0.09, 1.27, -10.84) m, 3.94 mm a px at the car; readings off by 3.1, 2.5, 1.2, 1.6, 1.1 px
+  360° frame 125: camera at (-7.58, 1.27, -7.67) m, 3.92 mm a px at the car; readings off by 3.0, 2.2, 1.8, 0.9, 1.4 px
+  360° frame 150: camera at (-10.75, 1.27, -0.00) m, 3.91 mm a px at the car; readings off by 4.3, 2.0 px
+  360° frame 175: camera at (-7.58, 1.27, 7.66) m, 3.92 mm a px at the car; readings off by 1.4, 2.1, 0.8, 1.1, 1.6 px
+  360° frame 000: camera at (0.08, 1.27, 10.83) m, 3.94 mm a px at the car; readings off by 3.1, 2.8, 2.2, 0.6, 2.0 px
+  360° frame 025: camera at (7.75, 1.27, 7.66) m, 3.96 mm a px at the car; readings off by 1.3, 3.9, 1.4, 4.2, 0.9 px
+  360° frame 050: camera at (10.92, 1.27, -0.00) m, 3.97 mm a px at the car; readings off by 2.0, 1.0, 3.6 px
+  360° frame 075: camera at (7.75, 1.27, -7.67) m, 3.96 mm a px at the car; readings off by 4.7, 3.3, 2.1, 1.5, 1.4 px
+360°: a circle 10.84 m round (85, -3), 1.27 m up, looking at (85, 900, -3); frame 0 at -0.01°; lens f = 2754 px.
+Points (mm, the car's frame: X along it, front −X; Y up; Z to its left), each ± one standard deviation:
+  WC_F  z 956 ± 6
+  WC_R  z 963 ± 5
+  MT    x -468 ± 20   y 1039 ± 5
+  QW    x 1812 ± 5   y 1122 ± 4   z 684 ± 5
+  DHF   x -36 ± 4   y 824 ± 3   z 941 ± 5
+  DHR   x 1170 ± 4   y 870 ± 3   z 929 ± 4
+  BF    x -2317 ± 29   y 702 ± 23
+  BR    x 2413 ± 9   y 1038 ± 5

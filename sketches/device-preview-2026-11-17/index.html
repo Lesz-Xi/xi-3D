@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-late>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odysxi — A template, on its devices</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -7 256 256'%3E%3Cstyle%3Epath%7Bfill:%23111%7D@media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23e7e1d4%7D%7D%3C/style%3E%3Cpath d='M110 170L110 10A110 160 0 0 0 0 170ZM122 170L122 50A118 120 0 0 1 240 170ZM0 184H240L216 232H24Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="file:///Users/lesz/Developer/xi_pro_lab/odysxi/store.css">
+<link rel="stylesheet" href="page.css">
+<script>
+/* Before the first paint: the exposure you chose last, whether motion is welcome, and whether you arrived from another
+   of the store's pages (its matter then comes in after the colophon and the line). If the script never arrives, what it would reveal shows after three seconds. */
+(function () {
+  var r = document.documentElement, t = null;
+  try { t = localStorage.getItem('odysxi-theme'); } catch (e) {}
+  if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t);
+  r.classList.add('js');
+  if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) r.classList.add('motion');
+  try { if (sessionStorage.getItem('odysxi-go') && r.classList.contains('motion')) r.classList.add('is-arriving'); } catch (e) {}
+  setTimeout(function () { if (!window.ODYSXI_STORE) r.classList.add('fail'); }, 3000);
+})();
+</script>
+</head>
+<body>
+
+<header class="colophon"><div class="wrap"><div class="g">
+  <a class="brand f1" href="file:///Users/lesz/Developer/xi_pro_lab/odysxi/gallery.html" data-go aria-label="odysxi, the templates"><svg class="sail" width="22" height="22" viewBox="0 0 240 242" aria-hidden="true"><path d="M110 170L110 10A110 160 0 0 0 0 170ZM122 170L122 50A118 120 0 0 1 240 170ZM0 184H240L216 232H24Z"/></svg><span class="word">odysxi<span class="dot">.</span></span></a>
+  <a class="nl f2 is-here" href="file:///Users/lesz/Developer/xi_pro_lab/odysxi/gallery.html#templates" data-go>Templates</a>
+  <a class="nl f3" href="file:///Users/lesz/Developer/xi_pro_lab/odysxi/vault.html" data-go>Motion</a>
+  <div class="f4 last"><a class="nl" href="file:///Users/lesz/Developer/xi_pro_lab/odysxi/gallery.html#prices" data-go>Prices</a>
+    <button class="expo" type="button" id="expo" aria-label="Switch to night" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="14" r="4"/><path d="M12 6.5v-2M6.2 9.2 4.8 7.8M17.8 9.2l1.4-1.4"/></g><path d="M2 18.5h20"/></svg></button></div>
+</div></div></header>
+
+<main>
+  <!-- The fitting room: one template, live. Its name hangs from the line; the build itself spans all four fields,
+       at your window's width or a phone's. A name that isn't on the shelf gets the plain page below, never an
+       invented template. -->
+  <section class="sec" id="room" hidden><div class="wrap inner">
+    <div class="g">
+      <div class="side f1"><p class="name"><a class="go back" href="file:///Users/lesz/Developer/xi_pro_lab/odysxi/gallery.html#templates" data-go><span class="ar l" aria-hidden="true">←</span> Templates</a></p><p class="say" id="pv-inside"></p></div>
+      <div class="f234">
+        <h1 class="h1" id="pv-name" data-rise data-rise-load></h1>
+        <p class="lede say" id="pv-line"></p>
+        <div class="bar2" id="pv-bar">
+          <div class="left"><span class="buy" id="pv-buy"></span>
+            <a class="go" id="pv-raw" target="_blank" rel="noopener">Open it alone <span class="ar" aria-hidden="true">→</span></a>
+            <a class="go" id="pv-system" target="_blank" rel="noopener" hidden>Its /system page <span class="ar" aria-hidden="true">→</span></a></div>
+          <div class="words" role="group" aria-label="The device it is shown on">
+            <button type="button" class="pv-dev" data-device="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" class="pv-dev" data-device="mobile" aria-pressed="false">Phone</button></div>
+        </div>
+      </div>
+    </div>
+    <!-- The stage: the template live on a device of ours, the laptop (Desktop) or the phone (Phone), each drawn from its
+         figures in millimetres. Its page is a real frame, laid on the glass by one matrix; drag anywhere off the screen to
+         turn the device, and it comes back to face you. -->
+    <div class="fit"><div class="dev" id="dev" data-device="desktop" data-ready-at="">
+      <div class="rig" data-dev="desktop">
+        <canvas id="gl-laptop" tabindex="0" aria-label="The laptop. Drag, or use the arrow keys, to turn it"></canvas>
+        <div class="dimmer" id="laptop-dim"></div>
+        <div class="screen" id="laptop-screen"><iframe id="laptop-frame" title="The template, live on the laptop"></iframe></div>
+      </div>
+      <div class="rig" data-dev="mobile">
+        <canvas id="gl-phone" tabindex="-1" aria-label="The phone. Drag, or use the arrow keys, to turn it"></canvas>
+        <div class="dimmer" id="phone-dim"></div>
+        <div class="screen" id="phone-screen"><div class="strip" id="phone-strip"></div><iframe id="phone-frame" title="The template, live on the phone"></iframe><div class="island" id="phone-island"></div></div>
+      </div>
+      <p class="gone say" id="dev-gone" hidden>This browser gave the page no WebGL, so the devices can’t be drawn. <a class="go" id="dev-alone">Open the template alone <span class="ar" aria-hidden="true">→</span></a></p>
+    </div></div>
+  </div></section>
+
+  <section class="sec none" id="pv-empty" hidden><div class="wrap inner"><div class="g">
+    <div class="side f1"><p class="name">Templates</p></div>
+    <div class="f234">
+      <h1 class="h1">Nothing on the shelf by that name.</h1>
+      <p class="lede say">The template this address asks for isn’t in the store. The shelf has every one that is.</p>
+      <a class="press" href="file:///Users/lesz/Developer/xi_pro_lab/odysxi/gallery.html#templates" data-go>Back to the templates <span class="ar" aria-hidden="true">→</span></a>
+    </div>
+  </div></div></section>
+
+  <noscript><section class="sec"><div class="wrap inner"><p class="noscript say">The fitting room shows a template by a script, which is turned off here. <a href="file:///Users/lesz/Developer/xi_pro_lab/odysxi/gallery.html">The shelf</a> has them all.</p></div></section></noscript>
+</main>
+
+<footer class="sec foot"><div class="wrap">
+  <div class="g">
+    <div class="f1" style="display:grid"><span class="onside" aria-hidden="true">odysxi<span class="dot">.</span></span></div>
+    <div class="f234"><div class="cols g9">
+      <div class="ask"><h2 class="h2">Building something?</h2><a class="press" href="mailto:studio@odysxi.com">Tell us about it <span class="ar" aria-hidden="true">→</span></a></div>
+      <div class="foot-legal"><h3>Legal</h3><a href="/terms/">Terms of Service</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/#licenses">Licenses</a></div>
+      <div><h3>For Agents</h3><a href="file:///Users/lesz/Developer/xi_pro_lab/odysxi/gallery.html#motion">Motion MCP</a><a href="mailto:studio@odysxi.com">studio@odysxi.com</a></div>
+      <div><h3>Follow</h3><a href="https://www.instagram.com/odys_xi/" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/odysxi" target="_blank" rel="noopener">X</a><a href="https://www.linkedin.com/company/odysxi" target="_blank" rel="noopener">LinkedIn</a><p>© <span id="yr">2026</span> Odysxi</p></div>
+    </div></div>
+  </div>
+  <div class="rules" aria-hidden="true"><i style="height:1px"></i><i style="height:2px"></i><i style="height:3px"></i><i style="height:5px"></i><i style="height:8px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:56px"></i></div>
+</div></footer>
+
+<script src="file:///Users/lesz/Developer/xi_pro_lab/odysxi/vendor/gsap.min.js"></script>
+<script src="file:///Users/lesz/Developer/xi_pro_lab/odysxi/vendor/SplitText.min.js"></script>
+<script src="file:///Users/lesz/Developer/xi_pro_lab/odysxi/vendor/ScrollTrigger.min.js"></script>
+<script src="file:///Users/lesz/Developer/xi_pro_lab/odysxi/vendor/lenis.min.js"></script>
+<script src="file:///Users/lesz/Developer/xi_pro_lab/odysxi/templates.js"></script>
+<script src="file:///Users/lesz/Developer/xi_pro_lab/odysxi/store.js"></script>
+<!-- the phone engine draws a flat sheet and a turning drawing into these; this page doesn't show them -->
+<svg id="sheet" hidden viewBox="0 0 1720 1090"></svg><svg id="turn" hidden></svg>
+<script src="three.bundle.js"></script>
+<script src="devices.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

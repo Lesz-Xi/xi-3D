@@ -1,0 +1,14 @@
+{
+  "name": "xi-3d",
+  "private": true,
+  "description": "Models built from their figures: the method, a kit, and the models made with it.",
+  "type": "module",
+  "scripts": {
+    "new": "sh kit/new-model.sh",
+    "check:laptop": "node models/laptop-macbook-neo-2026-11-17/verify.mjs",
+    "check:starter": "node kit/starter/verify.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.11.0"
+  }
+}
