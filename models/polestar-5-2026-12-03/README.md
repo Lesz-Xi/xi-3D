@@ -593,3 +593,38 @@ In six frames not used to place the line (5, 10, 190, 195, 95, 105), where the m
 | Now | 600–621 | 633–645 | 723 | 725 | 743 | 731–741 |
 
 The outlines are unchanged (360° 9.8, side 8.6, front ¾ 8.0, front 16.5, rear ¾ 9.4, rear 15.6, top 5.9). Refits after the lamps and the blade line: 0.01 mm at the median. `tools/verify.mjs` 20 of 20.
+
+### The doors' shut lines and handles (2026-12-04, after the commit)
+
+```
+node lamps.mjs --seeds seeds-shut.json --out shut.json --pictures shut
+```
+
+The first sketch's door shut lines and handles were the last of its guesses on the car. Laid at phase 1's positions, they broke up against the fitted rear quarter. Now they are measured the way the lamps are (`lamps.mjs` takes its seeds and its output by name):
+- **Read on the left side** in the side picture (01) on gridded tiles: the front door's leading edge, the line between the doors, the rear door's rear edge, and the two flush handles' outlines as closed loops (`seeds-shut.json`).
+- **Traced** by machine and **met** on the fitted body.
+- **The right side** is the left mirrored in space. The side picture can't see it, so the right gets a check of its own in the 360°'s right-hand frames.
+
+| | 360° frames facing it, left / right (median) | Rear three-quarter (04), never used |
+|---|---|---|
+| Front door's leading edge | 2.7 / 1.6 mm | 2.7 mm, along 62% |
+| Between the doors | 3.2 / 1.9 | 2.6, along 74% |
+| Rear door's rear edge | 1.4 / 1.4 | 4.3, along 40% |
+| Front handle | 1.6 / 1.5 | 1.2, along 82% |
+| Rear handle | 1.0 / 1.7 | 0.9, along 83% |
+
+**The first sketch's were visibly off:** the front door's edge drawn too far back, the line between the doors upright where it leans, the rear edge at the wrong angle, and both handles too high and too small (`/shut/sheet-01-before-after.jpg` in the sketch folder).
+- **The sketch:** `?body=side` builds the measured ones (car.mjs › useShut).
+- **Blender:** *Shut lines · measured*, within 0.0005 mm of `subd.js`'s surface.
+- **The gate:** `tools/verify.mjs` 20 of 20.
+- **The lamps:** lamps.mjs, run again after the change, makes the same lamps as committed.
+
+**Not yet:** the hood's outline is still the first sketch's laid seam (it follows the front end's crease, so it lies where it should). The tailgate's shut line and the fuel and charge doors aren't drawn.
+
+**Then the last panel lines** (`seeds-shut.json`, same command):
+- **The tailgate's shut line**, read in the rear picture: down from the bar's housing, curving in, then along the tailgate's lower edge to the plate's recess. The right side is found there from the left mirrored. In the 360°: 5.0 / 4.8 mm, left / right. In the rear three-quarter picture (never used): 3.1 on the left.
+- **The fender's line over the badge**, on both sides: 2.5 mm in the 360° on the left; on the right the 360° finds it faintly (5.4 at 36 points); 1.7 in the rear three-quarter.
+- **The charge port's door, likely, on the left fender only.** Its curved front edge and its lower edge. On the right, at the same place, the 360°'s frames show the badge and the line over it but no door. Its lower edge holds (0.7 mm in the 360°, 3.3 in the rear three-quarter). Its curve is weaker (6.5; 12 in the rear three-quarter, which sees it nearly edge-on beside the arch).
+- **The tow eye's cover** on the front bumper, the car's right only. It is read on its own side and not mirrored: `lamps.mjs` now takes a line with `single` and `side`. It holds in the front three-quarter picture where seen (0.8 mm); the 360°'s frames are too coarse for it.
+
+In Blender the shut lines are within 0.001 mm of `subd.js`'s surface; `tools/verify.mjs` 20 of 20; the kit's tests pass.

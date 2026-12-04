@@ -23,10 +23,13 @@ import { W as SW, H as SH, GW, GH, GALLERY, SKETCH0, grey, rgbOf, galleryCameras
 const here = path.dirname(fileURLToPath(import.meta.url));
 for (const k of ['measure', 'see', 'subd']) (0, eval)(fs.readFileSync(path.join(here, `../../kit/${k}.js`), 'utf8'));
 const M = globalThis.XI3D_MEASURE, S = globalThis.XI3D_SEE, SD = globalThis.XI3D_SUBD, say = (s) => console.log(s);
-const SKETCH = process.argv.slice(2).find((a) => !a.startsWith('--')) || SKETCH0;
+const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : d; };
+const SKETCH = argv.find((a, i) => !a.startsWith('--') && !(argv[i - 1] || '').match(/^--(seeds|out|pictures)$/)) || SKETCH0;
+// the same machinery measures other details: --seeds seeds-shut.json --out shut.json --pictures shut (the doors' shut lines and handles)
+const SEEDS_FILE = opt('seeds', 'seeds-lamps.json'), OUT_FILE = opt('out', 'lamps.json'), PICTURES = opt('pictures', 'lamps');
 const meas = JSON.parse(fs.readFileSync(path.join(here, 'measured.json'), 'utf8')), GC = galleryCameras(meas);
 if (GC.source !== 'edges') throw new Error('lamps.mjs wants the gallery cameras solved from the edges: run node cameras.mjs');
-const SEEDS = JSON.parse(fs.readFileSync(path.join(here, 'seeds-lamps.json'), 'utf8')).views;
+const SEEDS = JSON.parse(fs.readFileSync(path.join(here, SEEDS_FILE), 'utf8')).views;
 const ORBIT = JSON.parse(fs.readFileSync(path.join(here, 'cameras.json'), 'utf8')).orbit;
 const cam = (id) => (id.startsWith('s') ? (({ R, ...c }) => ({ ...c, R0: R, w: [0, 0, 0] }))(spinCamera(ORBIT, +id.slice(1))) : { ...GC.cameras[id], w: GC.cameras[id].w || [0, 0, 0] });
 const GRAZE = Math.sin(12 * Math.PI / 180);   // a ray within 12° of the body's plane: its depth is not known
@@ -101,12 +104,18 @@ const lines = {};   // `${side}.${name}` → { view, side, name, what, lit, r, p
 for (const [id, view] of Object.entries(SEEDS)) {
   for (const [name, L] of Object.entries(view.lines)) {
     const t = trace(id, L, L.seeds), m = meet(id, t);
-    lines['left.' + name] = { view: id, side: 'left', name, what: L.what, lit: !!L.lit, slat: !!L.slat, r: L.r, traced: t.length, ...m };
+    // a detail on one side only (the tow eye's cover): read on its own side, and no other
+    if (L.single) { const sd = L.side || 'left'; lines[`${sd}.${name}`] = { view: id, side: sd, name, what: L.what, lit: !!L.lit, slat: !!L.slat, seam: !!L.seam, r: L.r, traced: t.length, ...m };
+      say(`${id} ${name}: the ${sd} side only, ${t.length} traced, ${m.pts.length} met`); continue; }
+    lines['left.' + name] = { view: id, side: 'left', name, what: L.what, lit: !!L.lit, slat: !!L.slat, seam: !!L.seam, r: L.r, traced: t.length, ...m };
     // the right: the left line mirrored across the centre plane, drawn into the same picture, moved onto the line there
     const K = caster(id), mir = m.pts.map(([x, y, z]) => [x, y, -z]).filter((p) => K.sees(p)).map((p) => M.project(K.C, p));
     const seeds = mir.filter((_, i) => i % 3 === 0).map((p) => [p[0], p[1]]); if (mir.length && (mir.length - 1) % 3) seeds.push([mir[mir.length - 1][0], mir[mir.length - 1][1]]);
     const tr = seeds.length >= 2 ? trace(id, L, seeds, { reach: 10 }) : [], mr = meet(id, tr);
-    lines['right.' + name] = { view: id, side: 'right', name, what: L.what, lit: !!L.lit, slat: !!L.slat, r: L.r, traced: tr.length, ...mr };
+    lines['right.' + name] = { view: id, side: 'right', name, what: L.what, lit: !!L.lit, slat: !!L.slat, seam: !!L.seam, r: L.r, traced: tr.length, ...mr };
+    // a picture that sees one side only (the side picture): the right is the left mirrored, in space, and the 360°'s
+    // frames facing the right check it on their own
+    if (mr.pts.length < 2 && m.pts.length >= 2) lines['right.' + name] = { ...lines['right.' + name], pts: m.pts.map(([x, y, z]) => [x, y, -z]), normals: m.normals.map(([x, y, z]) => [x, y, -z]), uv: [], mirroredFrom: 'left', mirroredInSpace: true };
     say(`${id} ${name}: left ${t.length} traced, ${m.pts.length} met (${m.grazing} grazing, ${m.missed} off the body); right ${tr.length} traced from the left mirrored, ${mr.pts.length} met (${mr.grazing} grazing)`);
   }
 }
@@ -143,7 +152,7 @@ for (const [id, view] of Object.entries(SEEDS)) for (const [id2, X] of Object.en
 //      the depth where the frames agree best. The search frames lie between the check frames below, two steps (3.6°)
 //      off them. A frame whose epipolar line runs within 25° of the line itself can't place it (a level line seen by
 //      cameras at one height) and is left out; a point no two frames can place keeps the body's depth. ----
-const SEARCH = { '03': { left: [157, 162, 167, 172, 177, 182, 187], right: [113, 118, 123, 128, 133, 138, 143] }, '05': { left: [17, 22, 27, 32, 37, 42, 47], right: [53, 58, 63, 68, 73, 78, 83] } };
+const SEARCH = { '01': { left: [2, 7, 12, 17, 183, 188, 193], right: [88, 93, 98, 103, 108, 113, 83] }, '03': { left: [157, 162, 167, 172, 177, 182, 187], right: [113, 118, 123, 128, 133, 138, 143] }, '05': { left: [17, 22, 27, 32, 37, 42, 47], right: [53, 58, 63, 68, 73, 78, 83] } };
 const T0 = -25, T1 = 110, responses = {};
 function response(id, L) {
   const kind = L.tracer === 'edge' ? 'edge' : 'light', key = `${id}.${L.channel}.${kind}`; if (responses[key]) return responses[key];
@@ -212,10 +221,11 @@ for (const [key, L] of Object.entries(lines).sort((a, b) => !!a[1].mirroredFrom 
 const spinCheck = {};
 // the frames that face each lamp: the 360° turns from the car's left side (frame 0) past its tail (50) and its right
 // (100) to its nose (150)
-const FRAMES = { '05': { left: [15, 20, 25, 30, 35, 40, 45], right: [55, 60, 65, 70, 75, 80, 85] }, '03': { left: [155, 160, 165, 170, 175, 180, 185], right: [115, 120, 125, 130, 135, 140, 145] } };
+const FRAMES = { '01': { left: [0, 5, 10, 15, 185, 190, 195], right: [85, 90, 95, 100, 105, 110, 115] }, '05': { left: [15, 20, 25, 30, 35, 40, 45], right: [55, 60, 65, 70, 75, 80, 85] }, '03': { left: [155, 160, 165, 170, 175, 180, 185], right: [115, 120, 125, 130, 135, 140, 145] } };
 for (const [id0, view] of Object.entries(SEEDS)) for (const name of Object.keys(view.lines)) for (const side of ['left', 'right']) {
-  const c = { most: Math.max(20, ...(lines[`${side}.${name}`].depth || [0]).filter(Number.isFinite)) };
-  const L = lines[`${side}.${name}`], Ls = SEEDS[L.view].lines[name], frames = FRAMES[id0][side], off = [], mm = [], per = [];
+  const c = { most: Math.max(20, ...((lines[`${side}.${name}`] || {}).depth || [0]).filter(Number.isFinite)) };
+  const L = lines[`${side}.${name}`]; if (!L) continue;
+  const Ls = SEEDS[L.view].lines[name], frames = FRAMES[id0][side], off = [], mm = [], per = [];
   for (const k of frames) {
     // a line set into the body lies behind the fitted surface, which doesn't have the recess: it counts as seen as far in as it lies
     const id = 's' + k, K = caster(id), vis = (L.measured || L.pts).filter((p) => K.sees(p, Math.max(4, c.most + 10))); if (vis.length < 8) continue;
@@ -246,6 +256,7 @@ for (const [key, L] of Object.entries(lines)) {
 // ---- check 2: the left lamps against the right, mirrored (each left point to the right line's own segments) ----
 const mirror = {};
 for (const [id, view] of Object.entries(SEEDS)) for (const name of Object.keys(view.lines)) {
+  if (!lines['left.' + name] || !lines['right.' + name]) { mirror[name] = null; continue; }
   const left = lines['left.' + name].pts, right = lines['right.' + name].pts.map((p) => [p[0], p[1], -p[2]]);
   if (left.length < 5 || right.length < 5) { mirror[name] = null; continue; }
   const segs = []; for (let i = 1; i < right.length; i++) if (M.norm(M.sub(right[i], right[i - 1])) < 15) segs.push([right[i - 1], right[i]]);
@@ -388,9 +399,9 @@ for (const L of Object.values(lines)) { if (!L.slat || !L.uv.length) continue;
 const slats = tubesOf(true, (L) => L.slat);
 
 // ---- pictures: each view's lines and pockets over its picture; the three-quarter checks ----
-const out = path.join(SKETCH, 'lamps'); fs.mkdirSync(out, { recursive: true });
+const out = path.join(SKETCH, PICTURES); fs.mkdirSync(out, { recursive: true });
 const pl = (P) => P.map(([u, v]) => `${u.toFixed(1)},${v.toFixed(1)}`).join(' ');
-const CROP = { '03': ['2600x620+620+960', 'lines-03.jpg'], '05': ['1900x600+960+800', 'lines-05.jpg'] };
+const CROP = { '01': ['2000x700+1000+800', 'lines-01.jpg'], '03': ['2600x620+620+960', 'lines-03.jpg'], '05': ['1900x600+960+800', 'lines-05.jpg'] };
 for (const id of Object.keys(SEEDS)) {
   const draw = [];
   for (const p of panels.filter((q) => q.view === id && q.uvA.length)) draw.push(`stroke none fill '${p.lit ? '#ff2a6a55' : '#1f8bff44'}' polygon ${pl([...p.uvA, ...p.uvB.slice().reverse()])}`);
@@ -412,5 +423,6 @@ const result = { about: 'lamps.mjs: the lamps (seeds-lamps.json, the left read b
   panels: panels.map(({ uvA, uvB, ...p }) => p),
   recessed: { about: 'for Blender, whose body can be opened: the lit tubes where they were measured (tubesAtDepth), and each pocket as a recess: its opening (a closed prism to cut the body with), its housing at the measured depth and the walls down to it (lamps.mjs › recessOf). mm, the car\'s frame.',
     tubesAtDepth: { levels: 2, points: tubesAtDepth.points.map((p) => p.map((x) => +x.toFixed(2))), faces: tubesAtDepth.faces, parts: tubesAtDepth.parts }, recesses } };
-fs.writeFileSync(path.join(here, 'lamps.json'), JSON.stringify(result));
-say(`lamps.json written; pictures in ${out}`);
+result.seeds = SEEDS_FILE; result.seams = (() => { const t = tubesOf(false, (L) => L.seam); return { about: 'shut lines and handles: a flattened tube of 8-point rings along each, on the body', levels: 2, points: t.points.map((p) => p.map((x) => +x.toFixed(2))), faces: t.faces, parts: t.parts }; })();
+fs.writeFileSync(path.join(here, OUT_FILE), JSON.stringify(result));
+say(`${OUT_FILE} written; pictures in ${out}`);

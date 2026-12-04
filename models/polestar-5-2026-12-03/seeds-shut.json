@@ -1,0 +1,428 @@
+{
+ "about": "The doors' shut lines and handles, read by eye on gridded tiles of the side picture (01) at \u00d72 and \u00d74 (2026-12-04): the car's LEFT side, a few seeds along each line in the picture's own pixels (3840 \u00d7 2160); lamps.mjs --seeds seeds-shut.json --out shut.json moves each onto the line by machine, meets it on the fitted body, finds the right side from the left mirrored in the side frames of the 360\u00b0, and checks both. Numbers only: the pictures stay in ~/odysxi-arch-sketch/polestar-5/. Also the fender's panel round the badge (01), the tailgate's shut line (the rear picture, 05; its right found there from the left mirrored) and the tow eye's cover on the front bumper (the front picture, 03; the car's right only: read on that side, not mirrored).",
+ "views": {
+  "01": {
+   "surface": "side",
+   "check": "04",
+   "lines": {
+    "front_door": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.6,
+     "what": "the front door's leading edge: from under the mirror's arm down the fender's trailing edge to the blade",
+     "seeds": [
+      [
+       1440,
+       962
+      ],
+      [
+       1415,
+       985
+      ],
+      [
+       1400,
+       1002
+      ],
+      [
+       1387,
+       1030
+      ],
+      [
+       1380,
+       1070
+      ],
+      [
+       1376.5,
+       1130
+      ],
+      [
+       1376,
+       1205
+      ],
+      [
+       1377.5,
+       1280
+      ],
+      [
+       1381,
+       1355
+      ]
+     ]
+    },
+    "mid_door": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.6,
+     "what": "the shut line between the doors, from the glass's lower edge to the blade",
+     "seeds": [
+      [
+       2055,
+       952
+      ],
+      [
+       2040,
+       980
+      ],
+      [
+       2032.5,
+       1005
+      ],
+      [
+       2025,
+       1080
+      ],
+      [
+       2020,
+       1180
+      ],
+      [
+       2016,
+       1280
+      ],
+      [
+       2016,
+       1355
+      ]
+     ]
+    },
+    "rear_door": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.6,
+     "what": "the rear door's rear edge: down from the C-pillar, turning down to the rear arch",
+     "seeds": [
+      [
+       2555,
+       915
+      ],
+      [
+       2580,
+       935
+      ],
+      [
+       2595,
+       955
+      ],
+      [
+       2600,
+       1005
+      ],
+      [
+       2605,
+       1055
+      ],
+      [
+       2608.5,
+       1105
+      ]
+     ]
+    },
+    "handle_front": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.4,
+     "reach": 4,
+     "what": "the front door's flush handle, its outline round from its top inboard end",
+     "seeds": [
+      [
+       1870,
+       1035.5
+      ],
+      [
+       1920,
+       1034
+      ],
+      [
+       1970,
+       1032.5
+      ],
+      [
+       1979,
+       1042
+      ],
+      [
+       1970,
+       1053
+      ],
+      [
+       1920,
+       1054.5
+      ],
+      [
+       1870,
+       1056
+      ],
+      [
+       1865,
+       1046
+      ],
+      [
+       1870,
+       1035.5
+      ]
+     ]
+    },
+    "handle_rear": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.4,
+     "reach": 4,
+     "what": "the rear door's flush handle, its outline round",
+     "seeds": [
+      [
+       2436,
+       1011.5
+      ],
+      [
+       2490,
+       1009
+      ],
+      [
+       2540,
+       1006.5
+      ],
+      [
+       2545,
+       1016
+      ],
+      [
+       2540,
+       1025.5
+      ],
+      [
+       2490,
+       1028.5
+      ],
+      [
+       2436,
+       1031
+      ],
+      [
+       2431,
+       1021
+      ],
+      [
+       2436,
+       1011.5
+      ]
+     ]
+    },
+    "panel_top": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.4,
+     "what": "the fender's line behind the front wheel, over the badge, back to front: on both sides (the 360\u00b0's right-hand frames show it there too); on the left it is the top of the charge port's door",
+     "seeds": [
+      [
+       1372,
+       1097.5
+      ],
+      [
+       1300,
+       1100
+      ],
+      [
+       1230,
+       1102.5
+      ],
+      [
+       1192,
+       1105
+      ]
+     ]
+    },
+    "panel_curve": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.4,
+     "what": "the charge port's door on the left fender (likely: on the right, at the same place, the 360\u00b0 shows the badge and the line over it but no door), its front edge curving down from the wheel arch",
+     "seeds": [
+      [
+       1188,
+       1110
+      ],
+      [
+       1215,
+       1142.5
+      ],
+      [
+       1242.5,
+       1175
+      ],
+      [
+       1252.5,
+       1200
+      ],
+      [
+       1259,
+       1227
+      ]
+     ],
+     "single": true,
+     "side": "left"
+    },
+    "panel_bottom": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.4,
+     "what": "the charge port's door, its lower edge, front to back (the left only)",
+     "seeds": [
+      [
+       1263,
+       1229.5
+      ],
+      [
+       1315,
+       1228.5
+      ],
+      [
+       1368,
+       1226.5
+      ]
+     ],
+     "single": true,
+     "side": "left"
+    }
+   },
+   "pockets": {}
+  },
+  "05": {
+   "surface": "rear",
+   "check": "04",
+   "lines": {
+    "tailgate": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.6,
+     "reach": 6,
+     "what": "the tailgate's shut line on its left: down from the light bar's housing, curving in, then level along the tailgate's lower edge to the number plate's recess",
+     "seeds": [
+      [
+       1305,
+       957
+      ],
+      [
+       1312,
+       1000
+      ],
+      [
+       1320,
+       1040
+      ],
+      [
+       1345,
+       1075
+      ],
+      [
+       1380,
+       1110
+      ],
+      [
+       1415,
+       1145
+      ],
+      [
+       1432,
+       1160
+      ],
+      [
+       1500,
+       1161
+      ],
+      [
+       1580,
+       1161
+      ]
+     ]
+    }
+   },
+   "pockets": {}
+  },
+  "03": {
+   "surface": "front",
+   "check": "02",
+   "lines": {
+    "tow_cover": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.2,
+     "reach": 4,
+     "side": "right",
+     "single": true,
+     "what": "the tow eye's cover on the front bumper, the car's right only, its outline round",
+     "seeds": [
+      [
+       1460,
+       1393.5
+      ],
+      [
+       1485,
+       1393.5
+      ],
+      [
+       1508,
+       1394
+      ],
+      [
+       1513,
+       1400
+      ],
+      [
+       1500,
+       1418
+      ],
+      [
+       1484,
+       1436
+      ],
+      [
+       1450,
+       1437.5
+      ],
+      [
+       1416,
+       1437.5
+      ],
+      [
+       1410.5,
+       1432
+      ],
+      [
+       1428,
+       1415
+      ],
+      [
+       1446,
+       1399
+      ],
+      [
+       1460,
+       1393.5
+      ]
+     ]
+    }
+   },
+   "pockets": {}
+  }
+ }
+}
