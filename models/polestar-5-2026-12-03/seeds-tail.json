@@ -1,0 +1,6 @@
+{
+ "about": "The tail's lower edge, read by eye on gridded tiles (2026-12-04), in the gallery pictures' own pixels: in the side picture (01) the rear bumper's lower edge from behind the rear wheel to the diffuser's corner (met on |Z| 900); in the rear picture (05) the diffuser's lip across the car (met on the plane of that corner's X; the rear camera looks along the car, so the heights hardly depend on it). Below it in 05 is the car's shadow, not the car. Numbers only: the pictures stay in ~/odysxi-arch-sketch/polestar-5/.",
+ "side01": [[2970,1380],[3030,1375],[3080,1367.5],[3130,1357.5],[3150,1350],[3225,1322.5]],
+ "sideZ": 900,
+ "rear05": [[1250,1584],[1400,1594],[1550,1601],[1700,1604],[1920,1605],[2150,1604],[2300,1601],[2450,1594],[2600,1584]]
+}

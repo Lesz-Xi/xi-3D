@@ -1,0 +1,6 @@
+{
+ "about": "The black blade along the lower doors: its top edge (dark below, light above), read by eye in the side picture (01) on a ×2 tile with a 10 px grid (2026-12-04), from its front tip behind the front wheel to where it sweeps down to the sill before the rear wheel, in the picture's own pixels (3840 × 2160). doors.mjs moves each onto the edge itself. Numbers only: the pictures stay in ~/odysxi-arch-sketch/polestar-5/.",
+ "blade_top": {
+  "01": [[1415,1365],[1445,1352],[1480,1335],[1530,1315],[1580,1306],[1700,1302],[1830,1299],[2010,1294],[2100,1292],[2200,1291.5],[2240,1294],[2260,1302.5],[2280,1315],[2300,1327.5],[2325,1340],[2345,1346]]
+ }
+}

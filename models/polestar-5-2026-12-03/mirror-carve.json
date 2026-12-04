@@ -1,0 +1,151 @@
+{
+ "skin": 12,
+ "dark": {
+  "below": 60,
+  "views": [
+   "01",
+   "02",
+   "03",
+   "06"
+  ],
+  "misses": 1
+ },
+ "about": "mirror.mjs: the mirrors carved from the 360°'s 200 outlines and the gallery's six through their solved cameras, kept outside the body's face (mm, the car's frame; |Z| out from the centre line)",
+ "cell": 3,
+ "misses": 1,
+ "box": {
+  "x": [
+   -720,
+   -240
+  ],
+  "y": [
+   860,
+   1190
+  ],
+  "absZ": [
+   700,
+   1100
+  ]
+ },
+ "sides": {
+  "L": {
+   "views": {
+    "used": 204,
+    "droppedForMissingTheMirror": [
+     "spin-35",
+     "spin-143"
+    ],
+    "housingMiddleDark": {
+     "01": [
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "02": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "03": [
+      false,
+      false,
+      true,
+      true,
+      true
+     ],
+     "06": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "cellsOutsideBody": 1674968,
+   "carved": 90571,
+   "joinedToTheHousing": 83330,
+   "extents": {
+    "x": [
+     -720,
+     -315
+    ],
+    "y": [
+     929,
+     1103
+    ],
+    "absZ": [
+     841,
+     1015
+    ]
+   },
+   "volumeLitres": 2.25
+  },
+  "R": {
+   "views": {
+    "used": 203,
+    "droppedForMissingTheMirror": [
+     "spin-50",
+     "spin-157",
+     "spin-164"
+    ],
+    "housingMiddleDark": {
+     "01": [
+      true,
+      false,
+      true,
+      true,
+      true
+     ],
+     "02": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "03": [
+      false,
+      false,
+      true,
+      true,
+      true
+     ],
+     "06": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "cellsOutsideBody": 1675059,
+   "carved": 100576,
+   "joinedToTheHousing": 99728,
+   "extents": {
+    "x": [
+     -720,
+     -240
+    ],
+    "y": [
+     902,
+     1091
+    ],
+    "absZ": [
+     850,
+     1003
+    ]
+   },
+   "volumeLitres": 2.693
+  }
+ },
+ "leftAgainstRight": {
+  "sharedOfEither": 0.398
+ },
+ "seconds": 4.1
+}

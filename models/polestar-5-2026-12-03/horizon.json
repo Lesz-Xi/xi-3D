@@ -1,0 +1,20 @@
+{
+ "about": "horizon-probe.mjs: where the doors face level, read in the 360°'s paint (the reflected horizon's lower edge) in frames 0, 100, both sides together: height = c0 + c1·(X/1000) + c2·(X/1000)², mm, over X −1000…1000 (side.mjs holds the side to face level there)",
+ "frames": [
+  0,
+  100
+ ],
+ "coefficients": [
+  684.979,
+  25.153,
+  -18.454
+ ],
+ "x": [
+  -1000,
+  1000
+ ],
+ "samples": 207,
+ "kept": 175,
+ "medianOff": 10,
+ "tilt": "the camera looks down at the doors by about 3.4°, so the surface there faces 1.7° up, not level"
+}

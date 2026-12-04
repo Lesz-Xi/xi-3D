@@ -203,3 +203,393 @@ Each line is read by eye at a few points in two pictures (`seeds-front.json`, nu
 **Found on the way:** a crossing can pair the wrong points across a gap in one trace and still look smooth; its stretch then runs backward along the other trace, which is how `crossTraces` now finds it. Seeds read off a gridded crop were 10–15 px off in places; the zoom tiles caught it.
 
 **Not yet:** the face's level lines (the light band, the intake's top, the splitter) run across the car, so no two of these cameras at one height can cross them; they wait for the face's own surface, from A4's points on the face. The lamps are detail parts (C4).
+
+## The front end as parts (2026-12-04; the plan's C2–C3, the front first)
+
+```sh
+node nose.mjs                        # the hood, fenders, face and underside as one creased cage, fitted → nose.json
+node compare.mjs --subject nose      # the loft with this front end, against all 206 outlines → compare.json › nose
+```
+
+**The cage.** One cage of four-sided faces for the car's left half, mirrored (`kit/subd.js`, three levels, 431 points): a tube from the face back to the seam, round the half-section (underside, the well, the side, the fender's top, the hood), and a grid that closes its front (the face). Two creases run through it, each one line: the hood's outline (its leading edge, round its corner into its shut line) and the lip (the chin, round the bumper's corner, along its lower edge and over the arch). Its parts are named (hood, fender, face, underside), and the sketch shows each as its own mesh. Behind the front wheel and under the windscreen it meets the loft at the loft's own section (`car.mjs › useNose` stops the loft there).
+
+**The fit.** Linear least squares, again and again as the surface moves (17 passes, 3 s):
+
+| Held to | How | Residual (median) |
+|---|---|---|
+| The hood's outline: front.json's leading edge and right shut line, mirrored | each crease point to the measured line, across it only | 0.5 mm |
+| The outline in the 360°'s 200 frames, as the envelope holds it | along each surface point's normal, where the envelope can be the surface (the face, the sides); over the hood and by its shut line, which no level camera sees edge-on, only kept from standing outside it; not where the envelope is the tyre | 1.0 mm (sides and face); 4.3 (hood) |
+| The seam | each of its points to its place on the loft's section, by length between anchors | 2.9 mm |
+| The arch's lip | each column to its own place on the arch figure's circle (a nearest point let the columns slide round it and fold the cage), flared to the body's widest | 5.1 mm |
+| The chin | the splitter's height from the front picture's outline: its lowest row, met at the chin's station, 172–175 mm across the face; the chin line at 182–225 | 3.0 mm |
+| The published figures | nothing ahead of the car's front end, nothing wider than the body (W_BODY) | held |
+
+**The mirrors moved too** (`figures.mjs`, in the sketch): their housings measured in the front and top pictures through A5's cameras, 942 to 1,117 high (175; the sketch's were 104) and 170 along the car, middle at X −485; the tip from the published width across the mirrors (the pictures put it at 1,015–1,029 a side).
+
+**Scores** (the body's outline, mm, mean):
+
+| | Front (03) | Front three-quarter (02) | The 360°, 200 frames |
+|---|---|---|---|
+| The first sketch's loft | 20.1 | 32.3 | 31.8 |
+| The loft, the mirrors moved | 16.3 | 32.4 | |
+| **The loft with the fitted front end** | **12.6** | **17.2** | **25.6** (the front half of the orbit 20.8 / 21.6) |
+| The carved envelope (the floor) | 13.1 | 5.4 | 7.0 |
+
+The head-on frame of the 360° (150) is at 11.3. **Read with care:** the mirrors' height came from the front picture's own outline, and the chin's height too (though the chin lies mostly in the ground zone the score leaves out); nothing was fitted to the front three-quarter picture, so its 32.4 → 17.2 is the cleanest evidence. What is left there is mostly the loft (the tail's bulge, the sill). The car still passes `tools/verify.mjs` (20 of 20, `?body=nose`): length 5,087.8, the body 1,995 wide, the mirrors 2,063.
+
+**Found on the way:**
+- The envelope reaches 18 mm ahead of the published front end (the front overhang is SCALED, 935 ± 20): held at the front end, the face's middle stands against that plane. The overhang may be nearer 950, with the tail as much shorter; not tested.
+- Next to the front tyre the envelope bridges round it (a hull can't see into the gap behind a tyre), so a fender fitted there reached 1,032 mm a side; the tyre's zone is now wider and the body held to its width.
+- The fender's flare over the front wheel makes the head-on outline's lower sides: held to the body's width, 3 mm of the front score went back (12.6, from 11.0 unbounded).
+
+**Not yet:** the face is a smooth surface: no light band, intake or splitter in black, no lamp housings (the lamps are still the first sketch's blades laid on it); the hood's shut line behind the measured stretch (from −1,453 back to the seam) is held only by fairness; the cowl, where the hood's rear corners meet the loft, has a ripple; and the well is a sketch. All of it is the plan's C4 and the face's level lines.
+
+## The mirrors (2026-12-04; Chief's order: lines first, then the mirrors)
+
+```sh
+node mirror.mjs          # a carve from every outline and from dark pixels: kept as the record of why it cannot part the mirror
+node mirror-cage.mjs     # the left mirror as a cage (housing, neck, camera bar, light strip) → mirror.json
+```
+
+The line sheets (the Blender sketch, `<sketch>/blender/sheets.py`) showed the mirrors in place but boxes. The car's mirror is three parts and a line: a gloss-black housing (a shield from the front, a curved wedge from above, a D from the side), a short oval neck, a long camera bar from the window's base back under the housing, and a chrome light strip round the housing's front and outer side.
+
+- **Carving could not find it** (`mirror.mjs`, `mirror-carve.json`). Above the shoulder the space beside the leaning glass falls on the body's own outline from every side, so every outline keeps it; dark pixels shrank the carve to mirror size but the side window is dark too, and the gloss throws a broad grey reflection: left and right agreed on 38–45%.
+- **So the housing's outline was read by eye** in four gallery pictures (`seeds-mirror.json`, ×3–×4 tiles with a 10 px grid): front 03, top 06, side 01, front three-quarter 02 (there, behind the A-pillar, read wide). Through A5's cameras they agree with one another and the published figures:
+
+| | One view | Another | Published |
+|---|---|---|---|
+| Outer tip, \|Z\| | top 1,027.9 | front 1,027.3 | 1,031.5 (half the width across the mirrors) |
+| Top, Y | front 1,118.6 | side 1,110 | 1,117 (figures.mjs, from the front picture) |
+| Front-most, X | top −600.8 | side −604.2 | |
+
+- **The housing** is the space inside all four read outlines through their cameras, in front of the glass's plane (read in the top picture); its sections across its own depth (normal to the glass) are rings of 12; the cage is those 8 rings, the glass one flat face behind a creased rim, the nose one face, solved so that the limit surface passes through every ring's section (`subd.js`'s stencils, A·P = T: residual 5 × 10⁻¹³ mm). It stands X −598 to −432, Y 986 to 1,112, \|Z\| 845 to 1,030. **Against the read outlines:** top 2.3 mm mean (IoU 0.94), side 3.0 (0.92), front 4.8 (0.87); the three-quarter 9.0 (0.77), its outline read wide behind the pillar.
+- **The neck:** an oval stem, X −554 to −527, \|Z\| 885 to 950 (side and front pictures).
+- **The camera bar:** from X −736 at the window's base (\|Z\| 864, sunk 10 mm into the body) to −469 under the housing's outer side (\|Z\| 975), 32 mm high (side picture); its width, 42, is EST.
+- **The light strip:** a 3.5 × 3 mm blade, 223 mm round the housing's front and outer side. Its ends' rays (front and side pictures) are met on the housing's surface; they fall in two pairs, which fix a line, so the strip lies in the most level plane through it.
+
+The old mirrors (a rounded box on a block) stay in the first sketch's loft; the Blender sketch's working car takes these. **The old mirror ran from Y 942**: it took the neck and the bar into one tall housing.
+
+**Not yet:** the bar's front end, read loosely where it meets the window's black corner; the bar's taper and its three lenses; the glass's recess behind the housing's lip; the right mirror is the left reflected, not read itself; in the rear picture both mirrors are hidden behind the old loft's rear shoulder, which stands outside the car's there.
+
+## The face's lines (2026-12-04; Chief's order: lines, the mirrors, then the face's lines)
+
+```sh
+node face.mjs     # the face's level lines on the front end's surface, checked in the front three-quarter → face.json; pictures in <sketch>/face/
+```
+
+The face's lines run level across the car, so no two cameras at one height can cross them (front.mjs); they waited for the face's own surface, which the front end's cage now is. Four lines, read by eye at a few points in the front picture (`seeds-face.json`), moved onto the line by machine (`kit/see.js › traceLine`, or `traceEdge` for the intake's step), and each traced pixel's ray from the solved camera met on the cage's limit surface:
+
+| Line | On the face | At the centre (X, Y) | In the front three-quarter (never used to place it): found along, off at the median | Left against right, mirrored (RMS) |
+|---|---|---|---|---|
+| The light band's top (a shut line) | 540 of 540 | −2,461, 588 | 100%, 0.95 px (1.0 mm) | 0.3 mm |
+| The band's bottom (a shut line) | 601 of 601 | −2,462, 519 | 93%, 2.0 px (2.1 mm) | 1.3 |
+| The intake's top, level and turning down to the lip | 765 of 765 | −2,460, 385 | 84%, 0.31 px (0.3 mm) | 2.1 |
+| The splitter's top (a highlight) | 555 of 612 | −2,444, 198 | 72%, 0.64 px (0.7 mm) | 6.4 (1.8 median) |
+
+A line's place across the picture comes from the picture; its depth from the face's surface. The front three-quarter sees the face from the side, so a depth that is wrong shows there as a line that misses: these miss by a millimetre or two, so **the face's surface is right in depth along them.** The splitter is the least sure: in the middle it runs 12 px under the intake's lower border (traced with a 6 px reach), and where it wraps round the bumper's corners the front camera sees the face within 15° of edge-on, so its depth there is not known: those 52 points are left out.
+
+Into the model (`face.json`, for the Blender sketch): each line as a seam laid on the face (rings 1.6 mm round, 1 mm proud; its cage is the rings themselves), and the intake as a dark panel: a grid on the face between its measured top and the splitter's line, 0.8 mm proud, its border the two measured curves. On the car the intake is an opening set back; the panel is a sketch of it, not its depth. The splitter's line sits at Y 198 at the centre, where nose.mjs held the chin from the front picture's outline (172–225).
+
+**Not yet:** the face's other lines (the bumper's horizontal crease under the band, the vents' gills, the small fins in the intake); the lamps, which are still the first sketch's blades and the face's plainest error now; the intake's depth and its lower border.
+
+## The body behind the front end, as one piece (2026-12-04; Chief's order: lines, mirrors, the face's lines, the side as one piece)
+
+```sh
+node side.mjs                        # sill, sides, greenhouse, roof, deck and tail as one creased cage → side.json
+node compare.mjs --subject side      # the front end, this body and the fitted mirrors against all 206 outlines
+```
+
+**The cage.** One cage of four-sided faces for the car's left half, mirrored (`kit/subd.js`, three levels): a tube of 30 columns from the front end's seam to the tail, round 23 rows (underside, sill, cladding, side to the belt, side glass to the rail, roof to the centre line), and a 9 × 7 grid closing the tail. Its first column *is* the front end's last (nose.json), held exactly, so the two meet edge to edge; where the front end's hood line ends on the seam the point is held as a corner, as `subd.js` holds it. Two creases: the lip (the sill's lower edge, over the rear arch and round the tail's lower edge) and the deck's trailing edge. In the sketch: `?body=side` (car.mjs › useSide; no loft is left in the working car: the wheels, lamps, handles and shut lines are laid on this body).
+
+**The fit**, as nose.mjs fits (linear least squares, 15 passes, 25 s). Residuals at the end (mm):
+
+| Held to | How | Median, RMS |
+|---|---|---|
+| The envelope (the 360°'s 200 outlines): glass, roof and tail | along each normal | 1.3, 3.5 |
+| The top picture's outline (A5's camera, its mask) where the side faces straight out, above the cladding and under the belt: from above that is the body's widest, which no level camera sees at the doors' waist | along the normal | 1.5, 2.7 |
+| The belt (curves.mjs, crossed between the side and top pictures) | across the line | 1.4, 4.9 |
+| The sill's lower edge at the published sill height; the rear arch's lip on its circle | | 0.9, 6.1; 5.0, 8.2 |
+| The rear bumper's lower edge (side picture) and the diffuser's lip (rear picture), read by eye (`seeds-tail.json`) | height | 1.7, 4.5; 2.2, 3.9 |
+| The published length (the rear end, at the bumper's height on the centre plane) and height (the roof's peak) | | 0.3, 1.0 each |
+| The underside at the clearance, rising behind the rear arch to the diffuser's lip | | 0.1, 5.8 |
+| Loose, only kept from standing outside: the envelope at the belt's hollow (16 median) and where the side faces out (52: the envelope there is the haunch seen past the waist) | | |
+| EST: the sill's lip 25 mm inside the shoulder over it (no picture sees how far it tucks under) | | 11.5, 16.7 |
+
+**Found on the way:**
+- **The front overhang was 22 mm short** (`figures.mjs` › OH_F, now 957, RECON). The envelope's two ends lay 21 and 22 mm forward of the frame's (−2,484 against −2,462; 2,604 against 2,625), its length 5,088 against 5,087 published, and A4's wheels sit within 2.5 mm of the frame's axles: so the length was right and the overhang wrong (935 was SCALED from one picture through phase 1's first perspective, ±20). With 935 the tail could reach the published length only 21–33 mm outside the envelope. The front end was refitted with its face held at the new front end (`nose.mjs` (d3)); it came 15 mm forward only between the light band and the intake, where the bumper's face stands proud of its lines, and **the face's lines, re-met on it, hold in the front three-quarter** (never used to place them): band bottom 2.0 → 1.9 px, intake top 0.31 → 0.22. face.json, the mirror (its bar's front end, on the body as fitted) and the sketch were rebuilt after it.
+- **A false pass in the sketch's check.** With the side in, the loft's three meshes kept its whole point list with no faces, and `measure()` (a bounding box) read the loft's points: 20 of 20 while the body was 5,053.8 long. Empty meshes are no longer made (car.mjs › body).
+- **The top picture's outline is wrong below the shoulder**: from above, the sill and cladding lie under it, so a ray from there meets the shoulder's outline first. Only rows above the cladding are held to it, and only where the normal is level.
+- **A weight too strong folds a cage.** The front end's new target at weight 40 pulled its face across the centre plane (the envelope stops holding a point once it crosses); at 12 it holds to 0.5 mm. Both fits now refuse to write a folded cage.
+
+**Scores** (the body's outline, mm, mean; all re-run on 4 December with the corrected frame):
+
+| | The 360° | 01 side | 02 front ¾ | 03 front | 04 rear ¾ | 05 rear | 06 top |
+|---|---|---|---|---|---|---|---|
+| The first sketch's loft | 31.8 | 31.3 | 32.4 | 16.3 | 55.0 | 35.6 | 36.1 |
+| The loft with the fitted front end | 25.6 | 26.1 | 17.2 | 13.1 | 48.0 | 35.6 | 27.5 |
+| **The front end, this body, the fitted mirrors** | **9.7** (12 of 200 frames within 6) | **8.8** | **8.0** | 16.4 | **9.3** | **14.2** | **5.8** |
+| The carved envelope (the floor) | 7.0 | 11.5 | 5.4 | 13.1 | 11.6 | 12.1 | 30.8 |
+
+`tools/verify.mjs` 20 of 20 for `?body=side` (length 5,087.9, height 1,419.6), `?body=nose` and the first sketch. In Blender the body is `subd.js`'s surface to 0.0001 mm at the median; two points (a mirrored pair at the tail's upper corner, where the deck's crease ends among irregular faces) differ by 0.16 mm.
+
+**Not yet:** the head-on view is worse (13.1 → 16.4): the greenhouse's front corners, the A-pillars and the roof's edges, fall short of the photograph's outline there; the side's sculpted line along the doors (no crease in the cage yet: the side is smooth between the sill and the belt); the details (lamps, handles, shut lines) are still the first sketch's, laid on this body; the rear arch's lip stands 5 mm off its circle; the tail's lower edge between the pictures' readings is held only by fairness.
+
+### The black blade along the doors, and two findings (2026-12-04, later)
+
+```sh
+node doors.mjs     # the blade's top edge, traced in the side picture and met on side.json's surface → doors.json; pictures in <sketch>/doors/
+node side.mjs      # now creases the cladding's top row over the blade's span and holds it to that line
+```
+
+**The blade's top edge** (the sculpted line along the lower doors): read by eye at 16 points in the side picture (`seeds-doors.json`), moved onto the edge by `kit/see.js › traceEdge` (dark below, light above), each traced pixel's ray met on the side's surface, as face.mjs does: 503 points from X −824 (Y 255) up to Y ~390 under the rear door and down to (814, 294). **In the rear three-quarter (04), never used to place it, 1.07 px off at the median (1.6 mm)**; the tracer finds the edge there along 44% of it (mid-length it reads as a soft highlight from that angle, not a step). In side.mjs the cladding's top row is a crease over the blade's span (free and smooth beyond it, so no crease over the arch), held across the line: 0.4 mm at the median. Placing the line on the fitted surface and fitting the surface to the line agree after one turn (a third placement moves it 0.71 mm at most). The outline scores don't move (the edge lies inside the outline); the line sheets show it on the photographs' edge in 01 and 04.
+
+**The head-on view (13.1 → 16.4) is the front camera's, not the model's: a fix tried and rejected.** Over the front glasshouse the fitted surface lies on the envelope within a millimetre; the shoulder under the belt lies 4–55 mm inside it, held loosely on purpose (from the side the envelope only bridges the hollow above the shoulder). Holding the side to the front picture's own outline where that camera sees it edge-on brought the front to 9.6 but every view it never saw got worse (the 360° 9.7 → 10.8, side 8.8 → 12.8, front ¾ 8.0 → 12.9, rear ¾ 9.3 → 14.7, rear 14.2 → 16.6, top 5.8 → 8.0), the envelope's residual over the glass rising from 1.3 to 6.7 mm: the front picture disagrees with the other 205. The envelope itself scores 13.1 there against 7.0 in the 360°. The front camera (its lens the least held of the six after the top's) or its mask carries a few millimetres; not checked which.
+
+**A defect found in the sheets, there since the side went in: a flap over the rear tyre.** Over the rear arch the lip (row 8) climbs the arch's circle, but rows 9–12 sag to Y ~230–540 in front of the tyre and climb back to the belt: the surface folds down over the tyre's face (the red arcs across the rear wheel in sheets 01 and 04). In front of the tyre the envelope is the tyre's, so the fit leaves it out there, and nothing else holds those rows; smoothness along the car keeps them at the cladding's height ahead of and behind the arch. The region also looked unstable: refits whose inputs differ by under a millimetre moved its points up to 69 mm (corrected the same day: that compared each surface point with its own index in the other fit, which counts points sliding along the surface; surface against surface, see below). **Two fixes tried and set aside:** rows kept above the arch's circle on the surface points (it fought the lip at the arch's legs and never converged: lip 55–80 mm RMS, pass to pass), and on the cage's columns over the arch (rows above the arch, but the columns, which are stations along X, crossed one another at the arch's legs and the roof moved 90 mm between runs). **The cause is the cage's layout**: a tube of X-stations cannot follow an arch whose legs are vertical. It needs a cage laid out with a wheel opening (or the rear quarter as its own part, PLAN › C2), which is design reading: the plan's fallback is to lay it out in Blender, where it can be seen while it is made.
+
+### The rear arch, laid out with its opening (2026-12-04, later still)
+
+**The flap is gone.** The cage's columns over the rear arch were stations along X, which cannot follow an arch whose legs are vertical. Laid out again (`side.mjs` › the rear arch's opening; seen over the side picture while it was made, `/doors/cage-laid-out-01.jpg` in the sketch folder):
+
+- **15 columns spread evenly along the arch's outline** (its front leg, its circle, its rear leg: 1,608 mm), the lip on it; ahead of and behind the arch, stations along the car as before (36 columns in all, was 30).
+- **Rows 9–12 wrap the arch as loops** offset from the outline into the body (25, 60, 105, 160 mm, EST), each cut where it comes down to **the height that row has ahead of the arch and behind it**, its points spread evenly along it: so a row meets the arch at its own height and the arch's first and last columns stand straight beside its legs. (Offsetting every row from the legs' feet fanned the rows into the feet instead: seen and redone before fitting.)
+- Each arch column keeps a station of its own for its rows from 13 up (it leans between the two); the well's wall stays 30 mm inside the lip.
+- In the fit, rows 9–12 are held to their loops (weight 3: at 0.6 smoothness cut each row's corner where it turns from level to climbing the arch, and the surface hung 136 mm into the opening's front); the top picture's outline now reaches the flare just above the lip over the arch; the lip is flared to the body's widest less a lip's roll (980), as nose.mjs flares the front arch's lip (that target had been lost in a change).
+
+| | Before | After |
+|---|---|---|
+| Surface standing in front of the rear tyre (\|Z\| > 960) inside the opening, more than 45 mm in | 2,014 points, to 413 mm | **0** (side.mjs now reports this every run) |
+| The arch's lip off its outline (RMS) | 8.2 mm | 5.7 |
+| Refit after re-placing the blade's line: the surfaces apart (median, 99th, worst) | | 0.01, 2.4, 16 mm |
+| 30 passes against 40, the surfaces apart | | 0.01, 2.7, 10 mm |
+| The 360° / side / front ¾ / front / rear ¾ / rear / top (mm) | 9.8 / 8.8 / 8.1 / 16.3 / 9.3 / 14.2 / 5.8 | 9.7 / 8.7 / 8.0 / 16.5 / 9.4 / **15.8** / 5.8 |
+
+The rear view is 1.6 mm worse: the flap had filled the outline beside the rear wheels. In the line sheets the arch's lip now draws as one line on the photographs' arch edge, up the front leg, over and down the rear leg, and the wheel draws whole behind it. `tools/verify.mjs` 20 of 20 (5,087.9 long, 1,419.4 high). Fits now default to 30 passes. Stability is measured surface to surface from here on: the points of a roof held to a target picked by position slide along it from pass to pass (up to 190 mm) while its shape stays within 3 mm.
+
+**The haunch's width:** the flare stands at 979 over the rear wheel, where the top picture's outline is 980 at that height (at 600 it is 989, at 400 998: the camera looks down from 20 m, so the outline's width depends on the height assumed). The rear tyre's outer face, from the published track and tyre, is 983.5: from above the flare covers it, as the picture shows; in true width the sidewall stands 4.5 mm beyond the lip. W_BODY (1,984, SCALED in phase 1, "the body at its widest, over the rear wheels") is 2 × 992 and disagrees by 12 a side; not changed, noted.
+
+**Not yet:** the wheelhouse liner sags a little inside the arch's radius behind the tyre's sidewall (the band from the lip in to the well's wall is one face, rounded toward the wall's foot); the first sketch's details laid on the body (its rear shut lines) now break up where they meet the new surface.
+
+### The lamps (2026-12-04, last)
+
+```
+node lamps.mjs        # the lamps traced in the front and rear pictures, met on the fitted body → lamps.json
+```
+
+The first sketch's guessed blades are gone. Each lamp's lines are traced by machine from a few seeds read by eye on gridded tiles (`seeds-lamps.json`), the car's **left** lamps only. Lit blades are traced as bright ridges (in grey at the front; in redness, red less the larger of green and blue, at the tail); the pockets' edges are traced as steps. Each traced pixel's ray from its solved camera is met on the fitted body (the front end and the body behind it). The **right** lamps are found by machine: the left lines, mirrored across the centre plane, are drawn into the same picture and moved onto the right lamp's lines there. That makes left against right a check the reading never sees.
+
+- **Front, each side:** two blades, each in a dark pocket. The upper is a lit bar along the pocket's lower edge, turning up the fender. The lower is a lit bar under the band, turning down. Its pocket runs on down past the vent's gills.
+- **Tail:** the light bar across the top, the corner's red blade down each side, the dark pocket inside it, and a reflector on each side of the bumper.
+
+**Set in, and crossed.** Placed from one picture onto the body, the lines on the fender's turned face and at the tail's corners came out wrong in pictures that never placed them. In the rear three-quarter, the corner pocket's inner side drew 45 px inboard of its edge, and the headlamps' uprights were 7–10 mm off in the 360°'s frames. The reason is that the lamps sit in recesses the fitted body hasn't got: no outline can see a recess. Those lines (the headlamps' two uprights; the tail's blade and the pocket's inner side) were read again in the three-quarter picture (02 for the front, 04 for the rear) and crossed between the two pictures (`see.js › crossTraces`: 0.1–0.2 px from where the crossings project).
+
+| | Against the fitted body |
+|---|---|
+| The headlamps' upper upright | 19 mm in (22 at most) |
+| The headlamps' lower upright | 13 mm in (15 at most) |
+| The tail's pocket, its inner side | **51 mm in** (88 at most) |
+| The tail's corner blade | 15 mm proud of it |
+
+Where only one picture sees a line well enough to read, the other side is the read side mirrored, and lamps.json says so.
+
+**Checks the placing never sees: the 360°'s frames** (seven frames facing each lamp; each line drawn where the body doesn't hide it and moved onto the line there, within 6 px; a frame's pixel is about 3 mm at the car). Median, left / right:
+
+| | mm |
+|---|---|
+| Upper pocket: top, inner side, top end, bottom, outer side | 1.4 / 1.6, 2.5 / 1.5, 0.9 / 1.2, 0.5 / 0.4, 2.3 / 3.3 |
+| Upper blade: bar, upright (crossed) | 2.6 / 2.2, 1.8 / 1.0 (was 10.4 / 9.1 on the body) |
+| Lower pocket: top, outer side, bottom, the vent's inner side | 2.4 / 1.7, 2.3 / 6.9, 1.3 / 1.1, 3.6 / 5.2 |
+| Lower blade: bar, upright (crossed) | 0.8 / 0.6, 3.6 / 1.0 (was 8.5 / 6.6) |
+| Tail: bar, blade (crossed), pocket's inner side (crossed), pocket's top | 2.0 / 1.6, 1.4 / 5.3, 3.4 / 3.9, 4.7 / 2.2 |
+| Reflectors: top, bottom | 3.1 / 5.0, 1.3 / 0.8 |
+
+Left against right, mirrored (the lines met on the body): 0.1–1.4 mm at the median for the level lines (bars, pockets' tops and bottoms, reflectors). The lines on surfaces the camera sees steeply disagree more: 6–12 mm for the pockets' sides and 9–19 mm for the uprights and the blade, which is why those were crossed.
+
+**Into the model.** lamps.json keeps each line where it is (crossed or met). For the sketch and Blender it also has:
+- **Lit tubes** along the lit lines, subdivided as `kit/subd.js` does: white at the front, red at the tail.
+- **Dark panels** for the pockets and **red panels** for the reflectors, on the body between each pocket's two chains of measured lines.
+
+The sketch's body has no recess, so a line set in is drawn on the body over where it lies, and a line standing proud (the blade) where it is. Seen from the side, that pocket panel lies inboard of the real edge (the rear three-quarter sheet shows it). In Blender: *Lamps · measured (on the body)*, the tubes within 0.001 mm of `subd.js`'s surface. In the sketch: `?body=side` (car.mjs › useLamps). `tools/verify.mjs` 20 of 20.
+
+**Not yet:**
+- The lenses and their housings in depth: the recesses as surfaces, which the crossed lines now bound.
+- The rear corner's thick lit side, whose gills show in the rear three-quarter.
+- The tailgate's shut line, which runs down from the bar beside the pocket and is seen in the rear picture.
+- The vent's gills.
+
+### The lamps set in (2026-12-04, after)
+
+**Every lamp line's depth** is now searched along its own rays (`lamps.mjs` › every line's depth). For each traced pixel, the search tries depths from 25 mm in front of the fitted body to 110 mm behind it. Each depth is projected into the seven 360° frames that face the point and scored by the edge's gradient, or a lit line's brightness, there. The depth where the frames agree best is kept, then a median of nine along the line.
+- The search frames lie between the check frames, two steps (3.6°) off them.
+- A frame whose epipolar line runs within 25° of the line itself is left out. Level lines (the bars, the pockets' tops and bottoms, the reflectors) can't be placed this way and keep the body's depth.
+- A peak at the search's end, or a line placed at under 30% of its points, keeps the body's depth too.
+- Where one side is the other mirrored, its depths are the read side's, point by point. Along its own head-on rays, which graze the fender's turned face, a few mm across the line would be tens along the ray.
+
+**Checks.** Where the tail pocket's inner side was also crossed between two gallery pictures, the search and the crossing are **2 mm apart** at the median. In the three-quarter picture, which placed nothing here, the lines the search moved got better:
+
+| Line | Before (on the body) | After |
+|---|---|---|
+| Upper pocket, inner side (left / right) | 1.2 / 2.0 mm | 0.1 / 0.6 |
+| Vent, inner side | 4.4 / 0.9 | 0.1 / 0.9 |
+| Tail pocket, blade side | 0.6 | 1.5 |
+
+The tail pocket's blade side got worse, 0.6 → 1.5 mm, though it is now found along 78% of its length (was 44%). In the 360°'s check frames: upper pocket inner side 2.5 / 1.5 → 0.1 / 0.1 mm; vent 3.6 / 5.2 → 0.3 / 0.3; tail pocket blade side 11.9 / 7.1 → 2.0 / 2.6.
+
+**What the depths say:**
+- The front pockets are nearly flush: their edges lie 0–8 mm in, and the bumper by the vent stands 10–15 mm *proud* of the fitted front end.
+- The headlamps' lights lie 13–19 mm in, behind the lens.
+- The tail's pocket is deep: its inner side lies 36–88 mm in, and 48 at the median.
+
+**The recesses** (`lamps.json` › recessed, for Blender). Each pocket is three surfaces:
+- **The opening:** a closed prism of the picture camera's rays through the pocket's outline, from 60 mm in front of the body to 12 mm behind it, which Blender cuts from the body with a Boolean after its subdivision.
+- **The walls,** in paint, from the opening's edge on the body down to the measured edge, along those same rays.
+- **The housing,** dark, at the depth its two measured edges give each point (linear between them, smoothed along each edge over about 12 mm), and pushed back behind any lit line inside the pocket (by the light's radius and 2 mm), since the lights lie in front of the housing.
+
+So from the picture's own camera the recess is exactly the pocket; from any other, its walls show how far in the edges lie. The lit tubes are placed where they were measured, the uprights inside their pockets. Flush pockets (the reflectors) stay panels on the body.
+
+In Blender: *Lamps · measured (set in)* and a hidden *Lamps · openings* collection. `check.py` turns the Booleans off while it compares the body with `subd.js` (still 0.001 mm; the lamps' tubes 0.001). `sheets.py` doesn't draw the body's new border round an opening (a cut, not a line of the car) or the walls' own borders. The web sketch, whose body can't be cut, keeps the panels on the body. `tools/verify.mjs` 20 of 20.
+
+**What it showed: the tail is too full at the lamp.**
+- From the rear three-quarter, the tail pocket's inner edge is hidden behind the fitted tail. The edge lies up to 88 mm forward of the fitted surface, and nothing about the body there was measured: the rear camera looks straight at that face, and the side and top pictures see past it to the bumper and the corner.
+- I gave `side.mjs` that edge as a line the tail must pass through, with the envelope loosened near it. Only 16 surface points came near it, and they still missed it by 16 mm at the median (47 at the 95th), while the tail's end moved 3 mm back, past the published length's tolerance. **Put back:** `side.mjs` and `side.json` are as they were.
+- The tail's cage is too coarse there. As with the rear arch, it needs laying out round the lamp first.
+
+**Not yet:**
+- The tail's cage laid out round its lamps, with the pocket's edge then held.
+- The Boolean's cut edge at the deep tail pocket shows small teeth in close renders from the three-quarter.
+- The headlamps' clear lenses (the housing is what is drawn).
+- The vents' gills.
+
+### The tail laid out round its lamps (2026-12-04, last of the day)
+
+The tail's paint folds forward into the lamp along the pocket's inner side, up to 88 mm in front of where the tail had been fitted. No outline sees the rear face's depth there. Holding the old tail to that edge failed (16 points near it, 16 mm off), so the tail grid was laid out round the lamp first, as the rear arch was (`side.mjs` › the tail lamp's pocket; drawn over the rear picture before fitting, `/tail/cage-laid-out-05.jpg` in the sketch folder).
+
+**The layout.** The tail is a fixed 9 × 7 grid: its border is the tube's last column, so it can be moved but not added to.
+- Its **corner column (8)** already runs along the red blade, within about 5 mm.
+- **Column 7** is laid along the pocket's inner side (`lamps.json` › left.pocket_diag, crossed between the rear and the rear three-quarter pictures).
+- **Columns 1–6** are spread evenly across from the centre plane to it.
+- Column 7 is **creased** from row 4 (the edge's foot) to the deck's edge, with a **corner at row 5**, where the edge turns at its innermost point. At the foot the crease ends in a dart (a crease into a smooth point).
+- Its **rows 4 and 5** keep to the edge's foot and that innermost point (weight 3, as the arch's loops).
+
+**In the fit:**
+- Each point of the crease is held to the edge's X and Z **at its own height**. The edge falls steadily along its length, so each height has one point of it. Held by nearest point, the crease slid down the edge and dragged the deck's corner from Y 945 to 769.
+- There is no smoothing across the crease.
+- By the lamp, the envelope only keeps the surface from standing outside.
+- A hold of 12 in place of 4 only moved the bar's housing (pocket top 14.5 → 28.3 mm) and was put back.
+- A crease point counts as one when half its weight or more is on the crease's own points: toward the dart its points lean more on the cage round them, and are held all the same.
+- Two other ways to end the crease were tried and set aside. A corner at the foot pinched the surface there (the edge 16 mm off at the 95th). Carrying the crease one row below the foot drew a line down toward the bumper that the car hasn't got (the edge 3.4 / 8.4 mm off).
+
+| | Before | After |
+|---|---|---|
+| The pocket's inner side from the surface (median / 95th / most) | 39 / 69 / 73 mm | **2.5 / 6.3 / 7.7** |
+| The blade, the pocket's outer side, its top | 4.0, 8.0, 0.0 | 4.2, 8.0, 0.0 |
+| The 360° / side / rear ¾ / rear / top (mm) | 9.7 / 8.7 / 9.4 / 15.8 / 5.8 | 9.8 / 8.6 / 9.4 / 15.6 / 5.9 |
+| Length, height | 5,087.9, 1,419.4 | 5,087.9, 1,419.4 |
+
+**Stability:**
+- `side.mjs` reads `lamps.json`, which is met on `side.json`, so the loop was run round once more: the surface moved 0.01 mm at the median (2.8 at the 99th).
+- Re-placing the doors' blade line and refitting moved it 0.01 (1.7).
+- Nothing stands in front of the rear tyre.
+
+**Checks:**
+- In Blender, the body is `subd.js`'s surface to 0.0001 mm at the median (0.20 at most, the tail's known pair), and the lamps' tubes to 0.001.
+- `tools/verify.mjs` 20 of 20.
+- In the rear three-quarter sheet, the pocket's inner side now draws on the photograph's edge, where it drew well inboard before (`/tail/tail-lamp-04.jpg`: the photograph, the sheet before and after, the render).
+- With the tail meeting it, the recess there is 1.4 mm deep at the median, so its walls are now drawn on no sheet: the housing's border is the measured edge.
+
+**Not yet:**
+- Below the lamp's foot the surface still folds a little where it comes in to meet the edge: the render shows it as shading, and the sheet as one short stroke.
+- The lamp's dark face between column 7 and the corner is still paint in the cage. Its housing covers it.
+
+### The front picture, examined (2026-12-04, last)
+
+The head-on picture (03) scores 16.5 mm while the other gallery views score 6–16 and the 360° averages 9.7. It was left as "the front camera's or its mask's; not checked which". Now checked (`lens-probe.mjs`; the rest by hand, numbers below):
+
+**The mask is right.** Along six rows from the greenhouse to the wheels, its edge lies within 1–4 px of the photograph's car edge, and it rightly leaves out the shadow on the right. The sharpened masks score 15.4.
+
+**The camera is half-held.** Its lens and its distance trade against each other: seen head-on, a longer lens from farther back makes nearly the same picture of the nose. Its solve shows it: a second start lands 81 px away, where every other camera comes back within 17. Held at each lens from 0.98 to 1.04 of the solved one and solved again, the camera slides back along its line of sight (−150 to +300 mm). The edges score the same (3.48–3.74) and the hand readings stay within 1σ (0.65–0.98). Along that valley the outline goes from 16.5 to 14.8 mm. Further along it keeps improving, to 12.6 at 1.12, but there the photograph's own edges and readings reject it (edges 4.6, readings 2.4σ). Scaling the lens alone, with the camera left where it was, gives 9.8 at 1.016, and the photograph's own edges reject that outright (7.6, readings 2.5σ). **So the front camera carries about 2 mm of the 16.5, no more.**
+
+**The rest is the model's, seen only head-on.** Measured against the mask across and up:
+
+| | The front picture (03) | The 360°'s head-on frame (150) |
+|---|---|---|
+| The greenhouse's sides (the A-pillars) | 5% wider than the model | fits (0.97–1.01) |
+| The body at fender and wheel height | 1.4–3% wider | 1–3% wider |
+| The roof's top line seen head-on | about 15 px higher | about 4 px (13 mm) higher |
+
+- The second and third rows are the model's. The top line seen head-on is the windscreen's header and the roof's front, not the roof's peak (which is held at the published height). The fenders at wheel height are seen widest only from the front.
+- The first row is the front picture's alone. It is the part a longer lens would cure, and it is why fitting the body to that picture's outline made every other view worse (the 360° 9.7 → 10.8 and the rest). The front picture can't be held to more than its edges allow without letting the camera off.
+
+**Not changed.** The cameras, the envelope and the fits are as they were. Re-solving the front camera with its outline as a term would change the envelope it carves and every fit after it, for about 2 mm on one picture.
+
+**Then, the model's head-on errors (Chief's choice: fix the model).**
+- **The roof is right.** At its peak the model meets the 360°'s frames within a pixel all round (0–1 px in six of eight). Lifting its shoulders 10 mm would put them outside the photographs' outline in 85 side-on frames, and 20 mm in 185. The head-on frames' top line standing 3–4 px above the model off the centre is at the 360°'s resolution (about 4 mm a pixel). The gallery pictures' tops are 9–14 mm off in both directions: their cameras' slack up and down, which edges alone can't hold.
+- **The gap is at wheel height.** In the 360°'s rear head-on frame (its worst, 18 mm) the model falls short only at heights of about 270–570 mm. The carved envelope meets the photograph there to a pixel, and over the arch the body is 680–830 mm a side, so the widest thing at those heights is the tyres.
+- **The side's waist rule was tried and put back.** The rule loosens the envelope wherever the side faces out between the lip and the belt, meant for the doors. Holding the haunch and the tail to the envelope behind the rear arch moved the body under 5 mm and the rear picture from 15.6 to 14.9. But it strained against the top picture (its outline 2.2 → 5.8 mm RMS) and the arch's lip (5.7 → 8.4), and left the rear head-on frame where it was (17.9 → 18.0).
+
+**Where the wheels stand: a question for Chief.**
+
+| Source | The tyres' outer face, a side |
+|---|---|
+| The rims' lips measured in the 360° (A4's rings) | the lip at 1,004–1,010 (front 998–1,004), so the tyre's face about 1,015–1,030 |
+| The 360°'s head-on frames (150, 050), the outline at wheel height | about 1,024–1,028 |
+| The top picture's outline over the rear wheel | about 1,000 |
+| The model: the published Performance track (1,704 / 1,672) and tyres (255 / 295) | 986 front, 990 rear |
+| The published width with mirrors folded (2,015) | at most 1,007.5 |
+
+They can't all be right. They agree the model's tyres sit too far in, by 10 to 40 mm a side. The rims' radius measures 281–283 mm, nearer a 22-inch rim's than the 21-inch one the published tyres name. The pictures may show a car on other wheels than the published Performance figures describe.
+
+**The wheels measured (Chief's choice).** `wheels-probe.mjs` moves each axle's wheels out together, 0–40 mm, and scores the outline where the tyres make it, model against picture in pixels:
+
+| Wheels moved out | 0 | 10 | 20 | 30 | 40 mm |
+|---|---|---|---|---|---|
+| Top picture over the front axle (px, + picture outside) | 2.0 | −1.5 | −6.1 | −11.5 | −16.8 |
+| Top picture over the rear axle | 0.4 | −4.9 | −10.2 | −15.5 | −20.8 |
+| 360°'s front head-on frame (150), wheel height 350–600 mm | 6.6 | 3.8 | 0.7 | −2.4 | −5.5 |
+| 360°'s rear head-on frame (050) | 7.9 | 4.9 | 1.9 | −1.1 | −4.1 |
+| The frames 18° either side (140, 160, 40, 60) | 4.4–4.6 | 4.4–4.6 | 4.4–4.7 | 3.4–4.6 | 1.9–4.6 |
+
+- The frames 18° off head-on keep the same 4.5 px gap at wheel height whatever the wheels do. Their outline there isn't the tyre, so the 4.5 px is common to the 360°'s frames at that height (the side under the shoulder is held loosely by the doors' waist rule, and the masks are at 3.4 mm a pixel), not the wheels. Less that, the head-on frames want 7–12 mm.
+- The top picture sees the tyres directly, standing beyond the fenders, at 1.9 mm a pixel through the best-held camera: the front about 4 mm out, the rear about 1. That is within its resolution.
+- The rims' lips in A4 (40–45 mm out) and the head-on readings converted to millimetres were biased. A lip is a rounded edge whose seen edge moves with the camera, and a tyre's outline seen head-on lies on its near side, a few hundred millimetres nearer the camera than the axle.
+
+**So the published track and tyres stand (within 5 mm), and the wheels are not changed.** The head-on frames' gap at wheel height belongs to the side below the shoulder: the doors' waist rule holds it loosely, and nothing seen shows how far in the real side is there.
+
+### The doors in their reflection, and three small parts (2026-12-04, last)
+
+**The side below the shoulder, read in the paint.** A4 has few points on the doors' lower half: the smooth panels have no edges. The one patch it sees, by the B-pillar at 400–500 mm, is within 3–4 mm of the model. But the 360° frames mirror their horizon in the paint (the hazy sky above, darker sea and road below), and where that boundary falls, the door faces level, tilted the 1.7° that sends this camera's view out horizontally. `horizon-probe.mjs` finds, column by column, where the fitted body faces so and where the photograph's light-to-dark step lies (searched 500–800 mm up, above the blade's top edge, which steps too).
+
+**What it found.** The real door faces level along a smooth line, the same in every frame on a side within about 5 mm: 645 → 685 mm up from the front door to the rear on the left, 660 → 708 on the right. The model's faced level anywhere from 570 to 755, column to column: its lower side waved, because nothing seen held it.
+
+**What was done.** The line was taken from frames 0 and 100 only, both sides together, as a curve in X (`horizon.json`: 641 mm at X −1000, 685 at 0, 692 at 1000; 10 mm off at the median). `side.mjs` now holds the side to face level there: at each door station, the surface 50 mm above and 50 below stand out alike, less the 1.7° tilt (weight 3). At weight 12 the fit folded the cage and side.mjs refused to write it. In the six frames not used to place the line (5, 10, 190, 195, 95, 105):
+
+| X | −600 | −400 | −200 | 0 | 200 | 600 |
+|---|---|---|---|---|---|---|
+| The picture (frame 5) | 655 | 660 | 669 | 675 | 682 | 685 |
+| The model before | 567 | 605 | 726 | 727 | 754 | 747 |
+| The model now | 691 | 655 | 723 | 724 | 744 | 735 |
+
+The front door now faces level where the picture says; from the B-pillar back the model still does so about 45 mm too high. Holding it harder needs more cage rows across the doors' lower half than the tube has. The outlines don't change: they can't see this.
+
+**Three small parts** (`lamps.mjs`, `seeds-lamps.json`):
+- **The light bar's housing:** the dark strip under the bar, a panel between the bar's lower edge and the housing's light lower edge (traced in the rear picture). In the 360°'s frames it lies 1.0–1.9 mm from its lines; in the rear three-quarter picture (never used) 1.0–3.1.
+- **The vents' slats:** five a side, traced in the front picture (the right found from the left, mirrored), as thin grey bars standing on the vent's housing. They first stood on the fitted body, where the housing, proud there, hid the lower three. In the front three-quarter picture the top two hold along their whole length at 1.5 and 3.4 mm; the lower ones are small and partly hidden.
+- **The right tail blade, set aside:** crossed on its own side with the 360°'s frame 72 (neither a check frame nor a search frame), it came 1.3 mm from its line in the frames nearby, against 5.3 mirrored. But it then stood 29 mm proud of the body where the left stands 12, on 28 of its 81 points from one 1920-px frame. A symmetric car can't differ by 17 mm there, and the left is crossed in a far better picture and camera. The right stays the left mirrored, and the crossing is kept in `lamps.mjs` for a better frame.
+
+The 360° 9.8 / side 8.7 / front ¾ 7.8 / front 16.4 / rear ¾ 9.4 / rear 15.6 / top 5.9. `tools/verify.mjs` 20 of 20. Blender: the body `subd.js`'s to 0.0001 mm at the median (0.20 at most, the tail's known pair), the lamps' tubes 0.001. Refit after the lamps were run again: 0.01 mm at the median.
+
+**The doors' reflection, finished (Chief: fix it).**
+- **The tilt had the wrong sign.** The camera looks down on the doors, so where their reflection of the horizon leaves level, the door faces *up* by half that angle (1.7°), not down. The first hold leaned the door the wrong way by 3 mm over 100, and sat 6.5 mm off its own target.
+- **The photograph says more than the line.** Above it the paint mirrors sky all the way to the shoulder, so the door faces up by more than 1.7° there and never level again. Below it the paint mirrors road, so it faces up by less. And the reflection is one clean edge, not a doubled band, so across that height the section doesn't curve in. These are now one-sided holds in `side.mjs`: held only where the fit breaks them, checked again each pass. The tilt at the line, the two sides of it, and the section every 30 mm from 100 mm below the line to 200 above. Weight 10; it doesn't fold the cage.
+- **The cage didn't need more rows.** Across the doors its rows lie 120–150 mm apart around the line. Extra rows couldn't join the front end's seam anyway.
+
+**What it can and can't do.** The door is nearly flat there: at X 0 its half-width changes 5 mm from 550 to 750 mm up. So where it faces 1.7° up is very sensitive. At X 0 the model faced up 3.2° at 660 mm and 1.6° at 720 (a wave of about 0.5 mm), and so faced level at 720, not at the photograph's 680. The holds bring that wave to 0.4–0.9 mm, and the fit can't go finer against its other terms. Across refits that move the surface 0.01 mm at the median (2.5 at the 99th), the front door's level line still swings between 600 and 680. **So the reflection measures the doors' section to under a millimetre, where the model now is. The 40–60 mm between the lines from the B-pillar back is that half millimetre, not 50 mm of shape.**
+
+In six frames not used to place the line (5, 10, 190, 195, 95, 105), where the model faces level at X −600 / −400 / −200 / 0 / 200 / 600, against the picture's 655 / 660 / 669 / 675 / 682 / 685 (frame 5):
+
+| | −600 | −400 | −200 | 0 | 200 | 600 |
+|---|---|---|---|---|---|---|
+| The model before the reflection | 567 | 605 | 726 | 727 | 754 | 747 |
+| Now | 600–621 | 633–645 | 723 | 725 | 743 | 731–741 |
+
+The outlines are unchanged (360° 9.8, side 8.6, front ¾ 8.0, front 16.5, rear ¾ 9.4, rear 15.6, top 5.9). Refits after the lamps and the blade line: 0.01 mm at the median. `tools/verify.mjs` 20 of 20.

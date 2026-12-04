@@ -1,68 +1,68 @@
 {
  "sketch": {
-  "what": "the sketch's car (150886 triangles; the first sketch's loft)",
+  "what": "the sketch's car (150888 triangles; the first sketch's loft)",
   "masks": "vision",
   "spin": {
    "frames": 200,
-   "body": 31.83,
-   "body95": 150.09,
-   "whole": 33.42,
+   "body": 31.84,
+   "body95": 149.62,
+   "whole": 33.44,
    "within6": 0
   },
   "gallery": {
    "01": {
-    "body": 30.5,
-    "body95": 149.2,
-    "bodyWorst": 196.4,
-    "whole": 28.5
+    "body": 31.3,
+    "body95": 148.2,
+    "bodyWorst": 195.2,
+    "whole": 28.9
    },
    "02": {
-    "body": 32.3,
+    "body": 32.4,
     "body95": 103.9,
     "bodyWorst": 110,
     "whole": 29.3
    },
    "03": {
-    "body": 20.1,
-    "body95": 57.3,
-    "bodyWorst": 90.6,
-    "whole": 25.4
+    "body": 16.3,
+    "body95": 43.2,
+    "bodyWorst": 73.6,
+    "whole": 23.4
    },
    "04": {
-    "body": 54.8,
-    "body95": 274.1,
+    "body": 55,
+    "body95": 273.8,
     "bodyWorst": 302.6,
     "whole": 41.1
    },
    "05": {
-    "body": 35.5,
-    "body95": 104.4,
-    "bodyWorst": 149.8,
+    "body": 35.6,
+    "body95": 104.6,
+    "bodyWorst": 149.7,
     "whole": 31.3
    },
    "06": {
-    "body": 35.7,
-    "body95": 130.1,
+    "body": 36.1,
+    "body95": 130.3,
     "bodyWorst": 199.9,
-    "whole": 35.7
+    "whole": 36.1
    }
   },
   "byQuarter": [
    {
     "from": 0,
-    "body": 34.7
+    "body": 34.5
    },
    {
     "from": 50,
-    "body": 34.8
+    "body": 34.6
    },
    {
     "from": 100,
-    "body": 28.8
+    "body": 29
    },
    {
     "from": 150,
-    "body": 29.1
+    "body": 29.3
    }
   ]
  },
@@ -130,6 +130,140 @@
    {
     "from": 150,
     "body": 6.4
+   }
+  ]
+ },
+ "nose": {
+  "what": "the sketch's car (242494 triangles; the loft, with the front end as fitted parts (nose.json))",
+  "masks": "vision",
+  "spin": {
+   "frames": 200,
+   "body": 25.55,
+   "body95": 143.25,
+   "whole": 26.68,
+   "within6": 0
+  },
+  "gallery": {
+   "01": {
+    "body": 26.1,
+    "body95": 148.3,
+    "bodyWorst": 195.2,
+    "whole": 24
+   },
+   "02": {
+    "body": 17.2,
+    "body95": 72.9,
+    "bodyWorst": 88,
+    "whole": 17.1
+   },
+   "03": {
+    "body": 13.1,
+    "body95": 32.7,
+    "bodyWorst": 51.1,
+    "whole": 12.1
+   },
+   "04": {
+    "body": 48,
+    "body95": 273.9,
+    "bodyWorst": 302.6,
+    "whole": 37.1
+   },
+   "05": {
+    "body": 35.6,
+    "body95": 104.6,
+    "bodyWorst": 149.7,
+    "whole": 31.3
+   },
+   "06": {
+    "body": 27.5,
+    "body95": 125.5,
+    "bodyWorst": 199.9,
+    "whole": 27.5
+   }
+  },
+  "byQuarter": [
+   {
+    "from": 0,
+    "body": 29.5
+   },
+   {
+    "from": 50,
+    "body": 30.3
+   },
+   {
+    "from": 100,
+    "body": 20.8
+   },
+   {
+    "from": 150,
+    "body": 21.6
+   }
+  ]
+ },
+ "side": {
+  "what": "the sketch's car (477712 triangles; the front end and the body behind it, fitted (nose.json, side.json))",
+  "masks": "vision",
+  "spin": {
+   "frames": 200,
+   "body": 9.76,
+   "body95": 24.18,
+   "whole": 15.6,
+   "within6": 12
+  },
+  "gallery": {
+   "01": {
+    "body": 8.6,
+    "body95": 29.9,
+    "bodyWorst": 49.4,
+    "whole": 9.7
+   },
+   "02": {
+    "body": 8,
+    "body95": 22,
+    "bodyWorst": 42.7,
+    "whole": 13.6
+   },
+   "03": {
+    "body": 16.5,
+    "body95": 39.1,
+    "bodyWorst": 57.3,
+    "whole": 14.2
+   },
+   "04": {
+    "body": 9.4,
+    "body95": 29.8,
+    "bodyWorst": 48.7,
+    "whole": 15.6
+   },
+   "05": {
+    "body": 15.6,
+    "body95": 32.7,
+    "bodyWorst": 44.2,
+    "whole": 19
+   },
+   "06": {
+    "body": 5.9,
+    "body95": 15,
+    "bodyWorst": 36.5,
+    "whole": 5.9
+   }
+  },
+  "byQuarter": [
+   {
+    "from": 0,
+    "body": 9.3
+   },
+   {
+    "from": 50,
+    "body": 10.4
+   },
+   {
+    "from": 100,
+    "body": 10.1
+   },
+   {
+    "from": 150,
+    "body": 9.3
    }
   ]
  }

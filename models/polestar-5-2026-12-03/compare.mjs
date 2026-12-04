@@ -1,7 +1,7 @@
 // The Polestar 5, held against its photographs: the sketch's car (or the carved envelope) drawn through each solved
 // camera and scored against the picture's own outline (kit/compare.js), with sheets to look at.
 // The numbers gate the work; the sheets are for Chief's eye, which decides it.
-//   node compare.mjs [--subject sketch|envelope] [--envelope name] [--masks vision|sharp] [--views all|spin|gallery]
+//   node compare.mjs [--subject sketch|nose|side|envelope] [--envelope name] [--masks vision|sharp] [--views all|spin|gallery]
 //                    [--cameras edges|hand|<file>] [--every n] [--no-sheets] [sketch folder]
 // The gallery's cameras: solved from A4's edges (cameras.json) once they are, else phase 1's (views.mjs › galleryCameras).
 // Writes <sketch>/compare/<subject>/scores.json and sheet-*.jpg (photograph, the model shaded, the difference). The
@@ -22,13 +22,16 @@ const meas = JSON.parse(fs.readFileSync(path.join(here, 'measured.json'), 'utf8'
 const COLOUR = { paint: [0.62, 0.63, 0.64], glass: [0.05, 0.055, 0.06], black: [0.03, 0.03, 0.03], rubber: [0.025, 0.025, 0.025], machined: [0.5, 0.5, 0.5], gloss: [0.03, 0.03, 0.03], disc: [0.3, 0.3, 0.3], gilt: [0.6, 0.45, 0.16], well: [0.02, 0.02, 0.02], lamp: [1, 1, 1], tail: [0.7, 0.05, 0.04], mirror: [0.04, 0.04, 0.04], seam: [0.12, 0.12, 0.12] };
 async function sketchMeshes() {
   const THREE = await import(pathToFileURL(path.join(SKETCH, '../node_modules/three/build/three.module.js')).href), car = await import(pathToFileURL(path.join(SKETCH, 'car.mjs')).href);
+  if (SUBJECT === 'nose' || SUBJECT === 'side') { (0, eval)(fs.readFileSync(path.join(here, '../../kit/subd.js'), 'utf8')); car.useNose(JSON.parse(fs.readFileSync(path.join(here, 'nose.json'), 'utf8')), globalThis.XI3D_SUBD); }
+  if (SUBJECT === 'side') car.useSide(JSON.parse(fs.readFileSync(path.join(here, 'side.json'), 'utf8')), globalThis.XI3D_SUBD);
+  if (SUBJECT === 'side' && fs.existsSync(path.join(here, 'mirror.json'))) car.useMirrors(JSON.parse(fs.readFileSync(path.join(here, 'mirror.json'), 'utf8')), globalThis.XI3D_SUBD);
   const made = {}, mat = new Proxy({}, { get: (t, k) => (made[k] ||= new THREE.MeshBasicMaterial({ name: String(k) })) }), g = car.buildCar(mat); g.updateMatrixWorld(true);
   const out = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
   g.traverse((o) => { if (!o.isMesh) return; if (o.isInstancedMesh) throw new Error('an instanced mesh: compare.mjs does not read these yet');
     const p = o.geometry.attributes.position, n = o.geometry.attributes.normal, pos = new Float32Array(p.count * 3), nrm = new Float32Array(p.count * 3); nm.getNormalMatrix(o.matrixWorld);
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); pos[3 * i] = v.x; pos[3 * i + 1] = v.y; pos[3 * i + 2] = v.z; if (n) { v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); nrm[3 * i] = v.x; nrm[3 * i + 1] = v.y; nrm[3 * i + 2] = v.z; } }
     out.push({ name: o.name, pos, nrm, idx: o.geometry.index ? Array.from(o.geometry.index.array) : null, colour: COLOUR[o.material.name] || [0.5, 0.5, 0.5] }); });
-  return { meshes: out, what: `the sketch's car (${out.reduce((a, m) => a + (m.idx ? m.idx.length : m.pos.length / 3) / 3, 0)} triangles; ${car.usingBody() ? 'the fitted cage' : 'the first sketch\'s loft'})` };
+  return { meshes: out, what: `the sketch's car (${out.reduce((a, m) => a + (m.idx ? m.idx.length : m.pos.length / 3) / 3, 0)} triangles; ${car.usingSide && car.usingSide() ? 'the front end and the body behind it, fitted (nose.json, side.json)' : car.usingNose && car.usingNose() ? 'the loft, with the front end as fitted parts (nose.json)' : car.usingBody() ? 'the fitted cage' : 'the first sketch\'s loft'})` };
 }
 function envelopeMeshes() {
   const J = JSON.parse(fs.readFileSync(path.join(SKETCH, `shape/${ENVELOPE}.json`), 'utf8')), occ = fs.readFileSync(path.join(SKETCH, `shape/${ENVELOPE}.bin`)), [nx, ny, nz] = J.n, V = J.cell, [X0, Y0, Z0] = J.origin;

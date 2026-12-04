@@ -1,0 +1,96 @@
+{
+ "about": "The face's level lines, read by eye in the front picture (03) on gridded tiles at \u00d71 and \u00d72 (2026-12-04): a few seeds along each line, to within about 10 px, in the picture's own pixels (3840 \u00d7 2160). face.mjs moves each onto the line itself. Numbers only: the pictures stay in ~/odysxi-arch-sketch/polestar-5/. The car's left is the picture's right. The splitter's seeds were read again on a \u00d72 tile, every 100 px.",
+ "lines": {
+  "band_top": {
+   "kind": "dark",
+   "tracer": "line",
+   "what": "the light band's upper edge: a thin shut line under the hood's leading edge, from one headlamp to the other",
+   "03": [
+    [1407,1251.5],
+    [1450,1255],
+    [1500,1259],
+    [1600,1261],
+    [1700,1262.5],
+    [1800,1263.5],
+    [1920,1264],
+    [2040,1263.5],
+    [2140,1262.5],
+    [2240,1261],
+    [2340,1259],
+    [2390,1255],
+    [2433,1251.5]
+   ]
+  },
+  "band_bottom": {
+   "kind": "dark",
+   "tracer": "line",
+   "what": "the light band's lower edge: a thin shut line from one headlamp's inner corner to the other's",
+   "03": [
+    [1348,1302.5],
+    [1400,1316],
+    [1450,1324],
+    [1550,1329],
+    [1700,1332.5],
+    [1800,1335],
+    [1920,1336],
+    [2040,1335],
+    [2140,1332.5],
+    [2290,1329],
+    [2390,1324],
+    [2440,1316],
+    [2492,1302.5]
+   ]
+  },
+  "intake_top": {
+   "kind": "step",
+   "tracer": "edge",
+   "what": "the lower intake's top: the light face over the dark opening, level across and turning down and out at each end to the splitter's lip",
+   "03": [
+    [1262,1622],
+    [1290,1590],
+    [1330,1550],
+    [1375,1505],
+    [1415,1478],
+    [1450,1472],
+    [1600,1471],
+    [1800,1471],
+    [1920,1471],
+    [2040,1471],
+    [2240,1471],
+    [2390,1472],
+    [2425,1478],
+    [2465,1505],
+    [2510,1550],
+    [2550,1590],
+    [2578,1622]
+   ]
+  },
+  "splitter_top": {
+   "kind": "light",
+   "tracer": "line",
+   "what": "the splitter's upper edge: a thin highlight the full width, highest at its outer ends; in the middle it runs about 12 px under the intake's lower border, so it is traced with a short reach",
+   "03": [
+    [1012,1600],
+    [1100,1615],
+    [1200,1630],
+    [1300,1636],
+    [1400,1642.5],
+    [1500,1647.5],
+    [1600,1651],
+    [1700,1654],
+    [1800,1657],
+    [1920,1660],
+    [2040,1660],
+    [2140,1659],
+    [2240,1658],
+    [2340,1656.5],
+    [2440,1653],
+    [2540,1648],
+    [2640,1641],
+    [2740,1625],
+    [2808,1605]
+   ],
+   "reach": 6
+  }
+ }
+}

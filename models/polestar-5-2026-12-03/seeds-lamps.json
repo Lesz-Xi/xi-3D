@@ -1,0 +1,882 @@
+{
+ "about": "The lamps, read by eye on gridded tiles at \u00d72 (2026-12-04): the car's LEFT lamps only, a few seeds along each line in the picture's own pixels (3840 \u00d7 2160); lamps.mjs moves each onto the line by machine, meets it on the fitted body, mirrors it to find the right lamps in the same picture, and checks both in the three-quarter view. The car's left is the front picture's right and the rear picture's left. Each line runs in the direction its pocket's chains need: a pocket is the dark area between two chains of lines from one shared start to one shared end. Numbers only: the pictures stay in ~/odysxi-arch-sketch/polestar-5/.",
+ "views": {
+  "03": {
+   "surface": "front",
+   "check": "02",
+   "lines": {
+    "upper_top": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the upper lamp's pocket, its top edge from the inner tip up to the tall part",
+     "seeds": [
+      [
+       2462,
+       1190
+      ],
+      [
+       2520,
+       1160.5
+      ],
+      [
+       2570,
+       1141
+      ],
+      [
+       2625,
+       1120
+      ]
+     ]
+    },
+    "upper_inner": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the upper pocket's inner side, rising",
+     "seeds": [
+      [
+       2647,
+       1100
+      ],
+      [
+       2655,
+       1065
+      ],
+      [
+       2663,
+       1032
+      ]
+     ]
+    },
+    "upper_cap": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the upper pocket's top",
+     "seeds": [
+      [
+       2678,
+       1014
+      ],
+      [
+       2697,
+       1008
+      ],
+      [
+       2714,
+       1004
+      ]
+     ]
+    },
+    "upper_bottom": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the upper pocket's lower edge, from the inner tip out",
+     "seeds": [
+      [
+       2470,
+       1213
+      ],
+      [
+       2560,
+       1190
+      ],
+      [
+       2650,
+       1166
+      ],
+      [
+       2725,
+       1147
+      ]
+     ]
+    },
+    "upper_outer": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the upper pocket's outer side, rising to its top",
+     "seeds": [
+      [
+       2742,
+       1128
+      ],
+      [
+       2737,
+       1090
+      ],
+      [
+       2732,
+       1050
+      ],
+      [
+       2728,
+       1020
+      ]
+     ]
+    },
+    "upper_drl_h": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 3,
+     "contrast": 20,
+     "lit": true,
+     "r": 4.5,
+     "what": "the upper blade's lit bar, from the inner tip out",
+     "seeds": [
+      [
+       2482,
+       1201
+      ],
+      [
+       2560,
+       1180
+      ],
+      [
+       2640,
+       1159
+      ],
+      [
+       2705,
+       1142
+      ]
+     ]
+    },
+    "upper_drl_v": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 3,
+     "contrast": 20,
+     "lit": true,
+     "r": 4.5,
+     "what": "the upper blade's lit upright, rising",
+     "seeds": [
+      [
+       2720,
+       1125
+      ],
+      [
+       2719,
+       1090
+      ],
+      [
+       2718,
+       1055
+      ],
+      [
+       2717,
+       1035
+      ]
+     ]
+    },
+    "lower_top": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the lower lamp's pocket, its top edge from the inner tip out",
+     "seeds": [
+      [
+       2450,
+       1246
+      ],
+      [
+       2550,
+       1225
+      ],
+      [
+       2650,
+       1202
+      ],
+      [
+       2735,
+       1183
+      ]
+     ]
+    },
+    "lower_outer": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the lower pocket's outer side, down past the vent's gills",
+     "seeds": [
+      [
+       2750,
+       1200
+      ],
+      [
+       2750,
+       1270
+      ],
+      [
+       2750,
+       1340
+      ],
+      [
+       2750,
+       1410
+      ],
+      [
+       2750,
+       1455
+      ]
+     ]
+    },
+    "lower_bottom": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the lower pocket's bottom edge under the lamp, from the inner tip out",
+     "seeds": [
+      [
+       2462,
+       1290
+      ],
+      [
+       2500,
+       1301
+      ],
+      [
+       2560,
+       1298
+      ],
+      [
+       2620,
+       1294
+      ],
+      [
+       2660,
+       1291
+      ]
+     ]
+    },
+    "vent_inner": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the vent's inner side under the lamp, going down",
+     "seeds": [
+      [
+       2669,
+       1310
+      ],
+      [
+       2676,
+       1350
+      ],
+      [
+       2683,
+       1390
+      ],
+      [
+       2690,
+       1428
+      ]
+     ]
+    },
+    "lower_drl_h": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 3,
+     "contrast": 20,
+     "lit": true,
+     "r": 4.5,
+     "what": "the lower blade's lit bar, from the inner tip out",
+     "seeds": [
+      [
+       2466,
+       1254
+      ],
+      [
+       2560,
+       1235
+      ],
+      [
+       2650,
+       1215
+      ],
+      [
+       2725,
+       1199
+      ]
+     ]
+    },
+    "lower_drl_v": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 3,
+     "contrast": 20,
+     "lit": true,
+     "r": 4.5,
+     "what": "the lower blade's lit upright, going down",
+     "seeds": [
+      [
+       2733,
+       1210
+      ],
+      [
+       2733,
+       1240
+      ],
+      [
+       2734,
+       1270
+      ],
+      [
+       2734,
+       1290
+      ]
+     ]
+    },
+    "slat1": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 1.2,
+     "contrast": 8,
+     "reach": 5,
+     "slat": true,
+     "r": 2.2,
+     "what": "the vent's slat 1 from the top, its lit upper edge, inboard to its tip",
+     "seeds": [
+      [
+       2678,
+       1323
+      ],
+      [
+       2702,
+       1320
+      ],
+      [
+       2725,
+       1316
+      ]
+     ]
+    },
+    "slat2": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 1.2,
+     "contrast": 8,
+     "reach": 5,
+     "slat": true,
+     "r": 2.2,
+     "what": "the vent's slat 2 from the top, its lit upper edge, inboard to its tip",
+     "seeds": [
+      [
+       2684,
+       1346
+      ],
+      [
+       2704,
+       1344
+      ],
+      [
+       2725,
+       1341
+      ]
+     ]
+    },
+    "slat3": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 1.2,
+     "contrast": 8,
+     "reach": 5,
+     "slat": true,
+     "r": 2.2,
+     "what": "the vent's slat 3 from the top, its lit upper edge, inboard to its tip",
+     "seeds": [
+      [
+       2686,
+       1374
+      ],
+      [
+       2706,
+       1371
+      ],
+      [
+       2725,
+       1368
+      ]
+     ]
+    },
+    "slat4": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 1.2,
+     "contrast": 8,
+     "reach": 5,
+     "slat": true,
+     "r": 2.2,
+     "what": "the vent's slat 4 from the top, its lit upper edge, inboard to its tip",
+     "seeds": [
+      [
+       2690,
+       1399
+      ],
+      [
+       2708,
+       1397
+      ],
+      [
+       2725,
+       1395
+      ]
+     ]
+    },
+    "slat5": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 1.2,
+     "contrast": 8,
+     "reach": 5,
+     "slat": true,
+     "r": 2.2,
+     "what": "the vent's slat 5 from the top, its lit upper edge, inboard to its tip",
+     "seeds": [
+      [
+       2696,
+       1425
+      ],
+      [
+       2710,
+       1423
+      ],
+      [
+       2725,
+       1421
+      ]
+     ]
+    }
+   },
+   "pockets": {
+    "upper": {
+     "what": "the upper lamp's dark pocket",
+     "a": [
+      "upper_top",
+      "upper_inner",
+      "upper_cap"
+     ],
+     "b": [
+      "upper_bottom",
+      "upper_outer"
+     ]
+    },
+    "lower": {
+     "what": "the lower lamp's dark pocket and the vent under it",
+     "a": [
+      "lower_top",
+      "lower_outer"
+     ],
+     "b": [
+      "lower_bottom",
+      "vent_inner"
+     ]
+    }
+   },
+   "cross": {
+    "02": {
+     "about": "the headlamps' lit uprights, on the fender's turned face, read again in the front three-quarter (02) on a gridded tile at \u00d73, so they are crossed between the two pictures: met on the body from the front picture alone they lay 7\u201310 mm off in the 360\u00b0's frames. 02 sees the car's right lamp, so the right is read here and the left is the right mirrored. The lower upright there is 18 px wide and saturated white (u 1708\u20131725 at v 1250), so it is read at a larger scale",
+     "side": "right",
+     "upper_drl_v": [
+      [
+       1686,
+       1148
+      ],
+      [
+       1670,
+       1110
+      ],
+      [
+       1655,
+       1085
+      ],
+      [
+       1642,
+       1058
+      ]
+     ],
+     "lower_drl_v": [
+      [
+       1716,
+       1212
+      ],
+      [
+       1716,
+       1240
+      ],
+      [
+       1716,
+       1270
+      ],
+      [
+       1716,
+       1295
+      ]
+     ],
+     "opts": {
+      "lower_drl_v": {
+       "sigma": 8,
+       "contrast": 5,
+       "reach": 8
+      }
+     }
+    }
+   }
+  },
+  "05": {
+   "surface": "rear",
+   "check": "04",
+   "lines": {
+    "bar": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "red",
+     "sigma": 2.5,
+     "contrast": 15,
+     "lit": true,
+     "r": 5,
+     "what": "the light bar across the tail's top, from the left corner to the middle (its centre read on the red's own profile: v 900 from u 1500 in; a joint where the corner lamp meets the tailgate, at u \u2248 1300, shows no red)",
+     "seeds": [
+      [
+       1150,
+       897
+      ],
+      [
+       1250,
+       898
+      ],
+      [
+       1400,
+       899
+      ],
+      [
+       1550,
+       900
+      ],
+      [
+       1700,
+       900
+      ],
+      [
+       1850,
+       900
+      ],
+      [
+       1912,
+       900
+      ]
+     ]
+    },
+    "blade": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "red",
+     "sigma": 5,
+     "contrast": 8,
+     "lit": true,
+     "r": 5,
+     "what": "the corner's red blade, down from the bar",
+     "seeds": [
+      [
+       1133,
+       915
+      ],
+      [
+       1132,
+       960
+      ],
+      [
+       1130,
+       990
+      ],
+      [
+       1124,
+       1020
+      ],
+      [
+       1118,
+       1070
+      ],
+      [
+       1112,
+       1120
+      ]
+     ]
+    },
+    "pocket_in": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the corner lamp's dark pocket: its side along the blade, going down",
+     "seeds": [
+      [
+       1142,
+       955
+      ],
+      [
+       1138,
+       1000
+      ],
+      [
+       1132,
+       1050
+      ],
+      [
+       1126,
+       1100
+      ],
+      [
+       1121,
+       1160
+      ]
+     ]
+    },
+    "pocket_top": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the pocket's top, out from the blade",
+     "seeds": [
+      [
+       1150,
+       948
+      ],
+      [
+       1175,
+       949
+      ],
+      [
+       1195,
+       951
+      ]
+     ]
+    },
+    "pocket_diag": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the pocket's inner side, down to its point and back to the blade",
+     "seeds": [
+      [
+       1208,
+       970
+      ],
+      [
+       1222,
+       1000
+      ],
+      [
+       1230,
+       1030
+      ],
+      [
+       1205,
+       1075
+      ],
+      [
+       1170,
+       1120
+      ],
+      [
+       1135,
+       1165
+      ]
+     ]
+    },
+    "refl_top": {
+     "tracer": "edge",
+     "channel": "red",
+     "edgeSigma": 2.5,
+     "what": "the reflector on the rear bumper, its top edge out to in",
+     "seeds": [
+      [
+       1255,
+       1321
+      ],
+      [
+       1350,
+       1321
+      ],
+      [
+       1450,
+       1321
+      ],
+      [
+       1550,
+       1321
+      ],
+      [
+       1605,
+       1321
+      ]
+     ]
+    },
+    "refl_bottom": {
+     "tracer": "edge",
+     "channel": "red",
+     "edgeSigma": 2.5,
+     "what": "the reflector's bottom edge",
+     "seeds": [
+      [
+       1255,
+       1337
+      ],
+      [
+       1350,
+       1337
+      ],
+      [
+       1450,
+       1337
+      ],
+      [
+       1550,
+       1337
+      ],
+      [
+       1605,
+       1337
+      ]
+     ]
+    },
+    "housing_top": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the light bar's housing, its top: the bar's lower edge onto the dark strip under it",
+     "seeds": [
+      [
+       1310,
+       906
+      ],
+      [
+       1450,
+       906
+      ],
+      [
+       1600,
+       906
+      ],
+      [
+       1750,
+       906
+      ],
+      [
+       1900,
+       906
+      ]
+     ]
+    },
+    "housing_bottom": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the bar's housing, its lower edge: the dark strip onto a light line over the tailgate",
+     "seeds": [
+      [
+       1310,
+       951
+      ],
+      [
+       1450,
+       951
+      ],
+      [
+       1600,
+       951
+      ],
+      [
+       1750,
+       951
+      ],
+      [
+       1900,
+       951
+      ]
+     ]
+    }
+   },
+   "pockets": {
+    "tail": {
+     "what": "the corner lamp's dark pocket, between the blade and the pocket's inner side (on the body: on the car it is set in, up to 88 mm)",
+     "a": [
+      "blade"
+     ],
+     "b": [
+      "pocket_diag"
+     ]
+    },
+    "reflector": {
+     "what": "the reflector, a red panel",
+     "a": [
+      "refl_top"
+     ],
+     "b": [
+      "refl_bottom"
+     ],
+     "lit": true
+    },
+    "housing": {
+     "what": "the light bar's dark housing, a strip under the bar",
+     "a": [
+      "housing_top"
+     ],
+     "b": [
+      "housing_bottom"
+     ]
+    }
+   },
+   "cross": {
+    "04": {
+     "about": "the tail corner's lines read again in the rear three-quarter (04), on a gridded tile at \u00d73, so they are crossed between the two pictures rather than met on the body: the lamp is set into the body, deeper than the fitted surface, which the pictures' outlines cannot see (met on the body, the pocket's inner side drew 45 px inboard of its edge in 04)",
+     "blade": [
+      [
+       2420,
+       960
+      ],
+      [
+       2408,
+       1000
+      ],
+      [
+       2393,
+       1050
+      ],
+      [
+       2380,
+       1090
+      ],
+      [
+       2372,
+       1118
+      ]
+     ],
+     "pocket_diag": [
+      [
+       2445,
+       968
+      ],
+      [
+       2460,
+       1000
+      ],
+      [
+       2476,
+       1040
+      ],
+      [
+       2462,
+       1078
+      ],
+      [
+       2432,
+       1115
+      ],
+      [
+       2402,
+       1150
+      ]
+     ],
+     "side": "left"
+    }
+   }
+  }
+ }
+}

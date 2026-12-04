@@ -1,0 +1,13 @@
+{
+ "about": "The left mirror's outlines, read by eye on ×3–×4 zoom tiles with a 10 px grid (2026-12-04), in the gallery pictures' own pixels (3840 × 2160). Numbers only: the pictures stay in ~/odysxi-arch-sketch/polestar-5/. Each outline is a closed loop round the part as that picture sees it. In 02 the housing's lower inboard part is behind the A-pillar, so that stretch of its loop runs wide of the pillar and holds nothing (the other views hold it there). The light strip stands about 7 px proud of the housing's outer side in 03 and is left out of the housing's loop.",
+ "housing": {
+  "01": [[1555,895],[1562.5,890],[1575,885],[1590,882],[1610,881.25],[1622,883],[1630,887.5],[1636,897],[1639,910],[1640,925],[1638,940],[1630,947.5],[1615,950],[1590,950.5],[1565,950],[1550,946],[1543,938],[1540.5,922.5],[1545,910],[1549,902]],
+  "03": [[2621.7,686.7],[2626.7,684.3],[2650,685],[2680,690],[2700,697],[2726.7,708.3],[2740,716.7],[2747.3,726.7],[2749.3,733.3],[2750,748.3],[2743,761.7],[2733,773],[2720,782.7],[2700,785.7],[2650,786.7],[2635,783.3],[2625,770],[2621.7,753.3],[2619.3,730],[2619.3,700]],
+  "06": [[1559.75,1555],[1556.5,1565],[1561,1582.5],[1571,1600],[1586,1612.5],[1606,1623.75],[1626,1632.5],[1643.5,1638],[1651,1637],[1648.5,1625],[1641,1600],[1633.5,1575],[1626,1550],[1624.75,1545.5],[1600,1545],[1576,1546]],
+  "02": [[2464,752.5],[2480,750],[2500,751],[2530,761],[2555,772.5],[2570,782.5],[2577.5,792.5],[2581,807.5],[2580,820],[2572.5,836],[2565,846],[2560,862],[2430,815],[2440,760]]
+ },
+ "glassEdge": { "06": [[1624.75,1545.5],[1651,1637]], "about": "the housing's back (the glass's plane) in the top picture: its inboard end and its outer tip" },
+ "strip": { "01": [[1541,933],[1639,927]], "03": [[2663,760],[2756.7,750]], "about": "the light strip: its ends as each picture sees them" },
+ "neck": { "01": [[1570,950],[1585,957]], "03": [[2647,787],[2700,795]], "about": "the short stem under the housing: [u, v] of its box's two corners" },
+ "bar": { "01": { "top": 959.5, "bottom": 978, "front": 1465, "rear": 1629 }, "03": { "top": 800, "bottom": 835, "outer": 2727 }, "about": "the camera bar under the housing: its edges in the side picture (v for top and bottom, u for its ends) and the front (v for top and bottom, u for its outer end)" }
+}
