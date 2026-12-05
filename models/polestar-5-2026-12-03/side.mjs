@@ -31,7 +31,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 for (const k of ['subd']) (0, eval)(fs.readFileSync(path.join(here, `../../kit/${k}.js`), 'utf8'));
 const SD = globalThis.XI3D_SUBD, say = (s) => console.log(s);
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
-const SKETCH = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(iters|levels|top-scale)$/))[0] || SKETCH0;
+const SKETCH = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(iters|levels|top-scale|fair|panel)$/))[0] || SKETCH0;
 const ITERS = +opt('iters', 30), LEVELS = +opt('levels', 3);
 const car = await import(pathToFileURL(path.join(SKETCH, 'car.mjs')).href), FIGS = await import(pathToFileURL(path.join(SKETCH, 'figures.mjs')).href);
 const nose = JSON.parse(fs.readFileSync(path.join(here, 'nose.json'), 'utf8'));
@@ -404,20 +404,24 @@ function solve(weights) {
     addRow([col[3 * k7]], [1], L[0] - 30 * N[0], weights.well); addRow([col[3 * k7 + 1]], [1], L[1] - 30 * N[1], weights.well); stat('well', P[k6][2] - Y_WELL); }
   // (f) fair: second differences, along columns and rows, never across a crease; through the seam's held points too
   const triples = [];
-  for (let u = 1; u < NU; u++) for (let v = 0; v <= NV; v++) triples.push([T[u - 1][v], T[u][v], T[u + 1][v]]);
-  for (let u = 1; u < NU; u++) for (let v = 1; v < NV; v++) if (v !== V_LIP) triples.push([T[u][v - 1], T[u][v], T[u][v + 1]]);
+  for (let u = 1; u < NU; u++) for (let v = 0; v <= NV; v++) triples.push([T[u - 1][v], T[u][v], T[u + 1][v], false, v]);   // along the car, with its row
+  for (let u = 1; u < NU; u++) for (let v = 1; v < NV; v++) if (v !== V_LIP) triples.push([T[u][v - 1], T[u][v], T[u][v + 1], false, v > V_CLAD ? v : -1]);   // round the section: above the blade's row only
   for (let u = 1; u < NU; u++) { triples.push([T[u][1], T[u][0], T[u][1], true]); triples.push([T[u][NV - 1], T[u][NV], T[u][NV - 1], true]); }
   for (let i = 1; i < NI; i++) for (let j = 1; j < NJ; j++) if (!(LAMP_EDGE && i === I_LAMP && J_LAMP.includes(j))) triples.push([Tc[i - 1][j], Tc[i][j], Tc[i + 1][j]]);   // never across the lamp's crease
   for (let j = 1; j < NJ; j++) triples.push([Tc[1][j], Tc[0][j], Tc[1][j], true]);
   for (let i = 1; i < NI; i++) for (let j = 1; j < NJ; j++) triples.push([Tc[i][j - 1], Tc[i][j], Tc[i][j + 1]]);
   for (let j = 1; j < NJ; j++) triples.push([Tc[NI - 1][j], Tc[NI][j], T[NU - 1][V_LIP + j]]);   // across the tail's corner, into the side
   for (let i = 1; i < NI; i++) triples.push([Tc[i][1], Tc[i][0], T[NU - 1][i]]);                 // under the tail's lower edge, into the underside
-  for (const [a, m, c, mirrored] of triples) for (let q = 0; q < 3; q++) {
+  // the panels the eye reads (5 December, the gallery's audit: the zebra render's islands over the doors and haunch, from
+  // the blade's top to the roof's centre line) are held weights.panel times as fair (1 is as before): along the car on rows
+  // 9-22, and round the section where the middle point is above the blade's row (10-21), so no triple reaches the sill's or
+  // the blade's crease. Below, the sill, cladding, underside and well keep their own turns
+  for (const [a, m, c, mirrored, panelRow] of triples) for (let q = 0; q < 3; q++) {
     if (q === 2 && mirrored) continue;
     const cols = [], vals = []; let r = 0;
     const put = (pt, k) => { const cc = col[3 * pt + q]; if (cc >= 0) { cols.push(cc); vals.push(k); } else r -= k * P[pt][q]; };
     if (mirrored) { put(a, 2); put(m, -2); } else { put(a, 1); put(m, -2); put(c, 1); }
-    if (cols.length) addRow(cols, vals, r, weights.fair);
+    if (cols.length) addRow(cols, vals, r, weights.fair * ((panelRow ?? -1) >= V_CLAD ? weights.panel : 1));
   }
   // (f2) the tube's columns are stations along the car (a weak hold); none passes the rear end
   //      over the arch the lip is the outline's, the well's wall the well's, and rows 9–12 keep to their loops (x and y)
@@ -445,7 +449,7 @@ function solve(weights) {
   P = P.map((p, k) => [0, 1, 2].map((q) => (col[3 * k + q] >= 0 ? x[col[3 * k + q]] : q === 2 && plane.has(k) ? 0 : p[q])));
   return stats;
 }
-const WEIGHTS = { env: 1, loose: 0.08, top: 2, est: 0.5, lower: 4, published: 40, layout: 3, line: 4, lamp: 4, horizon: 10, arch: 2, under: 1, well: 3, fair: 0.6, station: 0.15, bound: 6, damp: 0.02, order: 6 };
+const WEIGHTS = { env: 1, loose: 0.08, top: 2, est: 0.5, lower: 4, published: 40, layout: 3, line: 4, lamp: 4, horizon: 10, arch: 2, under: 1, well: 3, fair: +opt('fair', 0.6), panel: +opt('panel', 1), station: 0.15, bound: 6, damp: 0.02, order: 6 };
 const summary = (s) => Object.entries(s).map(([k, r]) => { const a = r.map(Math.abs).sort((p, q) => p - q), rms = Math.sqrt(r.reduce((x, y) => x + y * y, 0) / r.length); return `${k} ${a.length}: ${a[a.length >> 1].toFixed(1)} median, ${rms.toFixed(1)} RMS, ${a[Math.floor(a.length * 0.95)].toFixed(1)} at the 95th`; }).join('\n    ');
 say(`The body behind the front end: ${nP} cage points (the car's left half; ${fixed.size} of them the front end's seam, held), ${faces.length} faces, ${creases.length} crease edges; ${NUNK} unknowns; ${nLimit} surface points at level ${LEVELS} (both halves); ${onLip.length} on the lip, ${onBelt.length} on the belt.`);
 const t0 = Date.now(); let last;

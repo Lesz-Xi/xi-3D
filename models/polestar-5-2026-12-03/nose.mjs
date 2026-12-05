@@ -23,7 +23,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 for (const k of ['subd']) (0, eval)(fs.readFileSync(path.join(here, `../../kit/${k}.js`), 'utf8'));
 const SD = globalThis.XI3D_SUBD, say = (s) => console.log(s);
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
-const SKETCH = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(iters|levels)$/))[0] || SKETCH0;
+const SKETCH = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(iters|levels|fair|panel)$/))[0] || SKETCH0;
 const ITERS = +opt('iters', 16), LEVELS = +opt('levels', 3);
 const car = await import(pathToFileURL(path.join(SKETCH, 'car.mjs')).href), FIGS = await import(pathToFileURL(path.join(SKETCH, 'figures.mjs')).href);
 const front = JSON.parse(fs.readFileSync(path.join(here, 'front.json'), 'utf8')).lines;
@@ -286,20 +286,23 @@ function solve(weights) {
     else if (X < ARCH.x && X > -2250) { const zc = chinHalfWidth(X) - 80; addRow([uz(k6)], [1], zc, weights.well); stat('well', P[k6][2] - zc); } }
   // (f) fair: second differences of the cage, along its rows and columns, never across a crease
   const triples = [];
-  for (let u = 1; u < NU; u++) for (let v = 0; v <= NV; v++) triples.push([T[u - 1][v], T[u][v], T[u + 1][v]]);
-  for (let u = 1; u <= NU; u++) for (let v = 1; v < NV; v++) if (v !== V_LIP && v !== V_HOOD) triples.push([T[u][v - 1], T[u][v], T[u][v + 1]]);
+  for (let u = 1; u < NU; u++) for (let v = 0; v <= NV; v++) triples.push([T[u - 1][v], T[u][v], T[u + 1][v], false, v > V_LIP]);   // along the car; a panel above the lip
+  for (let u = 1; u <= NU; u++) for (let v = 1; v < NV; v++) if (v !== V_LIP && v !== V_HOOD) triples.push([T[u][v - 1], T[u][v], T[u][v + 1], false, v > V_LIP + 1]);   // round the section; a panel where no triple reaches the lip
   for (let u = 1; u <= NU; u++) { triples.push([T[u][1], T[u][0], T[u][1], true]); triples.push([T[u][NV - 1], T[u][NV], T[u][NV - 1], true]); }
-  for (let i = 1; i < NI; i++) for (let j = 0; j <= NJ; j++) triples.push([Fc[i - 1][j], Fc[i][j], Fc[i + 1][j]]);
+  for (let i = 1; i < NI; i++) for (let j = 0; j <= NJ; j++) triples.push([Fc[i - 1][j], Fc[i][j], Fc[i + 1][j], false, j > 0]);
   for (let j = 1; j < NJ; j++) triples.push([Fc[1][j], Fc[0][j], Fc[1][j], true]);
-  for (let i = 0; i <= NI; i++) for (let j = 1; j < NJ; j++) triples.push([Fc[i][j - 1], Fc[i][j], Fc[i][j + 1]]);
+  for (let i = 0; i <= NI; i++) for (let j = 1; j < NJ; j++) triples.push([Fc[i][j - 1], Fc[i][j], Fc[i][j + 1], false, j > 1]);
   for (let j = 1; j < NJ; j++) triples.push([Fc[NI - 1][j], Fc[NI][j], T[1][V_LIP + j]]);       // across the front corner, into the side
   for (let i = I_HOOD + 1; i < NI; i++) triples.push([Fc[i][NJ - 1], Fc[i][NJ], T[1][NV - i]]);  // over the fender's front
-  for (const [a, m, c, mirrored] of triples) for (let k = 0; k < 3; k++) {
+  // the panels the eye reads (5 December, the gallery's audit: the zebra render's islands over the fender, the hood and the
+  // face): the fender and hood above the lip, and the face above its lower edge, held weights.panel times as fair (1 is as
+  // before); no triple that reaches the lip's crease or the chin's row is
+  for (const [a, m, c, mirrored, panel] of triples) for (let k = 0; k < 3; k++) {
     if (k === 2 && mirrored) continue;   // across the centre plane z is mirrored: x and y only
     const idx = k === 0 ? ux : k === 1 ? uy : uz, cols = [], vals = [];
     const put = (pt, c) => { const col = idx(pt); if (col >= 0) { cols.push(col); vals.push(c); } };
     if (mirrored) { put(a, 2); put(m, -2); } else { put(a, 1); put(m, -2); put(c, 1); }
-    addRow(cols, vals, 0, weights.fair);
+    addRow(cols, vals, 0, weights.fair * (panel ? weights.panel : 1));
   }
   // (f2) the tube's columns are stations along the car: each keeps near its own (a weak hold, so the surface turns where the
   // measurements ask but no column slides along the car over another), and none passes the seam into the loft
@@ -331,7 +334,7 @@ function solve(weights) {
   P = P.map((p, k) => [x[ux(k)], x[uy(k)], uz(k) >= 0 ? x[uz(k)] : 0]);
   return stats;
 }
-const WEIGHTS = { env: 1, loose: 0.08, published: 12, line: 4, seam: 6, arch: 2, chin: 2, under: 1, well: 3, fair: 0.6, station: 0.15, bound: 6, damp: 0.02, across: 6, top: 3 };
+const WEIGHTS = { env: 1, loose: 0.08, published: 12, line: 4, seam: 6, arch: 2, chin: 2, under: 1, well: 3, fair: +opt('fair', 0.6), panel: +opt('panel', 1), station: 0.15, bound: 6, damp: 0.02, across: 6, top: 3 };
 // the body behind the seam, when it exists: its second column, row by row (side.mjs numbers its first column 0–22, then 23–45)
 const SIDE_PTS = process.env.NO_ACROSS ? null : fs.existsSync(path.join(here, 'side.json')) ? JSON.parse(fs.readFileSync(path.join(here, 'side.json'), 'utf8')).points : null;
 const SIDE1 = SIDE_PTS && SIDE_PTS.slice(0, NV + 1), SIDE2 = SIDE_PTS && SIDE_PTS.slice(NV + 1, 2 * (NV + 1));
