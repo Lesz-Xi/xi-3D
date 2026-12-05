@@ -31,7 +31,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 for (const k of ['subd']) (0, eval)(fs.readFileSync(path.join(here, `../../kit/${k}.js`), 'utf8'));
 const SD = globalThis.XI3D_SUBD, say = (s) => console.log(s);
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
-const SKETCH = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(iters|levels|top-scale|fair|panel)$/))[0] || SKETCH0;
+const SKETCH = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(iters|levels|top-scale|fair|panel|crown)$/))[0] || SKETCH0;
 const ITERS = +opt('iters', 30), LEVELS = +opt('levels', 3);
 const car = await import(pathToFileURL(path.join(SKETCH, 'car.mjs')).href), FIGS = await import(pathToFileURL(path.join(SKETCH, 'figures.mjs')).href);
 const nose = JSON.parse(fs.readFileSync(path.join(here, 'nose.json'), 'utf8'));
@@ -294,6 +294,20 @@ const lowerRear = (() => { const by = new Map(); for (const [z, y] of LOWER_REAR
   const L = [...by.values()].map((g) => [g.reduce((a, q) => a + q[0], 0) / g.length, g.reduce((a, q) => a + q[1], 0) / g.length]).sort((a, b) => a[0] - b[0]);
   L.push([TAIL.sideZ, LOWER_SIDE[LOWER_SIDE.length - 1][1]]); return L; })();   // both sides of the rear picture, joined, out to the side picture's corner
 const interp = (T, x) => { if (x <= T[0][0]) return T[0][1]; for (let k = 1; k < T.length; k++) if (T[k][0] >= x) return lerp(T[k - 1][1], T[k][1], (x - T[k - 1][0]) / (T[k][0] - T[k - 1][0])); return T[T.length - 1][1]; };
+// The roof's crown across the car (5 December, the gallery's audit; Chief: "the hood is kinda bit curve", the rear view).
+// The rear picture's top outline is the roof's section where it stands highest along the car (camera 05 stands below
+// the roof, 9.3 m behind, so its rays graze the roof where it peaks). Taken into the car through 05's camera (each
+// column's ray cut at the X where ours grazes), relative to its centre, it falls (mm) by |Z|: one smooth arc. Ours, over
+// X 200-900, was flat out to |Z| 500 with a 20-25 mm spine on the centre line: the envelope (a blurred hull) shrinks
+// at a crown, and only the centre line was held to the published height. So over the roof, where the hull stands
+// below it and away from the centre line, the envelope is loose and the section is held to the centre line's own height less this fall.
+const CROWN_FALL = [[0, 0], [100, 0], [150, 1], [200, 4], [250, 7], [300, 9.5], [350, 12], [400, 15.5], [450, 20.5], [500, 25.5], [520, 28]];
+const CROWN_X = [-300, 1300], CROWN_RAMP = 250, CROWN_Z = 520;
+// the centre line keeps its envelope (it is the side picture's outline, and the crown's height is read from it): loosened, it
+// rose with the flanks to the roof's bound, 28 mm over the side picture at X 700
+const CROWN_FREE = 120;
+const crownRamp = (x) => clamp(Math.min(x - CROWN_X[0], CROWN_X[1] - x) / CROWN_RAMP, 0, 1);
+const inCrown = (tg, p) => tg && !tg.tail && tg.v >= V_RAIL && Math.abs(p[2]) <= CROWN_Z && p[1] > 1200 && crownRamp(p[0]) > 0;
 function solve(weights) {
   const X = where(), Nm = normals(X), A = new Float64Array(NUNK * NUNK), b = new Float64Array(NUNK), stats = {};
   const stat = (k, r) => { (stats[k] ||= []).push(r); };
@@ -304,6 +318,9 @@ function solve(weights) {
       if (cc >= 0) { cols.push(cc); vals.push(c[q] * wt); } else r -= c[q] * wt * P[i][q]; } });
     if (cols.length) addRow(cols, vals, r, w); };
   const pos = (a) => [X[3 * a], X[3 * a + 1], X[3 * a + 2]], nrm = (a) => [Nm[3 * a], Nm[3 * a + 1], Nm[3 * a + 2]];
+  const centre = []; for (let a = 0; a < nLimit; a++) { const tg = vTag[a], p = pos(a); if (tg && !tg.tail && Math.abs(p[2]) < 0.5 && p[1] > 1200) centre.push([p[0], p[1]]); }
+  centre.sort((m, n) => m[0] - n[0]);
+  const crownY = (p) => interp(centre, p[0]) - interp(CROWN_FALL, Math.abs(p[2]));
   // (a) the envelope, along each vertex's normal
   for (let a = 0; a < nLimit; a++) {
     const tg = vTag[a], p = pos(a); if (!tg || p[2] < -0.5 || p[1] < LOW_SURE) continue;
@@ -313,9 +330,9 @@ function solve(weights) {
     // loose (it only keeps the surface from standing outside): the belt's hollow, which no outline sees; and the side
     // where it faces sideways (the doors' waist between the fender and the haunch: every level camera looks past it)
     const belt = !tg.tail && tg.v >= V_BELT - 2 && tg.v <= V_BELT, waist = !tg.tail && tg.v >= V_LIP && tg.v < V_BELT - 2 && n[2] > 0.7;
-    const lamp = nearLamp(p), loose = belt || waist || lamp;
+    const lamp = nearLamp(p), crown = inCrown(tg, p) && Math.abs(p[2]) > CROWN_FREE && p[1] + t * n[1] < crownY(p), loose = belt || waist || lamp || crown;
     stat(belt ? 'envelope, at the belt' : waist ? 'envelope, the side facing out' : lamp ? 'envelope, by the tail lamp' : 'envelope, glass, roof and tail', t);
-    addVertexRow(a, n, dot(n, p) + t, t < 0 ? weights.env : loose ? weights.env * weights.loose : weights.env);
+    addVertexRow(a, n, dot(n, p) + t, t < 0 && !crown ? weights.env : loose ? weights.env * weights.loose : weights.env);
   }
   // (a2) the top picture's outline: where the side faces straight out, its point is the body's widest there, seen from above
   //      only on the rows above the cladding and under the belt (from above, the sill and cladding lie under the
@@ -391,6 +408,10 @@ function solve(weights) {
   for (let a = 0; a < nLimit; a++) { const tg = vTag[a], p = pos(a); if (!tg || Math.abs(p[2]) > 0.5) continue;
     if (tg.tail && p[1] >= 450 && p[1] <= 500) { stat('the rear end (published length)', p[0] - XR); addVertexRow(a, [1, 0, 0], XR, weights.published); }
     if (!tg.tail && Math.abs(p[0] - ROOF_PEAK_X) < 40 && p[1] > 1200) { stat('the roof\'s peak (published height)', p[1] - HEIGHT); addVertexRow(a, [0, 1, 0], HEIGHT, weights.published); } }
+  // (d3) the roof's crown: its section held to the centre line's height less the rear picture's fall (above), easing in
+  //      over 250 mm at the roof's front and rear
+  for (let a = 0; a < nLimit; a++) { const tg = vTag[a], p = pos(a); if (p[2] < 0.5 || !inCrown(tg, p)) continue;
+    const y = crownY(p); stat('the roof\'s crown (the rear picture)', p[1] - y); addVertexRow(a, [0, 1, 0], y, weights.crown * crownRamp(p[0])); }
   // (e) the underside at the side view's clearance
   // behind the rear arch's rear leg it rises into the diffuser: evenly from the clearance there to the lip's height
   // at the tail (the rear picture's, at the centre)
@@ -449,7 +470,7 @@ function solve(weights) {
   P = P.map((p, k) => [0, 1, 2].map((q) => (col[3 * k + q] >= 0 ? x[col[3 * k + q]] : q === 2 && plane.has(k) ? 0 : p[q])));
   return stats;
 }
-const WEIGHTS = { env: 1, loose: 0.08, top: 2, est: 0.5, lower: 4, published: 40, layout: 3, line: 4, lamp: 4, horizon: 10, arch: 2, under: 1, well: 3, fair: +opt('fair', 0.6), panel: +opt('panel', 1), station: 0.15, bound: 6, damp: 0.02, order: 6 };
+const WEIGHTS = { env: 1, loose: 0.08, top: 2, est: 0.5, lower: 4, published: 40, layout: 3, line: 4, lamp: 4, horizon: 10, arch: 2, under: 1, well: 3, fair: +opt('fair', 0.6), panel: +opt('panel', 1), station: 0.15, bound: 6, damp: 0.02, order: 6, crown: +opt('crown', 3) };
 const summary = (s) => Object.entries(s).map(([k, r]) => { const a = r.map(Math.abs).sort((p, q) => p - q), rms = Math.sqrt(r.reduce((x, y) => x + y * y, 0) / r.length); return `${k} ${a.length}: ${a[a.length >> 1].toFixed(1)} median, ${rms.toFixed(1)} RMS, ${a[Math.floor(a.length * 0.95)].toFixed(1)} at the 95th`; }).join('\n    ');
 say(`The body behind the front end: ${nP} cage points (the car's left half; ${fixed.size} of them the front end's seam, held), ${faces.length} faces, ${creases.length} crease edges; ${NUNK} unknowns; ${nLimit} surface points at level ${LEVELS} (both halves); ${onLip.length} on the lip, ${onBelt.length} on the belt.`);
 const t0 = Date.now(); let last;

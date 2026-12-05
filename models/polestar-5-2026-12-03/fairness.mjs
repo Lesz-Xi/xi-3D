@@ -29,6 +29,7 @@ const REGIONS = {
   'haunch': (x, y, z) => x > 1550 && x < 2500 && y > 450 && y < 950 && z > 700,
   'face': (x, y, z) => x < -2300 && y > 250 && y < 760,
   'deck': (x, y, z) => x > 1900 && y > 850 && z < 700,
+  'roof': (x, y, z) => x > -300 && x < 1300 && y > 1300 && z < 560,   // the crown (5 December: a spine on the centre line)
 };
 // the ripple: each vertex's curvature less the mean within R mm of it (a bump of 100–300 mm is a turn of curvature at
 // that scale; a fair panel's curvature changes over a metre or more)
