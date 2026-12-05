@@ -18,7 +18,7 @@
 // measurement comes. car.mjs (the sketch) takes it with useNose; compare.mjs scores it as --subject nose.
 //   node nose.mjs [--iters n] [--levels n] [sketch folder]
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
-import { SKETCH0 } from './views.mjs';
+import { SKETCH0, galleryCamera } from './views.mjs'; import { execFileSync } from 'node:child_process';
 const here = path.dirname(fileURLToPath(import.meta.url));
 for (const k of ['subd']) (0, eval)(fs.readFileSync(path.join(here, `../../kit/${k}.js`), 'utf8'));
 const SD = globalThis.XI3D_SUBD, say = (s) => console.log(s);
@@ -139,9 +139,18 @@ const seamAt = (v) => {   // the seam's point for a fractional row v: by length,
 for (let v = 0; v <= NV; v++) pts[T[NU][v]] = seamAt(v);
 
 // ---- 5. the surface as weights over the cage, and what each of its points belongs to ----
-const C = SD.cage({ points: pts, faces, creases, mirror: 'z' }), L = SD.limit(C, LEVELS), D = SD.design(L);
+// Where side.json exists the surface is the joined one (5 December, the gallery's ledger #3, Chief's choice: one
+// surface): this cage's points, then the body's beyond its first column (which is this cage's seam), held as they are;
+// the two subdivide as one, and this fit moves only its own points. joined.mjs makes the same cage.
+const SIDE_J = process.env.NO_JOIN ? null : (fs.existsSync(path.join(here, 'side.json')) ? JSON.parse(fs.readFileSync(path.join(here, 'side.json'), 'utf8')) : null);
+const nOwn = pts.length, sideAt = SIDE_J ? SIDE_J.points.map((_, k) => (k <= NV ? T[NU][k] : nOwn + k - (NV + 1))) : [];
+const FIXED = SIDE_J ? SIDE_J.points.slice(NV + 1).map((p) => p.slice()) : [];
+const jFaces = SIDE_J ? [...faces, ...SIDE_J.faces.map((f) => f.map((k) => sideAt[k]))] : faces;
+const jCreases = SIDE_J ? [...creases, ...SIDE_J.creases.map(([a, b]) => [sideAt[a], sideAt[b], Infinity])] : creases;
+const jCorners = SIDE_J ? (SIDE_J.corners || []).map((k) => sideAt[k]) : [];
+const C = SD.cage({ points: [...pts, ...FIXED], faces: jFaces, creases: jCreases, corners: jCorners, mirror: 'z' }), L = SD.limit(C, LEVELS), D = SD.design(L);
 const nLimit = L.rows.length, per = Math.pow(4, LEVELS - 1), vTag = new Array(nLimit).fill(null);
-{ let off = 0; C.full.faces.forEach((f, fi) => { const tg = tags[fi % faces.length], k = f.length * per; for (let q = off; q < off + k; q++) for (const vv of L.faces[q]) if (!vTag[vv]) vTag[vv] = tg; off += k; }); }
+{ let off = 0; C.full.faces.forEach((f, fi) => { const g = fi % jFaces.length, tg = g < faces.length ? tags[g] : null, k = f.length * per; for (let q = off; q < off + k; q++) for (const vv of L.faces[q]) if (!vTag[vv] && tg) vTag[vv] = tg; off += k; }); }
 // the limit vertices on a crease or the seam: those whose weights lie only on that row's cage points
 const supportIn = (a, S) => { for (const i of D[a].idx) if (!S.has(i)) return false; return true; };
 const rowSet = (row) => new Set(row), outlineSet = rowSet(creaseRows.outline), lipSet = rowSet(creaseRows.lip), seamSet = new Set(T[NU]);
@@ -158,7 +167,7 @@ const X0 = pts.map((p) => p[0]);   // where each cage point started along the ca
 // ---- 6. the fit ----
 const nP = pts.length, ux = (k) => 3 * k, uy = (k) => 3 * k + 1, uz = (k) => (plane.has(k) ? -1 : 3 * k + 2), NUNK = 3 * nP;
 let P = pts.map((p) => p.slice());
-const where = () => SD.positions(L, P);
+const where = () => SD.positions(L, [...P, ...FIXED]);
 function normals(X) {
   const N = new Float64Array(X.length);
   for (const f of L.faces) { const p = f.map((v) => [X[3 * v], X[3 * v + 1], X[3 * v + 2]]), n = cross(sub(p[2], p[0]), sub(p[3], p[1])); for (const v of f) { N[3 * v] += n[0]; N[3 * v + 1] += n[1]; N[3 * v + 2] += n[2]; } }
@@ -180,6 +189,19 @@ const onTyre = (q) => Math.hypot(q[0] - TYRE.x, q[1] - TYRE.y) < TYRE.r + 70 && 
 // the published figures bound it: the length's front end (the front overhang, SCALED) and the body narrower than the car
 // with its mirrors folded; the fender's flare at the body's widest (W_BODY, SCALED)
 const X_FRONT = car.XF, Z_MAX = FIGS.v('W_BODY') / 2 + 3;
+// The top picture's outline along the fender's last stretch (ledger #3, stage 2): the carved hull, an upper bound by
+// construction, stands ~20 mm outside it there; the outline (1.9 mm a pixel, the best-held camera) is the better reading.
+// A surface point's pull out to the hull is weak wherever that hull point lies outside the outline, and over X −1,430 …
+// the seam every point above 300 mm is held inside it (one-sided, projected through 06's solved camera).
+const TOP = (() => { if (!globalThis.XI3D_MEASURE) (0, eval)(fs.readFileSync(path.join(here, '../../kit/measure.js'), 'utf8'));
+  const meas = JSON.parse(fs.readFileSync(path.join(here, 'measured.json'), 'utf8')), c = galleryCamera(meas, '06'), cam = { ...c, R0: c.R, w: [0, 0, 0] };
+  const W = 3840, H = 2160, m = execFileSync('magick', [path.join(SKETCH, 'masks-sharp', 'gallery-06.png'), '-colorspace', 'gray', '-depth', '8', 'gray:-'], { maxBuffer: W * H * 2 });
+  const hi = new Int32Array(W).fill(-1); for (let x = 0; x < W; x++) for (let y = H - 1; y >= 0; y--) if (m[y * W + x] >= 128) { hi[x] = y; break; }
+  const proj = (p) => globalThis.XI3D_MEASURE.project(cam, p);
+  /** how far outside the outline a point (left half) projects, px (≤ 0 inside), and that per mm outward */
+  const outside = (p) => { const q = proj(p), u = Math.round(q[0]); if (u < 0 || u >= W || hi[u] < 0) return null; return { px: q[1] - (hi[u] + 0.5), dv: proj([p[0], p[1], p[2] + 1])[1] - q[1] }; };
+  return { outside }; })();
+const TOP_X = [-1430, SEAM_X], inTop = (tg, p) => SIDE_J && tg.part !== 'hood' && p[1] > 300 && p[0] > TOP_X[0] && p[0] < TOP_X[1] + 30 && p[2] > 0;   // any part: by the arch's rear end the widest points are the lip's and the well's turn
 const LOW_SURE = 260;   // below this a mask is least sure (the splitter in its own shadow, the floor): the envelope isn't asked there
 // the chin and the bumper's lower edge, to the arch: the envelope's half-width at 225 mm (sure enough at the sections, where
 // many frames see it edge-on), at the side view's lip height on the centre line
@@ -211,8 +233,9 @@ function solve(weights) {
   const stat = (k, r) => { (stats[k] ||= []).push(r); };
   // a row: Σ over the surface vertex a's weights of (cx·x + cy·y + cz·z) = rhs
   const addVertexRow = (a, c, rhs, w) => { const d = D[a], cols = [], vals = [];
-    d.idx.forEach((i, n) => { if (c[0]) { cols.push(ux(i)); vals.push(c[0] * d.w[n]); } if (c[1]) { cols.push(uy(i)); vals.push(c[1] * d.w[n]); } if (c[2] && uz(i) >= 0) { cols.push(uz(i)); vals.push(c[2] * d.wz[n]); } });
-    addRow(cols, vals, rhs, w); };
+    d.idx.forEach((i, n) => { if (i >= nOwn) { const q = FIXED[i - nOwn]; rhs -= c[0] * d.w[n] * q[0] + c[1] * d.w[n] * q[1] + c[2] * d.wz[n] * q[2]; return; }   // the body's points: held
+      if (c[0]) { cols.push(ux(i)); vals.push(c[0] * d.w[n]); } if (c[1]) { cols.push(uy(i)); vals.push(c[1] * d.w[n]); } if (c[2] && uz(i) >= 0) { cols.push(uz(i)); vals.push(c[2] * d.wz[n]); } });
+    if (cols.length) addRow(cols, vals, rhs, w); };
   const addRow = (cols, vals, rhs, w) => { const w2 = w * w; for (let p = 0; p < cols.length; p++) { const cp = cols[p], vp = vals[p] * w2; b[cp] += vp * rhs; for (let q = 0; q < cols.length; q++) A[cp * NUNK + cols[q]] += vp * vals[q]; } };
   const pos = (a) => [X[3 * a], X[3 * a + 1], X[3 * a + 2]], nrm = (a) => [Nm[3 * a], Nm[3 * a + 1], Nm[3 * a + 2]];
   // (a) the envelope, along each vertex's normal
@@ -220,8 +243,9 @@ function solve(weights) {
     const tg = vTag[a], p = pos(a); if (!tg || p[2] < -0.5 || tg.part === 'underside' || p[1] < LOW_SURE) continue;
     const n = nrm(a), t = field.offset(p, n); if (t === null) continue;
     if (onTyre([p[0] + t * n[0], p[1] + t * n[1], p[2] + t * n[2]])) continue;   // the envelope's surface there is the tyre's
-    const loose = tg.part === 'hood' ? tg.v < NV - 1 : tg.part === 'fender' && tg.v >= V_HOOD - 1;   // over the hood and by its shut line the envelope stands above the car
-    const w = t < 0 ? weights.env : loose ? weights.env * weights.loose : weights.env;
+    const loose = tg.part === 'hood' ? tg.v < NV - 1 : tg.part === 'fender' && (tg.v >= V_HOOD - 1 || (SIDE2 && tg.u >= NU - 3 && tg.v > V_LIP && tg.v < V_SIDE));   // over the hood and by its shut line the envelope stands above the car; and by the seam (5 December), where the top picture's outline is 20 mm inside it and the body's line holds the side (f3)
+    let hullOut = false; if (t > 0 && inTop(tg, p)) { const o = TOP.outside([p[0] + t * n[0], p[1] + t * n[1], p[2] + t * n[2]]); hullOut = !!o && o.px > 0; }
+    const w = t < 0 ? weights.env : (loose || hullOut) ? weights.env * weights.loose : weights.env;
     stat(loose ? 'envelope, hood and fender top' : 'envelope, sides and face', t);
     addVertexRow(a, n, dot(n, p) + t, w);
   }
@@ -281,6 +305,21 @@ function solve(weights) {
   // measurements ask but no column slides along the car over another), and none passes the seam into the loft
   for (let u = 1; u < NU; u++) for (let v = 0; v <= NV; v++) { const k = T[u][v], seamHere = v >= 21 ? WS_X : SEAM_X;
     addRow([ux(k)], [1], X0[k], weights.station); if (P[k][0] > seamHere - 15) addRow([ux(k)], [1], seamHere - 15, 20); }
+  // (f3) across the seam (5 December, the gallery's ledger #3): the front end leaves the seam along the body's own line.
+  // Fitted before the body existed, its last column but one slid to 15 mm from the seam and out to the width the
+  // pictures ask ahead of it, folding the surface 30–40 mm in the last 20 mm (the top picture narrows smoothly there:
+  // 983 at −1,200, 973 at −1,100, 966 at −1,000). Over the side's rows (above the lip to the fender's top, where the
+  // body's second column lies well behind the seam), that point is held in line with the seam's point and the body's second column (side.json), its
+  // spacing free: the tangent carried across. The seam's point is taken as it stands, so side.json, built on it, holds.
+  if (SIDE2 && !SIDE_J) for (let v = V_LIP + 1; v < V_SIDE; v++) { const a = T[NU - 1][v], m = P[T[NU][v]], c = SIDE2[v]; if (c[0] - m[0] < 60) continue; const s = Math.max(0.05, (m[0] - P[a][0]) / (c[0] - m[0]));
+    for (const [k, idx] of [[1, uy], [2, uz]]) if (idx(a) >= 0) addRow([idx(a)], [1], m[k] + s * (m[k] - c[k]), weights.across); }
+  // (f4) the top picture's outline over the fender's last stretch: a point outside it is held back to it
+  for (let a = 0; a < nLimit; a++) { const tg = vTag[a], p = pos(a); if (!tg || !inTop(tg, p)) continue;
+    const o = TOP.outside(p); if (!o) continue; stat('top outline (outside it, px)', Math.max(0, o.px)); if (o.px <= 0 || o.dv <= 0.01) continue;
+    addVertexRow(a, [0, 0, 1], p[2] - o.px / o.dv, weights.top); }
+  // and the seam's points themselves where side.json was built on them: the body's first column, held hard, so the two
+  // still meet edge to edge
+  if (SIDE1) for (let v = 0; v <= NV; v++) { const k = T[NU][v]; for (const [c, idx] of [[0, ux], [1, uy], [2, uz]]) if (idx(k) >= 0) addRow([idx(k)], [1], SIDE1[v][c], 40); }
   // (g) a little damping toward where the cage is, so a point no measurement reaches stays put
   for (let k = 0; k < nP; k++) for (const [col, val] of [[ux(k), P[k][0]], [uy(k), P[k][1]], [uz(k), P[k][2]]]) if (col >= 0) addRow([col], [1], val, weights.damp);
   // solve (Cholesky on the normal equations)
@@ -292,7 +331,10 @@ function solve(weights) {
   P = P.map((p, k) => [x[ux(k)], x[uy(k)], uz(k) >= 0 ? x[uz(k)] : 0]);
   return stats;
 }
-const WEIGHTS = { env: 1, loose: 0.08, published: 12, line: 4, seam: 6, arch: 2, chin: 2, under: 1, well: 3, fair: 0.6, station: 0.15, bound: 6, damp: 0.02 };
+const WEIGHTS = { env: 1, loose: 0.08, published: 12, line: 4, seam: 6, arch: 2, chin: 2, under: 1, well: 3, fair: 0.6, station: 0.15, bound: 6, damp: 0.02, across: 6, top: 3 };
+// the body behind the seam, when it exists: its second column, row by row (side.mjs numbers its first column 0–22, then 23–45)
+const SIDE_PTS = process.env.NO_ACROSS ? null : fs.existsSync(path.join(here, 'side.json')) ? JSON.parse(fs.readFileSync(path.join(here, 'side.json'), 'utf8')).points : null;
+const SIDE1 = SIDE_PTS && SIDE_PTS.slice(0, NV + 1), SIDE2 = SIDE_PTS && SIDE_PTS.slice(NV + 1, 2 * (NV + 1));
 const summary = (s) => Object.entries(s).map(([k, r]) => { const a = r.map(Math.abs).sort((p, q) => p - q), rms = Math.sqrt(r.reduce((x, y) => x + y * y, 0) / r.length); return `${k} ${a.length}: ${a[a.length >> 1].toFixed(1)} median, ${rms.toFixed(1)} RMS, ${a[Math.floor(a.length * 0.95)].toFixed(1)} at the 95th`; }).join('\n    ');
 say(`The front end's cage: ${nP} points (the car's left half), ${faces.length} faces, ${creases.length} crease edges; ${nLimit} surface points at level ${LEVELS} (both halves); ${onOutline.length} on the hood's outline, ${onLip.length} on the chin and lip, ${onSeam.length} on the seam.`);
 const t0 = Date.now(); let last;
@@ -302,7 +344,7 @@ for (let it = 0; it < ITERS; it++) { last = solve(WEIGHTS); if (it === 0 || it =
 // ---- 7. the record ----
 // the hood's outline as a line on the surface (for a seam laid along it): its crease's surface points in order along it
 const outlineOfCage = new Map(); creaseRows.outline.forEach((k, n) => outlineOfCage.set(k, n));
-const hoodSeam = (() => { const X = SD.positions(L, P), pts = onOutline.filter((a) => X[3 * a + 2] >= -0.5).map((a) => { let s = 0, w = 0; D[a].idx.forEach((i, n) => { s += D[a].w[n] * outlineOfCage.get(i); w += D[a].w[n]; }); return [s / w, X[3 * a], X[3 * a + 1], X[3 * a + 2]]; });
+const hoodSeam = (() => { const X = SD.positions(L, [...P, ...FIXED]), pts = onOutline.filter((a) => X[3 * a + 2] >= -0.5).map((a) => { let s = 0, w = 0; D[a].idx.forEach((i, n) => { s += D[a].w[n] * outlineOfCage.get(i); w += D[a].w[n]; }); return [s / w, X[3 * a], X[3 * a + 1], X[3 * a + 2]]; });
   return pts.sort((a, b) => a[0] - b[0]).map((p) => p.slice(1).map((x) => +x.toFixed(1))); })();
 const out = { about: 'nose.mjs: the Polestar 5\'s front end (hood, fenders, face, underside) as a cage of four-sided faces for the car\'s left half, mirrored in z = 0, evaluated by kit/subd.js. mm, the car\'s frame (X forward to −, Y up, Z left). Fitted to front.json\'s hood lines, the carved envelope (where it can be the surface), the loft\'s section at the seam, the arch and the underside.', levels: LEVELS, seamX: SEAM_X, windscreenBaseX: WS_X,
   points: P.map((p) => p.map((x) => +x.toFixed(2))), faces, creases: creases.map(([a, b]) => [a, b]), parts: tags.map((t) => t.part), plane: [...plane].sort((a, b) => a - b),

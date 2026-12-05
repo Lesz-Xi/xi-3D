@@ -1,0 +1,182 @@
+{
+ "about": "cabin.mjs: the cabin's parts as boxes, mm, the car's frame (x along, y up, z across): plans from the top picture through its camera, heights EST",
+ "when": "2026-12-04",
+ "parts": [
+  {
+   "name": "seat front right · cushion",
+   "x": [
+    -59,
+    305
+   ],
+   "z": [
+    -522,
+    -158
+   ],
+   "y": [
+    280,
+    500
+   ],
+   "r": 60
+  },
+  {
+   "name": "seat front right · back",
+   "x": [
+    306,
+    475
+   ],
+   "z": [
+    -505,
+    -151
+   ],
+   "y": [
+    420,
+    1050
+   ],
+   "r": 50
+  },
+  {
+   "name": "seat front left · cushion",
+   "x": [
+    -59,
+    305
+   ],
+   "z": [
+    127,
+    491
+   ],
+   "y": [
+    280,
+    500
+   ],
+   "r": 60
+  },
+  {
+   "name": "seat front left · back",
+   "x": [
+    306,
+    475
+   ],
+   "z": [
+    126,
+    480
+   ],
+   "y": [
+    420,
+    1050
+   ],
+   "r": 50
+  },
+  {
+   "name": "seat rear right · cushion",
+   "x": [
+    574,
+    1048
+   ],
+   "z": [
+    -490,
+    -158
+   ],
+   "y": [
+    280,
+    520
+   ],
+   "r": 60
+  },
+  {
+   "name": "seat rear right · back",
+   "x": [
+    1061,
+    1369
+   ],
+   "z": [
+    -476,
+    -152
+   ],
+   "y": [
+    440,
+    1000
+   ],
+   "r": 50
+  },
+  {
+   "name": "seat rear left · cushion",
+   "x": [
+    574,
+    1048
+   ],
+   "z": [
+    126,
+    475
+   ],
+   "y": [
+    280,
+    520
+   ],
+   "r": 60
+  },
+  {
+   "name": "seat rear left · back",
+   "x": [
+    1061,
+    1370
+   ],
+   "z": [
+    126,
+    465
+   ],
+   "y": [
+    440,
+    1000
+   ],
+   "r": 50
+  },
+  {
+   "name": "console",
+   "x": [
+    -41,
+    777
+   ],
+   "z": [
+    -125,
+    102
+   ],
+   "y": [
+    250,
+    620
+   ],
+   "r": 40
+  },
+  {
+   "name": "floor",
+   "x": [
+    -1145,
+    1430
+   ],
+   "z": [
+    -760,
+    760
+   ],
+   "y": [
+    230,
+    260
+   ],
+   "r": 10
+  },
+  {
+   "name": "dashboard",
+   "x": [
+    -1065,
+    -179
+   ],
+   "z": [
+    -760,
+    760
+   ],
+   "y": [
+    560,
+    820
+   ],
+   "r": 60
+  }
+ ]
+}

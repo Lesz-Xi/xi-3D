@@ -553,7 +553,7 @@ They can't all be right. They agree the model's tyres sit too far in, by 10 to 4
 - The top picture sees the tyres directly, standing beyond the fenders, at 1.9 mm a pixel through the best-held camera: the front about 4 mm out, the rear about 1. That is within its resolution.
 - The rims' lips in A4 (40–45 mm out) and the head-on readings converted to millimetres were biased. A lip is a rounded edge whose seen edge moves with the camera, and a tyre's outline seen head-on lies on its near side, a few hundred millimetres nearer the camera than the axle.
 
-**So the published track and tyres stand (within 5 mm), and the wheels are not changed.** The head-on frames' gap at wheel height belongs to the side below the shoulder: the doors' waist rule holds it loosely, and nothing seen shows how far in the real side is there.
+**So the published track and tyres stand (within 5 mm), and the wheels are not changed.** *(Overturned 5 December, below: "The wheels, measured". The top picture's tyres did read within a few millimetres of the fenders, but the probe stopped at 40 mm, and the 360°'s head-on frames cross zero at +45 / +48, which this table only began to show.)* The head-on frames' gap at wheel height belongs to the side below the shoulder: the doors' waist rule holds it loosely, and nothing seen shows how far in the real side is there.
 
 ### The doors in their reflection, and three small parts (2026-12-04, last)
 
@@ -628,3 +628,137 @@ The first sketch's door shut lines and handles were the last of its guesses on t
 - **The tow eye's cover** on the front bumper, the car's right only. It is read on its own side and not mirrored: `lamps.mjs` now takes a line with `single` and `side`. It holds in the front three-quarter picture where seen (0.8 mm); the 360°'s frames are too coarse for it.
 
 In Blender the shut lines are within 0.001 mm of `subd.js`'s surface; `tools/verify.mjs` 20 of 20; the kit's tests pass.
+
+### Stage D begun: path-traced stills through the gallery's own cameras (2026-12-04, last)
+
+`<sketch>/blender/render.py`, run without a window on the scene `build.py` makes (`Blender -b polestar-5.blend -P render.py -- [cameras] [samples] [percent]`; nothing saved), renders the car in Cycles on the GPU through each of the six gallery cameras. So our still and the maker's picture share a camera exactly.
+
+- **The studio** is the gallery's own. Its backdrop is a seamless 240 grey (read off the pictures: corners and floor alike, 240.0), so the car is rendered over a floor that only catches shadows and composited onto that grey. The still differs from the picture only in the car.
+- **Paint:** the gallery's light silver, metallic under a clear coat, with a flake of tiny facets tilting the base layer and not the coat.
+- **Glass:** clear, with a dark cabin lining 90 mm inside it below the headrests (1,150 mm). Above that, you see through to the far side's glass and the studio, as the pictures do. Above 1,360 mm (the windscreen's top) it is the black glass roof: one part in side.json, split in the shader.
+- **The cladding:** a satin grey for the doors' blade, gloss black behind the rear wheels for the rear bumper's lower half (one part, split along the car).
+- **The lamps:** lit lenses in dark housings, the slats machined metal; the mirrors gloss black.
+
+About 45 s a camera at 1920 × 1080 and 128 samples on the M4's GPU. In the sketch folder: `renders/still-0N.jpg`, `beside-0N.jpg` (theirs | ours) and `contact.jpg`, which hold the maker's pictures and stay there.
+
+**What the stills show, beside the pictures:**
+- The silhouettes, the lamps lit, the mirrors and the panel lines sit where the pictures have them.
+- **The wheels** are the plainest difference. They are still the first sketch's (eight blades in two tones on a flat disc); the car's are double spokes, machined and black.
+- **The light** is flatter than theirs. Their paint goes darker below the shoulder and their highlights are crisper; ours is evenly bright.
+- In the top view, the softbox overhead is mirrored in the black glass roof as a light patch: a studio choice, not the car. The roof's glass runs unbroken from the windscreen to X 1,797 in side.json.
+- Not modelled: the rear diffuser's silver trim, the intake's inner parts, the cabin's seats.
+
+### The wheels, measured (2026-12-05)
+
+Chief asked for the wheels, thoroughly. The first sketch's eight blades are gone. The face is the car's own, read from the maker's two close-ups. Its depth and where each wheel stands are fitted through every camera that sees a face.
+
+**The face** (`wheel-face.mjs` → `wheel.json › face`). Gallery 07 (the front left wheel in the car's side) and 08 (the same face closer, on black) are both shot head-on. Each picture's lip (the last bright-to-dark step on rays from the hub) fits an ellipse whose axes agree to 0.3%. Round that centre the face is read in polar terms and folded by its symmetry: four quarters and their mirror images, the median of eight samples a cell. The silver's edges are taken where the fold crosses a luminance across each radius.
+- **Four silver spokes**, on the axes. Each is a stem 5–6° either side from r 0.30 that forks at r 0.485 into two legs round a window. A leg runs from 12.3° (outer edge) at the fork to 28.2° at the lip; its inner edge runs from the fork to 15.1°. The two pictures agree to 0.3° from r 0.65 to the lip. Inside r 0.65, 08's pockets are full of reflections, so 07 alone is taken there.
+- **Four black spokes** on the diagonals. Each is three windows split by two thin rods (|t| 0.0525–0.0625 lip radii from the diagonal, s 0.12–0.95), with a slot between the rods (s 0.36–0.89). The outer windows run from a chamfer at their hub end to s 0.89. A black border about 3.5 mm wide is left round every window. The black spokes' ends cross the lip's silver ring ±4.3° about the diagonal.
+- **The ring** is r 0.975–0.995, silver. The hub's cap is r 0.27, black: **no maker's mark**, the logo left off on purpose (ours).
+- **The lip's radius is 289 mm.** The side picture's lip, 164.5 px across its radius, through that picture's solved camera.
+
+**Where it stands, and its depth** (`wheel-fit.mjs`). The measured face, built by car.mjs › `faceGeometry`, is drawn through each picture's camera with a z-buffer of labels: body in front, tyre, machined silver, gloss black, barrel, disc, calliper. It is scored by the silver's IoU against the picture's own silver. The picture's silver is bright and grey, above 0.6 of the face's 95th-percentile grey (the 360°'s frames are lit darker than the gallery's stills).
+- **Clocking: 0° in every picture.** The silver spokes stand square, as in the close-ups. Each picture's own fit gave 0 to 2°.
+- **Centres: 358.7 mm (front) and 358.5 (rear) up**, 2.35 mm forward and 1.0 rearward of the published wheelbase. These are A4's rings. The side picture's lip centre agrees independently (11 mm under the free radius at the front, 15 at the rear). This is a loaded tyre, so the tyres are now laid flat where they meet the ground.
+- **The wheels stand 45 mm (front) and 42 mm (rear) out of the published track**, a track of 1,794 / 1,756 against 1,704 / 1,672. This is the fit's answer over 16 wheel views: the side, the rear three-quarter, and every 20th 360° frame that sees a face by more than ~70°. It was fitted together with the dish (silver IoU 0.46 → 0.50 over them). The lip's plane comes out at 1,001 (front) and 1,005 (rear), where A4's rings had already put the lips (998–1,004 and 1,004–1,010, above). Every other source but one agrees:
+  - each wheel fitted alone over its own views: +56 to +65 with the first, deeper dish;
+  - the head-on frames' outline at wheel height (`wheels-probe.mjs`, now run to 80 mm): crosses zero at +45 / +48;
+  - the rear tyre's own outline against the white floor, in the rear three-quarter picture: about +65;
+  - the 360°'s triangulated edges round each wheel: hub near 960, lip near 1,020–1,035.
+- **The one that doesn't is the top picture.** It shows the tyres within a few millimetres of the fenders, so at most ~+8. Chief's choice: follow the many. In plan the tyres now stand ~34 mm past the body (1,031 against 997), where the picture shows none. Steering the front wheels was tried first for the front three-quarter picture; the lip's plane explained it instead.
+- **The dish:** the silver sits 37 mm behind the lip at r 0.30, 17.5 at the fork (0.48), 3 at 0.65, and flush from 0.82 out. The black web is 10 mm behind the silver and the rods 4 (EST: the silver alone is scored). *(The silver's depths are fitted. A first, deeper guess (52 mm at the hub) had pushed the lip a further 15 mm out.)*
+- **The brakes** are read through the windows. The disc is 220 mm across its radius (its edge at 0.74–0.80 lip radii, read by eye: EST to ±10 mm): a friction ring on a dark hat. The callipers sit behind the front axle and ahead of the rear, as every picture shows them.
+- **Behind the face** the wheel is closed (the hub carrier and the well, dark), so the windows show the brake in the wheel's own shade, not the studio through it.
+
+**The outlines, before → after** (`compare.mjs --subject side`, which now builds the measured wheels; mm, mean):
+
+| | 360° | side | front ¾ | front | rear ¾ | rear | top |
+|---|---|---|---|---|---|---|---|
+| body | 9.8 → 9.6 | 8.6 → 8.6 | 8.0 → 7.4 | 16.5 → **19.3** | 9.4 → 9.9 | 15.6 → 16.0 | 5.9 → **12.9** |
+| whole | 15.6 → 14.9 | 9.7 → 8.3 | 13.6 → 12.5 | 14.2 → **16.0** | 15.6 → 15.4 | 19.0 → 16.7 | 5.9 → **12.9** |
+
+The 360° (the best-held cameras), the side, both three-quarters and the rear's whole outline improve. The front picture and the top worsen: in both, the tyres now stand past the outline the picture has. So the gallery's front and top cameras and everything else still disagree about the track, by ~40 mm a side. The face itself fits every oblique view.
+
+**In Blender** the face has its own finishes. `rim` is the diamond-cut silver; `rimblack` is its gloss black under a clear coat. The tyre is near black with a little sheen; the disc is darker. The six stills are re-rendered (sketch folder: `renders/`, the earlier set in `renders/before-wheels/`). The face reads, but its silver comes out mid-grey where the maker's is near white. The label render matches the picture's edges to a pixel or two, so this is the studio's light, which is the next step, not the face.
+
+**Not checked:** the browser sketch was not opened in a browser (its server serves wheel.json, and car.mjs loads in Node). The kit's tests pass: 19, 28, 16 and 9.
+
+### The gallery's differences, by cause (2026-12-05, later)
+
+Chief asked whether every view still has gaps to sketch out identically. Decision (think-different): fix causes, not views. Most of the gallery's differences come from a handful of causes in the model, and each fix improves every view that shows it. Tuning per camera is ruled out, and so is copying the maker's marks. The ledger (sketch folder: `blender/renders/ledger.jpg`, `ledger.md`) numbers each difference by its cause: 1 the glass and the cabin; 2 the lower side's band; 3 the front end's join; 4 the intake and lip; 5 the rear's lower parts; 6 the light; 7 the track (chosen).
+
+**#1, the glass and the roof.** Their glass is see-through and tinted: seats and a console show through the roof. Ours was an opaque black coat above 1,360 mm, and from above it mirrored the overhead softbox as a light patch. The parts were never wrong: side.json's roof is glass from the windscreen to X 1,860 (a map of the topmost part over the plan, in Blender).
+- **A cabin** (`cabin.mjs` → `cabin.json`; car.mjs › `useCabin`): two front seats, two rear seats and the console. Their plans are read by eye on the top picture (±10 px there, about ±30 mm on the car) and taken back into the car through its camera at each part's top height. Heights, the floor and the dashboard are EST. The shell's inside faces render as dark trim (back faces of the paint).
+- **Thin glass:** side.json's glass is one sheet, so a refracting glass trapped every ray inside it. Each sheet now lets light through tinted (windows 0.20, roof 0.15) and mirrors by Fresnel (IOR 1.52).
+- **The light, as far as #1 needs it.** A patch survived the thin glass. Rays down through it found nothing but glass and the cabin, and it changed shape with the lamps: the crown's curvature was mirroring them. Small, intense lamps can't light the paint without the glass mirroring them, and their pictures show bright paint with dark glass. So the lamps are gone, and the light is the world: a cove, with the floor's grey below the horizon, a bright band from 2° to 45° up, and a dark ceiling overhead (`render.py`, `P5_DOME`, 2.2). Their roof and windscreen go near black because they mirror a dark zenith.
+
+**Now:** from above, the roof is dark glass with the cabin faint beneath, as theirs is, and the side glass is a dark band. **Left:** the windscreen's and rear glass's lower parts still catch the band and read lighter than theirs. A few specks at the crown show where the fitted roof has slight bumps. The paint is flat, like clay, because the cove lights it evenly: that is #6, the light, after #2–5. The kit's tests pass (19, 28, 16, 9).
+
+**#2, the lower side.** The cladding part's extent was right (its top is the blade's top edge), but its finish wasn't: one satin grey over everything. The side picture, read down columns every 25 px from x 1,400 to 2,400, shows, top to bottom:
+- a gloss black blade;
+- a paint-silver insert stripe along the doors (X −720 to +690);
+- black;
+- the sill's grey face;
+- a thin black line;
+- a bright trim line;
+- black below.
+
+Each edge's pixels are cast onto the body through 01's camera (in Blender, the same camera the stills use) and fitted as a line along the car, at rms 1.6–3.7 mm. In metres, Y being the car's X:
+
+| Edge | Height |
+|---|---|
+| insert top | 0.2998 + 0.0143 Y |
+| insert bottom | 0.2668 + 0.0295 Y |
+| grey face top | 0.2345 + 0.0077 Y |
+| grey face bottom | 0.1789 + 0.0133 Y |
+| trim line top | 0.1683 + 0.0180 Y (10 mm deep) |
+
+The cladding's shader paints these bands (`render.py`); behind 1.85 m the same part stays the rear bumper's gloss black. The side view now reads as theirs does. In the three-quarter views the sill's grey face reads lighter than theirs: theirs faces down into shade, while ours is lit evenly by the cove. That is the light (#6), not the bands.
+
+**#6, the light, measured (taken before #3–5: with the glass and bands right, the even cove was what still made the paint read as clay).** Their studio is read from their paint. For each gallery camera, `light-sample.py` casts every 12th pixel's ray. Where it lands on painted body, it keeps the direction the paint mirrors (the ray reflected about the surface's normal): 50,540 pixels over the six pictures. `light-fit.mjs` reads each picture's brightness there, and ours, binned by the mirrored direction's elevation; `light-env.mjs` bins by elevation and compass. All three scripts are in the sketch folder's `blender/`.
+
+What the pictures say, and what changed:
+- **Below the horizon (−30° to −10°) their paint goes dark (0.20).** Ours mirrored the floor plane there, lit evenly. The floor now catches shadows but stays out of the paint's reflections, so the paint mirrors the studio's dark lower half.
+- **The paint mirrors more sharply than it was set:** metalness 0.9 and roughness 0.18, where it was 0.75 and 0.34. At 0.34 it blurred whatever it mirrored into one average, which was the clay look.
+- **Their studio is not even round the car.** It is bright on the car's left (0.6–0.75 from 15° to 75° up), with a lit band ahead near the horizon and dark lows behind and to the right. The dome became an image, `check/studio.hdr` (sketch folder): each direction scaled by theirs/ours (held to 0.5–2.5, 40 pixels a bin at least), blurred about 6°, and refined over three passes. Our paint's map now follows theirs bin by bin. At 30° up round the compass: theirs 0.71 0.61 0.42 0.62 0.38 0.40 …, ours 0.69 0.58 0.45 0.53 0.41 0.41 ….
+- **The paint mirroring straight up (80–90°) reads 0.02 in theirs.** Those pixels are our painted roof rails, where theirs is black glass nearly to the body's edge: a model gap (ledger #1b), not the light. That bin is left out.
+- **The floor's shadow** is squared when composited (P5_SHADOW 2). The image is fitted to what the paint mirrors, and its bright side throws long shadows that the pictures' broad floor light doesn't. This is a choice, not a measure.
+
+**Left:** their side and front three-quarter shots are about 30% brighter than their other four (the paint's median: theirs/ours 1.32, 1.30, against 0.89–0.94). That looks like each photograph's own exposure; it is not set, because a setting per camera breaks the rule of fixing causes, not views (Chief's call). Their brightest paint is also 13–30% brighter than ours in every picture. The Standard view transform overshoots it (0.7–0.8), so AgX stays.
+
+**#3, the front end's join, in part.** The side's ridge was a fold: the front end's last column but one had slid to 15 mm from the seam (X −1,094) and stood 30–35 mm wider than it (1,001–1,007 against 952–976). So the surface turned in to meet the body within 20 mm, its direction swinging up to 65°. Nothing held it otherwise: the front end was fitted before the body existed. The top picture's outline narrows smoothly there (983 at −1,200, 973 at −1,100, 966 at −1,000), and the body behind is right.
+- **nose.mjs › (f3).** Over the side's rows (9–13), that point is held in line with the seam's point and the body's second column (side.json), its spacing free: the tangent carried across. The envelope there pulls the surface outward only weakly, since it stands ~20 mm outside the top picture's outline. The seam's points are held to side.json's first column (to 1.3 mm), so the body built on them holds.
+- **Now:** at 600 and 750 mm high the width runs from the fender to the body over ~120 mm, with no step in the surface's direction at the seam (+8° against +6°, −6° against −6°). The outlines are unchanged to 0.2 mm in every view. The fit's arch lip is worse (rms 8.4 → 14.1), and the hood's envelope rms rises 10.3 → 17.1 because the loosened fender now counts there.
+- **Tried and set aside:** holding the fender inside the top picture's outline (one-sided, through its camera) left the hull holding the rest out and made new kinks forward (at 750 mm, 23 mm in 10 mm). It was reverted.
+- **Left:** the fender still narrows faster than theirs, and so still shows a softer band. **The horns** by the windscreen's base are the front end's edge standing 5–13 mm above the body along the seam's diagonal (side.json holds a corner at the hood line's end that nose.json doesn't, so the two surfaces' edges part). Seen from the side, its underside reads as two dark fins. Both come from one cause: two surfaces each fitted and drawn without the other. The cure is one cage across the seam, fitted once.
+
+**#3, one surface (Chief's choice).** The front end and the body are now one cage. The body's first column is the front end's last (the same points, within 1.33 mm), so the two are joined there and subdivided once, and the seam is no longer a border to either.
+- **Where it lives:** `joined.mjs` (`join(nose, side)`, and, run alone, how far the joined surface lies from the two). car.mjs › `joinCages` (the sketch: one subdivision, its faces split back into the front end's parts and the body's). The Blender build makes both objects from the one cage; each keeps its own half's faces after the subdivision, through a face attribute `xi_half` and a node group per half. The export takes each half's check points from the joined surface.
+- **How much it changes:** beyond 250 mm from the seam nothing moves. At 100–250 mm, 0.6 mm at most; at 30–100 mm, median 0, 95th 4.3; within 30 mm the old fold is smoothed out (median 1.2, up to 41 mm where it was deepest).
+- **What it shows:** across the side the surface runs on without changing direction at the seam. By the windscreen's base the two halves meet at the same height, where the front end stood 5–13 mm proud, so the horns are down to two faint specks.
+- **Checks:** Blender against `subd.js`: front end 0.001 mm at most, body 0.20 (as before), the seam's points 0.0 apart. Outlines within 0.2 mm of before in every view. `tools/verify.mjs` 20 of 20, the kit's tests 19, 28, 16, 9.
+- **Left:** a soft band, the front end narrowing about 25 mm into the body over about 120 mm, where their top picture's outline takes about 400 (990 at −1,400 to 966 at −1,000). Its fit (nose.mjs) holds the fender's side to the carved hull, which stands about 20 mm outside that outline there. The hull is an upper bound by construction (carving only removes), so the outline is the better reading. Holding the front end alone to it made kinks (above); fitting the two together, with the hull loosened wherever the top outline lies inside it, is the next step.
+- **The fits** still evaluate each cage alone (nose.mjs, side.mjs). Near the seam they now aim at a surface a little different from the one drawn, within the 30–100 mm band above.
+
+**#3, stage 2: the front end fitted on the one surface.** nose.mjs now subdivides the joined cage: its own points, then the body's beyond its first column, held as side.json has them. Each surface row's terms on the body's points move to its right-hand side, so the fit moves only the front end and sees the surface as drawn. The across-the-seam hold (f3) is no longer used once side.json exists; the seam is interior. The seam's points stay held to side.json's first column (0.20 mm).
+- **The top picture holds the fender.** Over X −1,430 to the seam, every front-end point above 300 mm is held inside the top picture's outline (one-sided, through 06's solved camera; the outline is 1.9 mm a pixel and the camera the best held). A surface point's pull out to the hull is weak (0.08) wherever that hull point lies outside the outline. The hull is an upper bound by construction (carving only removes), so it still stops the surface from passing outside it. A first pass held only the side's rows (9–13) and missed the widest points by the arch's rear end, which belong to the lip's row and the well's turn as they wrap up round the wheel. Every part is held now.
+- **Now:** the widest point along the fender runs 980, 975, 977, 969, 968 from X −1,300 to −1,000. The top outline gives 983, 973 and 966, so the two agree within ~5 mm, where they were 20–30 apart. The fender runs into the door without a band.
+- **The fit's own report:** the arch lip rms 7.1, better than the original 8.4. The sides and face hold the envelope as before (rms 6.0). The loosened stretch raises the hood and fender-top envelope rms to 14.5, as intended. No front-end point lies more than 1 px outside the top outline.
+- **What else moved:** the face's cage points moved a median 1.1 mm (12.8 at most), along the surface: the headlamps lie 3.46 mm from the front end at the median (3.47 before), 8.37 at most (8.40).
+- **Checks:** Blender against subd.js 0.001 / 0.20 mm. Outlines within 0.2 mm of before everywhere: the top 12.9 → 12.7, the 360° 9.59 → 9.57. `tools/verify.mjs` 20 of 20, the kit's tests 19, 28, 16, 9.
+- **Left:** two faint specks by the windscreen's base. side.mjs still fits the body alone: it was right, and the joined surface changes it only within 100 mm of the seam.
+
+**#4, the intake and the chin.** In their front picture the intake is a black opening, and beneath it a black splitter blade ends in a bright line across the bumper and round its corners. Ours had a gloss panel (face.json's) mirroring the studio as mid-grey, and paint down to the chin. The picture's edges, read down columns every 50 px and cast onto the front end through 03's camera:
+- **The intake's top:** 383–385 mm high, level across.
+- **The bright line:** 184 mm at its top, on the chin's crease (nose.mjs holds the chin at 182–185 there), and 171 below it on the underside. It is the chin's own edge, about 12 mm deep.
+
+The chin's height follows the car almost linearly (182 + 0.0855 × (X + 2,448) mm, from the face to −1,955 by the arch). So the face's shader paints a black splitter band 16 mm deep above it (to the intake's lower border, 198 at the centre), and the face's and underside's shaders paint the trim line from 2 mm above the crease to 13 mm below it. The intake panel is matte near-black with no specular. That is a stand-in for the cavity it covers: a recess sees mostly dark interior, where a panel mirrors ~4% of a bright studio. **Not modelled:** the intake's inner parts (grille boxes, sensors), the lit chamfer along its top, and the intake as a real recess.
+
+**#5, the rear's lower parts.** Their rear is black below the tailgate's silver: a lower bumper round both corners, a plate panel in its middle and a silver trim curve across the diffuser. Ours was paint down to the cladding. Edges were read down the rear picture's (05) columns every 50 px and the side picture's (01) behind the rear wheel, then cast onto the body through each camera:
+- **The black's top:** 655–659 mm across the rear face, 633 at X 2,197 on the side, rising to 655 by 2,420.
+- **The black's front edge on the side:** it leans back as it rises (X 2,150 at 510 mm, 2,180 at 615). Under the silver quarter panel, a lower band's top runs from 379 mm at X 1,968 to 474 at 2,153.
+- **The plate panel:** 559 to 717 mm high (its top level across), about 600 wide.
+- **The diffuser's trim:** 420–423 mm across the middle, rising to 467–476 by 520–620 mm out.
+
+The tail's, side's and cladding's shaders paint these (`render.py` › `rear_lower`). **Not modelled:** the diffuser's shape (in the rear three-quarter view its silver face is lit, ours is a line), the plate panel standing proud, and the parking sensors. The kit's tests pass.

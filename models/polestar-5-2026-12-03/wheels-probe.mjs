@@ -40,7 +40,7 @@ function topView(meshes, axle) {   // over the axle's X, the picture's outline o
     if (ma < 0 || pa < 0) continue; s += (ma - pa) + (pb - mb); n += 2; } return s / n; }
 for (const axle of ['front', 'rear']) {
   const other = axle === 'front' ? wheel.rear : wheel.front;
-  for (const dz of [0, 10, 20, 30, 40]) { const meshes = [...body, ...other, ...moved(wheel[axle], dz)];
+  for (const dz of (process.env.DZS || "0,10,20,30,40").split(",").map(Number)) { const meshes = [...body, ...other, ...moved(wheel[axle], dz)];
     const ho = views.filter((V) => V.axle === axle).map((V) => headOn(V, meshes)), mean = ho.reduce((a, x) => a + x, 0) / ho.length;
     console.log(`${axle} wheels out ${dz} mm: the head-on frames' outline at wheel height outside the model's by ${mean.toFixed(1)} px (${ho.map((x) => x.toFixed(1)).join(', ')}); the top picture over the axle ${topView(meshes, axle).toFixed(1)} px`); }
 }

@@ -25,6 +25,8 @@ async function sketchMeshes() {
   if (SUBJECT === 'nose' || SUBJECT === 'side') { (0, eval)(fs.readFileSync(path.join(here, '../../kit/subd.js'), 'utf8')); car.useNose(JSON.parse(fs.readFileSync(path.join(here, 'nose.json'), 'utf8')), globalThis.XI3D_SUBD); }
   if (SUBJECT === 'side') car.useSide(JSON.parse(fs.readFileSync(path.join(here, 'side.json'), 'utf8')), globalThis.XI3D_SUBD);
   if (SUBJECT === 'side' && fs.existsSync(path.join(here, 'mirror.json'))) car.useMirrors(JSON.parse(fs.readFileSync(path.join(here, 'mirror.json'), 'utf8')), globalThis.XI3D_SUBD);
+  const wheelJ = path.join(here, 'wheel.json'), wheel = SUBJECT === 'side' && fs.existsSync(wheelJ) && JSON.parse(fs.readFileSync(wheelJ, 'utf8'));
+  if (wheel && wheel.axles) car.useWheel(wheel);   // the wheels as measured (wheel-face.mjs, wheel-fit.mjs)
   const made = {}, mat = new Proxy({}, { get: (t, k) => (made[k] ||= new THREE.MeshBasicMaterial({ name: String(k) })) }), g = car.buildCar(mat); g.updateMatrixWorld(true);
   const out = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
   g.traverse((o) => { if (!o.isMesh) return; if (o.isInstancedMesh) throw new Error('an instanced mesh: compare.mjs does not read these yet');
