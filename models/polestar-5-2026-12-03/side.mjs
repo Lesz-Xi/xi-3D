@@ -122,7 +122,7 @@ const DLO = FIGS.DLO;          // the side glass along the car (figures.mjs)
 // starts 150 mm behind the windscreen's base: forward of that, in the cowl's corner, it read as two dark fins.
 const V_ROOF_GLASS = 18;
 if (!Array.isArray(DLO) || DLO.length !== 2) throw new Error('figures.mjs exports no DLO [front, rear]');
-const partOf = (u, v, X) => (v < 6 ? 'underside' : v < V_CLAD ? (v === V_LIP && (COL[u].arch || COL[u + 1].arch) ? 'side' : 'cladding') : v < V_BELT ? 'side' : v < V_RAIL ? (X > DLO[0] && X < DLO[1] ? 'glass' : 'side') : v < V_ROOF_GLASS ? 'roof' : X > (v < 19 ? WS_X + 150 : WS_X) && X < GLASS_END ? 'glass' : v < 19 ? 'roof' : 'deck');
+const partOf = (u, v, X) => (v < 6 ? 'underside' : v < V_CLAD ? (v === V_LIP && (COL[u].arch || COL[u + 1].arch) ? 'side' : 'cladding') : v < V_BELT ? 'side' : v < V_RAIL ? (X > DLO[0] && X < DLO[1] ? 'glass' : 'side') : v < V_ROOF_GLASS ? 'roof' : X > (v < 19 ? WS_X + 150 : WS_X) && u < U_GLASS_END ? 'glass' : v < 19 ? 'roof' : 'deck');
 for (let u = 0; u < NU; u++) for (let v = 0; v < NV; v++) { faces.push([T[u][v], T[u + 1][v], T[u + 1][v + 1], T[u][v + 1]]); tags.push({ u, v }); }   // wound as nose.mjs winds its tube
 for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) { faces.push([Tc[i][j], Tc[i][j + 1], Tc[i + 1][j + 1], Tc[i + 1][j]]); tags.push({ tail: true, i, j }); }
 const creases = [], creaseRows = { lip: [], deck: [] };
@@ -156,6 +156,23 @@ const LAMP_EDGE = fs.existsSync(LAMPS_JSON) ? ((JSON.parse(fs.readFileSync(LAMPS
 const I_LAMP = NI - 1, J_LAMP = [4, 5, 6];
 // its rows' heights: row 4 at the edge's foot, row 5 at its innermost point (the crease runs on up to the deck's edge)
 const LAMP_Y = LAMP_EDGE ? { 4: Math.min(...LAMP_EDGE.map((q) => q[1])) + 10, 5: LAMP_EDGE.reduce((m, q) => (q[2] < m[2] ? q : m))[1] } : null;
+// the rear glass's end (5 December, the gallery's audit, after the crown): theirs ends on a black lip with the brake
+// light, the glass's slope above it and the deck's, shallower, starting below its trailing edge (the side picture: the
+// lip's top at X 1,750-1,790, 1,266 mm; its edge at 1,797, 1,251). One smooth surface had to bend between the two
+// slopes, a dish over X 1,850-1,950 that the zebra read as islands and Chief as a curve. So the column where the glass
+// ends is a crease across the glass's rows (18-22), and the fairness along the car does not reach across it: the slope
+// breaks there, under the lip (build.py draws the lip over it)
+// the lip itself is a thin blade standing 20-30 mm proud of the glass's end (the side picture's outline steps there): the
+// hull carved from the outlines holds it, and the body followed it up and dipped behind it. Over its span the envelope
+// only keeps the body from standing outside (LIP_X, the side picture's lip ±~80 mm along the car)
+const LIP_X = [1720, 1960];
+// the crease's column: the last laid out ahead of the glass's end (the fit carries the upper rows ~45 mm rearward, so it
+// lands on it: X 1,841 against 1,840); the glass's part ends there by construction (partOf)
+const U_GLASS_END = COL.reduce((best, c, u) => (c.X <= GLASS_END ? u : best), 0);
+creaseRows.glassEnd = [];
+const LIP_CREASE = !args.includes('--no-lip-crease');
+if (LIP_CREASE) for (let v = V_ROOF_GLASS; v < NV; v++) creases.push([T[U_GLASS_END][v], T[U_GLASS_END][v + 1], Infinity]);
+for (let v = V_ROOF_GLASS; v <= NV; v++) creaseRows.glassEnd.push(T[U_GLASS_END][v]);
 creaseRows.pocket = [];
 if (LAMP_EDGE) { for (let k = 0; k + 1 < J_LAMP.length; k++) creases.push([Tc[I_LAMP][J_LAMP[k]], Tc[I_LAMP][J_LAMP[k + 1]], Infinity]); creaseRows.pocket = J_LAMP.map((j) => Tc[I_LAMP][j]); }
 const corners = [T[0][nose.rows.hood]];   // the front end's hood line ends on the seam there (its lip's end is a corner by its crease)
@@ -330,7 +347,8 @@ function solve(weights) {
     // loose (it only keeps the surface from standing outside): the belt's hollow, which no outline sees; and the side
     // where it faces sideways (the doors' waist between the fender and the haunch: every level camera looks past it)
     const belt = !tg.tail && tg.v >= V_BELT - 2 && tg.v <= V_BELT, waist = !tg.tail && tg.v >= V_LIP && tg.v < V_BELT - 2 && n[2] > 0.7;
-    const lamp = nearLamp(p), crown = inCrown(tg, p) && Math.abs(p[2]) > CROWN_FREE && p[1] + t * n[1] < crownY(p), loose = belt || waist || lamp || crown;
+    const lip = !tg.tail && tg.v >= V_ROOF_GLASS && p[0] > LIP_X[0] && p[0] < LIP_X[1] && t > 0;   // the lip stands in the hull, not the body
+    const lamp = nearLamp(p), crown = inCrown(tg, p) && Math.abs(p[2]) > CROWN_FREE && p[1] + t * n[1] < crownY(p), loose = belt || waist || lamp || crown || lip;
     stat(belt ? 'envelope, at the belt' : waist ? 'envelope, the side facing out' : lamp ? 'envelope, by the tail lamp' : 'envelope, glass, roof and tail', t);
     addVertexRow(a, n, dot(n, p) + t, t < 0 && !crown ? weights.env : loose ? weights.env * weights.loose : weights.env);
   }
@@ -412,6 +430,15 @@ function solve(weights) {
   //      over 250 mm at the roof's front and rear
   for (let a = 0; a < nLimit; a++) { const tg = vTag[a], p = pos(a); if (p[2] < 0.5 || !inCrown(tg, p)) continue;
     const y = crownY(p); stat('the roof\'s crown (the rear picture)', p[1] - y); addVertexRow(a, [0, 1, 0], y, weights.crown * crownRamp(p[0])); }
+  // (d4) the deck convex along the car for its first columns behind the glass's end (held where it dishes): the concave
+  //      turn from the glass's slope to the deck's is the crease's, under the lip, not spread over the deck (the hull is
+  //      blurred there and drew it as a dish)
+  if (LIP_CREASE) for (let u = U_GLASS_END + 1; u <= U_GLASS_END + 3; u++) for (let v = V_ROOF_GLASS; v <= NV; v++) {
+    const k3 = [T[u - 1][v], T[u][v], T[u + 1][v]], y2 = P[k3[0]][1] - 2 * P[k3[1]][1] + P[k3[2]][1];
+    stat('the deck behind the glass, convex (held where it dishes)', Math.max(0, y2)); if (y2 <= 0) continue;
+    const cols = [], vals = []; let r = 0;
+    for (const [i, sg] of [[k3[0], 1], [k3[1], -2], [k3[2], 1]]) { const cc = col[3 * i + 1]; if (cc >= 0) { cols.push(cc); vals.push(sg); } else r -= sg * P[i][1]; }
+    addRow(cols, vals, r, weights.order); }
   // (e) the underside at the side view's clearance
   // behind the rear arch's rear leg it rises into the diffuser: evenly from the clearance there to the lip's height
   // at the tail (the rear picture's, at the centre)
@@ -425,7 +452,7 @@ function solve(weights) {
     addRow([col[3 * k7]], [1], L[0] - 30 * N[0], weights.well); addRow([col[3 * k7 + 1]], [1], L[1] - 30 * N[1], weights.well); stat('well', P[k6][2] - Y_WELL); }
   // (f) fair: second differences, along columns and rows, never across a crease; through the seam's held points too
   const triples = [];
-  for (let u = 1; u < NU; u++) for (let v = 0; v <= NV; v++) triples.push([T[u - 1][v], T[u][v], T[u + 1][v], false, v]);   // along the car, with its row
+  for (let u = 1; u < NU; u++) for (let v = 0; v <= NV; v++) if (!(LIP_CREASE && u === U_GLASS_END && v >= V_ROOF_GLASS)) triples.push([T[u - 1][v], T[u][v], T[u + 1][v], false, v]);   // along the car, with its row (never across the glass's end)
   for (let u = 1; u < NU; u++) for (let v = 1; v < NV; v++) if (v !== V_LIP) triples.push([T[u][v - 1], T[u][v], T[u][v + 1], false, v > V_CLAD ? v : -1]);   // round the section: above the blade's row only
   for (let u = 1; u < NU; u++) { triples.push([T[u][1], T[u][0], T[u][1], true]); triples.push([T[u][NV - 1], T[u][NV], T[u][NV - 1], true]); }
   for (let i = 1; i < NI; i++) for (let j = 1; j < NJ; j++) if (!(LAMP_EDGE && i === I_LAMP && J_LAMP.includes(j))) triples.push([Tc[i - 1][j], Tc[i][j], Tc[i + 1][j]]);   // never across the lamp's crease

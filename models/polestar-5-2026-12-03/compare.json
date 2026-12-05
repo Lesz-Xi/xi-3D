@@ -206,7 +206,7 @@
   "spin": {
    "frames": 200,
    "body": 9.67,
-   "body95": 25.68,
+   "body95": 25.69,
    "whole": 14.97,
    "within6": 13
   },
@@ -219,7 +219,7 @@
    },
    "02": {
     "body": 8.5,
-    "body95": 24.1,
+    "body95": 23.9,
     "bodyWorst": 47.9,
     "whole": 13.2
    },
@@ -231,14 +231,14 @@
    },
    "04": {
     "body": 11.6,
-    "body95": 27.8,
-    "bodyWorst": 43.9,
+    "body95": 28,
+    "bodyWorst": 44.3,
     "whole": 16.5
    },
    "05": {
     "body": 14.4,
     "body95": 33.4,
-    "bodyWorst": 55.8,
+    "bodyWorst": 55.9,
     "whole": 15.8
    },
    "06": {
