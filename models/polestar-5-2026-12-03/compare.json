@@ -205,15 +205,15 @@
   "masks": "vision",
   "spin": {
    "frames": 200,
-   "body": 9.57,
-   "body95": 23.36,
+   "body": 9.55,
+   "body95": 23.16,
    "whole": 14.91,
    "within6": 12
   },
   "gallery": {
    "01": {
     "body": 8.7,
-    "body95": 29.8,
+    "body95": 29.9,
     "bodyWorst": 49.4,
     "whole": 8.3
    },
@@ -226,17 +226,17 @@
    "03": {
     "body": 19.4,
     "body95": 41.5,
-    "bodyWorst": 57.4,
+    "bodyWorst": 56.6,
     "whole": 16.1
    },
    "04": {
     "body": 9.9,
-    "body95": 29.7,
-    "bodyWorst": 48.7,
+    "body95": 29.8,
+    "bodyWorst": 48.6,
     "whole": 15.5
    },
    "05": {
-    "body": 16,
+    "body": 15.9,
     "body95": 31.3,
     "bodyWorst": 44.2,
     "whole": 16.7
@@ -251,7 +251,7 @@
   "byQuarter": [
    {
     "from": 0,
-    "body": 9.2
+    "body": 9.1
    },
    {
     "from": 50,

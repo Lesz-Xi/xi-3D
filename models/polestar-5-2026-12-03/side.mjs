@@ -116,8 +116,13 @@ const tailOfV = (v) => (v <= V_LIP ? Tc[v][0] : v <= V_BELT ? Tc[NI][v - V_LIP] 
 T.push(Array.from({ length: NV + 1 }, (_, v) => tailOfV(v)));   // the last column is the tail's outline
 const faces = [], tags = [];
 const DLO = FIGS.DLO;          // the side glass along the car (figures.mjs)
+// the roof's glass from row 18 (5 December, the gallery's ledger #1b): the top picture's glass runs out to a rail 50–90
+// mm wide; row 18's line on the surface lies within 0–45 mm of that edge (|Z| 580 against 595 at X 16, 538 against 539
+// at 1,123), where row 19, the glass's edge until then, left a painted band ~190 mm wide. Only the label moves. Row 18
+// starts 150 mm behind the windscreen's base: forward of that, in the cowl's corner, it read as two dark fins.
+const V_ROOF_GLASS = 18;
 if (!Array.isArray(DLO) || DLO.length !== 2) throw new Error('figures.mjs exports no DLO [front, rear]');
-const partOf = (u, v, X) => (v < 6 ? 'underside' : v < V_CLAD ? (v === V_LIP && (COL[u].arch || COL[u + 1].arch) ? 'side' : 'cladding') : v < V_BELT ? 'side' : v < V_RAIL ? (X > DLO[0] && X < DLO[1] ? 'glass' : 'side') : v < 19 ? 'roof' : X > WS_X && X < GLASS_END ? 'glass' : 'deck');
+const partOf = (u, v, X) => (v < 6 ? 'underside' : v < V_CLAD ? (v === V_LIP && (COL[u].arch || COL[u + 1].arch) ? 'side' : 'cladding') : v < V_BELT ? 'side' : v < V_RAIL ? (X > DLO[0] && X < DLO[1] ? 'glass' : 'side') : v < V_ROOF_GLASS ? 'roof' : X > (v < 19 ? WS_X + 150 : WS_X) && X < GLASS_END ? 'glass' : v < 19 ? 'roof' : 'deck');
 for (let u = 0; u < NU; u++) for (let v = 0; v < NV; v++) { faces.push([T[u][v], T[u + 1][v], T[u + 1][v + 1], T[u][v + 1]]); tags.push({ u, v }); }   // wound as nose.mjs winds its tube
 for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) { faces.push([Tc[i][j], Tc[i][j + 1], Tc[i + 1][j + 1], Tc[i + 1][j]]); tags.push({ tail: true, i, j }); }
 const creases = [], creaseRows = { lip: [], deck: [] };
@@ -419,6 +424,13 @@ function solve(weights) {
   for (let u = 1; u < NU; u++) { const c = COL[u]; for (let v = 0; v <= NV; v++) { const k = T[u][v];
     if (c.arch && v >= 7 && v <= V_LIP + ARCH_OFF.length) { if (v > V_LIP) { const R = c.arch.R[v]; addRow([col[3 * k]], [1], R[0], weights.layout); addRow([col[3 * k + 1]], [1], R[1], weights.layout); } continue; }
     addRow([col[3 * k]], [1], X0[k], weights.station); } }
+  // (f2b) no column ahead of the one before it (5 December, the gallery's ledger #3, the fins): by the windscreen's corners
+  //      columns 1–2 had slid 15–95 mm ahead of the seam's column (rows 15–19), so the surface turned back on itself and
+  //      stood up through the hood as two fins. Over the first four columns each point is held at least 30 mm behind its
+  //      row's point in the column before (one-sided, rechecked each pass).
+  if (!process.env.NO_ORDER) for (let u = 1; u <= 4; u++) for (let v = 0; v <= NV; v++) { const k = T[u][v], kp = T[u - 1][v], ck = col[3 * k], cp = col[3 * kp];
+    if (ck < 0 || P[k][0] - P[kp][0] >= 30) continue;
+    if (cp < 0) addRow([ck], [1], P[kp][0] + 30, weights.order); else addRow([ck, cp], [1, -1], 30, weights.order); }
   // (f3) the lamp's column keeps to its layout's heights (its foot and its innermost point), as the arch's rows keep to
   //      their loops: so its crease spans the edge
   if (LAMP_EDGE) for (const j of [4, 5]) { const k = Tc[I_LAMP][j]; addRow([col[3 * k + 1]], [1], LAMP_Y[j], weights.layout); }
@@ -433,7 +445,7 @@ function solve(weights) {
   P = P.map((p, k) => [0, 1, 2].map((q) => (col[3 * k + q] >= 0 ? x[col[3 * k + q]] : q === 2 && plane.has(k) ? 0 : p[q])));
   return stats;
 }
-const WEIGHTS = { env: 1, loose: 0.08, top: 2, est: 0.5, lower: 4, published: 40, layout: 3, line: 4, lamp: 4, horizon: 10, arch: 2, under: 1, well: 3, fair: 0.6, station: 0.15, bound: 6, damp: 0.02 };
+const WEIGHTS = { env: 1, loose: 0.08, top: 2, est: 0.5, lower: 4, published: 40, layout: 3, line: 4, lamp: 4, horizon: 10, arch: 2, under: 1, well: 3, fair: 0.6, station: 0.15, bound: 6, damp: 0.02, order: 6 };
 const summary = (s) => Object.entries(s).map(([k, r]) => { const a = r.map(Math.abs).sort((p, q) => p - q), rms = Math.sqrt(r.reduce((x, y) => x + y * y, 0) / r.length); return `${k} ${a.length}: ${a[a.length >> 1].toFixed(1)} median, ${rms.toFixed(1)} RMS, ${a[Math.floor(a.length * 0.95)].toFixed(1)} at the 95th`; }).join('\n    ');
 say(`The body behind the front end: ${nP} cage points (the car's left half; ${fixed.size} of them the front end's seam, held), ${faces.length} faces, ${creases.length} crease edges; ${NUNK} unknowns; ${nLimit} surface points at level ${LEVELS} (both halves); ${onLip.length} on the lip, ${onBelt.length} on the belt.`);
 const t0 = Date.now(); let last;
