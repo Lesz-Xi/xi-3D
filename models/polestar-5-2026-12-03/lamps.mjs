@@ -279,13 +279,24 @@ function tubesOf(atDepth, pick = (L) => L.lit) {
 const tubes = { points: [], faces: [], parts: [] };
 for (const [key, L] of Object.entries(lines)) {
   if (!pick(L) || L.pts.length < 4) continue;
-  const proud = L.measured && crossed[L.name] && crossed[L.name].behindTheBody < 0, use = L.measured && (atDepth || proud), PTS = use ? L.measured : L.pts, NRM = use ? L.measuredNormals : L.normals;
+  const proud = L.measured && crossed[L.name] && crossed[L.name].behindTheBody < 0, use = L.measured && (atDepth || proud);
+  const R = L.r || 4;
+  let PTS = use ? L.measured : L.pts, NRM = use ? L.measuredNormals : L.normals, joined = false;
+  // a lit line that ends on the centre plane meets its mirror there (the tail's bar, the gallery's ledger #15, 6 December):
+  // it runs on across the plane by its radius, at full size, so the two halves overlap; its tapered end, pulled back further
+  // by the subdivision, left a gap at the middle where theirs is one bar
+  const end = PTS[PTS.length - 1];
+  if (Math.abs(end[2]) < 12) {
+    const dir = M.unit(M.sub(end, PTS[Math.max(0, PTS.length - 8)]));
+    const run = (Math.abs(end[2]) + R) / Math.max(0.2, Math.abs(dir[2]));
+    PTS = [...PTS, M.add(end, M.mul(dir, run / 2)), M.add(end, M.mul(dir, run))]; NRM = [...NRM, NRM[NRM.length - 1], NRM[NRM.length - 1]]; joined = true;
+  }
   const rs = [0]; let acc = 0; for (let i = 1; i < PTS.length; i++) { acc += M.norm(M.sub(PTS[i], PTS[i - 1])); if (acc >= 6) { rs.push(i); acc = 0; } }
   if (rs[rs.length - 1] !== PTS.length - 1) rs.push(PTS.length - 1);
-  const off = tubes.points.length, k = 8, R = L.r || 4, LIFT = R * 0.6;
+  const off = tubes.points.length, k = 8, LIFT = R * 0.6;
   rs.forEach((i, r) => {
     const P = PTS[i], n = NRM[i], tan = M.unit(M.sub(PTS[rs[Math.min(r + 1, rs.length - 1)]], PTS[rs[Math.max(r - 1, 0)]]));
-    const up = M.unit(M.sub(n, M.mul(tan, M.dot(n, tan)))), side = M.unit(M.cross(tan, up)), c0 = M.add(P, M.mul(up, LIFT)), q = r === 0 || r === rs.length - 1 ? 0.7 : 1;
+    const up = M.unit(M.sub(n, M.mul(tan, M.dot(n, tan)))), side = M.unit(M.cross(tan, up)), c0 = M.add(P, M.mul(up, LIFT)), q = r === 0 || (r === rs.length - 1 && !joined) ? 0.7 : 1;
     for (let j = 0; j < k; j++) { const th = (2 * Math.PI * (j + 0.5)) / k; tubes.points.push(M.add(c0, M.add(M.mul(up, R * 0.5 * q * Math.sin(th)), M.mul(side, R * q * Math.cos(th))))); }
   });
   const nR = rs.length;
