@@ -257,11 +257,15 @@
   "disc": 220,
   "discW": 34,
   "discAt": -95,
-  "caliper": [
-   205,
-   42,
-   100
-  ]
+  "caliper": {
+   "r0": 153,
+   "r1": 225,
+   "from": -40,
+   "to": 50,
+   "depth": 80,
+   "bevel": 7,
+   "about": "the calliper as a block, not a tube (6 December, the gallery's audit: drawn as a torus, 205 ± 42 mm through 100°, it read as a yellow pipe). Read in the face-on close-up (08) about the wheel's centre, the lip 289 mm: its gold from 0.53 to 0.77 lip radii (153-223 mm, its outer edge the disc's) and from -36 to +47 degrees (0 toward the car's rear, up +; its ends hidden by the spokes, so -40 to +50). Its outboard face flat, at the old tube's outboard side; its depth EST"
+  }
  },
  "fit": {
   "silverAt": 150,
