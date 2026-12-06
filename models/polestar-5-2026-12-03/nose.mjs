@@ -23,7 +23,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 for (const k of ['subd']) (0, eval)(fs.readFileSync(path.join(here, `../../kit/${k}.js`), 'utf8'));
 const SD = globalThis.XI3D_SUBD, say = (s) => console.log(s);
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]; };
-const SKETCH = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(iters|levels|fair|panel)$/))[0] || SKETCH0;
+const SKETCH = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(iters|levels|fair|panel|order)$/))[0] || SKETCH0;
 const ITERS = +opt('iters', 16), LEVELS = +opt('levels', 3);
 const car = await import(pathToFileURL(path.join(SKETCH, 'car.mjs')).href), FIGS = await import(pathToFileURL(path.join(SKETCH, 'figures.mjs')).href);
 const front = JSON.parse(fs.readFileSync(path.join(here, 'front.json'), 'utf8')).lines;
@@ -202,6 +202,7 @@ const TOP = (() => { if (!globalThis.XI3D_MEASURE) (0, eval)(fs.readFileSync(pat
   const outside = (p) => { const q = proj(p), u = Math.round(q[0]); if (u < 0 || u >= W || hi[u] < 0) return null; return { px: q[1] - (hi[u] + 0.5), dv: proj([p[0], p[1], p[2] + 1])[1] - q[1] }; };
   return { outside }; })();
 const TOP_X = [-1430, SEAM_X], inTop = (tg, p) => SIDE_J && tg.part !== 'hood' && p[1] > 300 && p[0] > TOP_X[0] && p[0] < TOP_X[1] + 30 && p[2] > 0;   // any part: by the arch's rear end the widest points are the lip's and the well's turn
+const ORDER_GAP = 12;   // mm between the rows over the lip, the least (f5)
 const LOW_SURE = 260;   // below this a mask is least sure (the splitter in its own shadow, the floor): the envelope isn't asked there
 // the chin and the bumper's lower edge, to the arch: the envelope's half-width at 225 mm (sure enough at the sections, where
 // many frames see it edge-on), at the side view's lip height on the centre line
@@ -323,6 +324,14 @@ function solve(weights) {
   // and the seam's points themselves where side.json was built on them: the body's first column, held hard, so the two
   // still meet edge to edge
   if (SIDE1) for (let v = 0; v <= NV; v++) { const k = T[NU][v]; for (const [c, idx] of [[0, ux], [1, uy], [2, uz]]) if (idx(k) >= 0) addRow([idx(k)], [1], SIDE1[v][c], 40); }
+  // (f5) the rows over the arch in order, going up (6 December, the gallery's audit): over the arch's top the lip's row (8)
+  // stands on the arch's outline (Y ~790 at X -1,530) and row 9, held out to the hull, lay below it (Y ~738, Z ~1,000), so
+  // the surface rose to the lip and doubled back down and out: a fold whose inward-facing side the side picture's camera
+  // saw as a black notch over the tyre. Each of the rows above the lip is held at least ORDER_GAP above the one below it
+  // (one-sided: held where they cross)
+  for (let u = 1; u <= NU; u++) for (let v = V_LIP + 1; v <= V_LIP + 3; v++) { const a = T[u][v - 1], b = T[u][v], dy = P[b][1] - P[a][1];
+    stat('the rows over the lip, in order (held where they cross)', Math.max(0, ORDER_GAP - dy)); if (dy >= ORDER_GAP) continue;
+    addRow([uy(b), uy(a)], [1, -1], ORDER_GAP, weights.order); }
   // (g) a little damping toward where the cage is, so a point no measurement reaches stays put
   for (let k = 0; k < nP; k++) for (const [col, val] of [[ux(k), P[k][0]], [uy(k), P[k][1]], [uz(k), P[k][2]]]) if (col >= 0) addRow([col], [1], val, weights.damp);
   // solve (Cholesky on the normal equations)
@@ -334,7 +343,7 @@ function solve(weights) {
   P = P.map((p, k) => [x[ux(k)], x[uy(k)], uz(k) >= 0 ? x[uz(k)] : 0]);
   return stats;
 }
-const WEIGHTS = { env: 1, loose: 0.08, published: 12, line: 4, seam: 6, arch: 2, chin: 2, under: 1, well: 3, fair: +opt('fair', 0.6), panel: +opt('panel', 1), station: 0.15, bound: 6, damp: 0.02, across: 6, top: 3 };
+const WEIGHTS = { env: 1, loose: 0.08, published: 12, line: 4, seam: 6, arch: 2, chin: 2, under: 1, well: 3, fair: +opt('fair', 0.6), panel: +opt('panel', 1), station: 0.15, bound: 6, damp: 0.02, across: 6, top: 3, order: +opt('order', 6) };
 // the body behind the seam, when it exists: its second column, row by row (side.mjs numbers its first column 0–22, then 23–45)
 const SIDE_PTS = process.env.NO_ACROSS ? null : fs.existsSync(path.join(here, 'side.json')) ? JSON.parse(fs.readFileSync(path.join(here, 'side.json'), 'utf8')).points : null;
 const SIDE1 = SIDE_PTS && SIDE_PTS.slice(0, NV + 1), SIDE2 = SIDE_PTS && SIDE_PTS.slice(NV + 1, 2 * (NV + 1));
