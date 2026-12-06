@@ -1,5 +1,5 @@
 {
- "about": "The doors' shut lines and handles, read by eye on gridded tiles of the side picture (01) at \u00d72 and \u00d74 (2026-12-04): the car's LEFT side, a few seeds along each line in the picture's own pixels (3840 \u00d7 2160); lamps.mjs --seeds seeds-shut.json --out shut.json moves each onto the line by machine, meets it on the fitted body, finds the right side from the left mirrored in the side frames of the 360\u00b0, and checks both. Numbers only: the pictures stay in ~/odysxi-arch-sketch/polestar-5/. Also the fender's panel round the badge (01), the tailgate's shut line (the rear picture, 05; its right found there from the left mirrored) and the tow eye's cover on the front bumper (the front picture, 03; the car's right only: read on that side, not mirrored).",
+ "about": "The doors' shut lines and handles, read by eye on gridded tiles of the side picture (01) at ×2 and ×4 (2026-12-04): the car's LEFT side, a few seeds along each line in the picture's own pixels (3840 × 2160); lamps.mjs --seeds seeds-shut.json --out shut.json moves each onto the line by machine, meets it on the fitted body, finds the right side from the left mirrored in the side frames of the 360°, and checks both. Numbers only: the pictures stay in ~/odysxi-arch-sketch/polestar-5/. Also the fender's panel round the badge (01), the tailgate's shut line (the rear picture, 05; its right found there from the left mirrored) and the tow eye's cover on the front bumper (the front picture, 03; the car's right only: read on that side, not mirrored). The hood's shut line, read on its left in the front picture (03) and mirrored (6 December).",
  "views": {
   "01": {
    "surface": "side",
@@ -223,7 +223,7 @@
      "channel": "luma",
      "seam": true,
      "r": 1.4,
-     "what": "the fender's line behind the front wheel, over the badge, back to front: on both sides (the 360\u00b0's right-hand frames show it there too); on the left it is the top of the charge port's door",
+     "what": "the fender's line behind the front wheel, over the badge, back to front: on both sides (the 360°'s right-hand frames show it there too); on the left it is the top of the charge port's door",
      "seeds": [
       [
        1372,
@@ -249,7 +249,7 @@
      "channel": "luma",
      "seam": true,
      "r": 1.4,
-     "what": "the charge port's door on the left fender (likely: on the right, at the same place, the 360\u00b0 shows the badge and the line over it but no door), its front edge curving down from the wheel arch",
+     "what": "the charge port's door on the left fender (likely: on the right, at the same place, the 360° shows the badge and the line over it but no door), its front edge curving down from the wheel arch",
      "seeds": [
       [
        1188,
@@ -360,6 +360,77 @@
    "surface": "front",
    "check": "02",
    "lines": {
+    "hood": {
+     "tracer": "line",
+     "kind": "dark",
+     "channel": "luma",
+     "seam": true,
+     "r": 1.6,
+     "reach": 6,
+     "what": "the hood's shut line on its left (the picture's right; 6 December, the gallery's ledger #15): from the windscreen's corner, curving out and down past the headlamp, then level across the hood's front edge to the middle, where it meets its mirror",
+     "seeds": [
+      [
+       2600,
+       820
+      ],
+      [
+       2618,
+       870
+      ],
+      [
+       2615,
+       910
+      ],
+      [
+       2593,
+       950
+      ],
+      [
+       2565,
+       990
+      ],
+      [
+       2533,
+       1030
+      ],
+      [
+       2498,
+       1070
+      ],
+      [
+       2462,
+       1110
+      ],
+      [
+       2430,
+       1145
+      ],
+      [
+       2400,
+       1172
+      ],
+      [
+       2350,
+       1190
+      ],
+      [
+       2250,
+       1196
+      ],
+      [
+       2120,
+       1199
+      ],
+      [
+       1990,
+       1200
+      ],
+      [
+       1925,
+       1200
+      ]
+     ]
+    },
     "tow_cover": {
      "tracer": "line",
      "kind": "dark",
