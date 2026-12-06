@@ -118,11 +118,18 @@ const faces = [], tags = [];
 const DLO = FIGS.DLO;          // the side glass along the car (figures.mjs)
 // the roof's glass from row 18 (5 December, the gallery's ledger #1b): the top picture's glass runs out to a rail 50–90
 // mm wide; row 18's line on the surface lies within 0–45 mm of that edge (|Z| 580 against 595 at X 16, 538 against 539
-// at 1,123), where row 19, the glass's edge until then, left a painted band ~190 mm wide. Only the label moves. Row 18
-// starts 150 mm behind the windscreen's base: forward of that, in the cowl's corner, it read as two dark fins.
+// at 1,123), where row 19, the glass's edge until then, left a painted band ~190 mm wide. Only the label moves. (Row 18
+// started 150 mm behind the windscreen's base until 6 December: see A_FOOT.)
 const V_ROOF_GLASS = 18;
 if (!Array.isArray(DLO) || DLO.length !== 2) throw new Error('figures.mjs exports no DLO [front, rear]');
-const partOf = (u, v, X) => (v < 6 ? 'underside' : v < V_CLAD ? (v === V_LIP && (COL[u].arch || COL[u + 1].arch) ? 'side' : 'cladding') : v < V_BELT ? 'side' : v < V_RAIL ? (X > DLO[0] && X < DLO[1] ? 'glass' : 'side') : v < V_ROOF_GLASS ? 'roof' : X > (v < 19 ? WS_X + 150 : WS_X) && u < U_GLASS_END ? 'glass' : v < 19 ? 'roof' : 'deck');
+// the A-pillar's foot (6 December, the gallery's audit, ledger #20): between the windscreen's base and the side glass
+// (X < DLO[0]) the front picture's glass runs out to a slender silver pillar, about Z 760-800 there, which is our row
+// 16; ours stopped at row 18 (Z ~600), a painted band ~70 px wide down each side of the windscreen. So the faces from
+// row 16 to row 18 there are glass, and row 18 is glass right to the windscreen's base (it started 150 mm behind it:
+// the dark it gave the cowl's corners is theirs, the front picture's scoops). Rows 14-15, the pillar's outer side and
+// the fender's top, stay paint. Only the label moves; the side picture's frame is laid on by the sketch's shader
+const A_FOOT = [16, V_ROOF_GLASS];
+const partOf = (u, v, X) => (v < 6 ? 'underside' : v < V_CLAD ? (v === V_LIP && (COL[u].arch || COL[u + 1].arch) ? 'side' : 'cladding') : v < V_BELT ? 'side' : (v >= A_FOOT[0] && v < A_FOOT[1] && X < DLO[0]) ? 'glass' : v < V_RAIL ? (X > DLO[0] && X < DLO[1] ? 'glass' : 'side') : v < V_ROOF_GLASS ? 'roof' : X > WS_X && u < U_GLASS_END ? 'glass' : v < 19 ? 'roof' : 'deck');
 for (let u = 0; u < NU; u++) for (let v = 0; v < NV; v++) { faces.push([T[u][v], T[u + 1][v], T[u + 1][v + 1], T[u][v + 1]]); tags.push({ u, v }); }   // wound as nose.mjs winds its tube
 for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) { faces.push([Tc[i][j], Tc[i][j + 1], Tc[i + 1][j + 1], Tc[i + 1][j]]); tags.push({ tail: true, i, j }); }
 const creases = [], creaseRows = { lip: [], deck: [] };

@@ -201,7 +201,7 @@
   ]
  },
  "side": {
-  "what": "the sketch's car (694128 triangles; the front end and the body behind it, fitted (nose.json, side.json))",
+  "what": "the sketch's car (694240 triangles; the front end and the body behind it, fitted (nose.json, side.json))",
   "masks": "vision",
   "spin": {
    "frames": 200,
@@ -232,14 +232,14 @@
    "04": {
     "body": 11.5,
     "body95": 28.2,
-    "bodyWorst": 43.3,
+    "bodyWorst": 42.3,
     "whole": 16.4
    },
    "05": {
-    "body": 14.3,
-    "body95": 33.1,
-    "bodyWorst": 55.6,
-    "whole": 15.7
+    "body": 14.4,
+    "body95": 33.4,
+    "bodyWorst": 55.8,
+    "whole": 15.8
    },
    "06": {
     "body": 13,
@@ -263,7 +263,7 @@
    },
    {
     "from": 150,
-    "body": 9.4
+    "body": 9.5
    }
   ]
  }
