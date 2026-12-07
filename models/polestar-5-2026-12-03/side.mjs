@@ -161,6 +161,11 @@ const levelAt = (x) => { const c = HORIZON.coefficients; return c[0] + c[1] * x 
 const LAMPS_JSON = path.join(here, 'lamps.json');
 const LAMP_EDGE = fs.existsSync(LAMPS_JSON) ? ((JSON.parse(fs.readFileSync(LAMPS_JSON, 'utf8')).lines['left.pocket_diag'] || {}).points || null) : null;
 const I_LAMP = NI - 1, J_LAMP = [4, 5, 6];
+// the light bar's top (lamps.json › left.bar, read in the rear picture): the lamp column's top point, where its crease
+// meets the deck's edge, is held at it (7 December, ledger #14). Free in the lamp's loose zone, it swung from 814 to 1,027
+// mm between fits that differed elsewhere (889 as committed), and where it sagged below the bar the rear views read a pinch
+const BAR = fs.existsSync(LAMPS_JSON) ? ((JSON.parse(fs.readFileSync(LAMPS_JSON, 'utf8')).lines['left.bar'] || {}).points || null) : null;
+const BAR_TOP = BAR ? Math.max(...BAR.map((q) => q[1])) : null;
 // its rows' heights: row 4 at the edge's foot, row 5 at its innermost point (the crease runs on up to the deck's edge)
 const LAMP_Y = LAMP_EDGE ? { 4: Math.min(...LAMP_EDGE.map((q) => q[1])) + 10, 5: LAMP_EDGE.reduce((m, q) => (q[2] < m[2] ? q : m))[1] } : null;
 // the rear glass's end (5 December, the gallery's audit, after the crown): theirs ends on a black lip with the brake
@@ -299,6 +304,21 @@ function topInside(p0) { const p = [p0[0], p0[1], p0[2] / TOP_SCALE], { R, C, f,
 // 8 px), which scales the picture's widths; the 360°'s cameras are well pinned, and the front and rear pictures agree
 // with them: the top picture gives the plan's shape, its widths scaled by TOP_SCALE (--top-scale)
 const TOP_SCALE = +opt('top-scale', 1);
+// the rear picture (05) at the shoulder (7 December, ledger #14): above the light bar their haunch's top meets the tail in a
+// broad shelf, a convex edge the envelope (a blurred hull) rounds in, so held to the envelope the shoulder stood 17-32 px
+// inside the rear picture's outline there. Where the side's surface (not the tail's) is side-on to the rear camera,
+// above the bar and behind REAR_X, it is held to that picture's outline itself, as the top picture holds the doors. Not
+// lower: held down to 850 mm (the pocket's top is 894) it pushed the body out over the lamp's pocket
+const REAR_BAND = [BAR_TOP === null ? Infinity : BAR_TOP + 10, 1100], REAR_X = 1800;
+const REAR = { cam: galleryCamera(meas, '05'), mask: grey(ensureMasks(SKETCH, [{ kind: 'gallery', id: '05' }])[0], GW, GH) };
+function rearInside(p) { const { R, C, f, cx, cy } = REAR.cam, d = sub(p, C), r = R.map((row) => dot(row, d)), u = Math.round(cx + f * r[0] / r[2] - 0.5), v = Math.round(cy + f * r[1] / r[2] - 0.5);
+  return u < 0 || v < 0 || u >= GW || v >= GH ? null : REAR.mask[v * GW + u] >= 128; }
+function rearOffset(p, n, reach = 70) {
+  let prev = rearInside(p); if (prev === null) return null;
+  const dir = prev ? 1 : -1;
+  for (let t = 1; t <= reach; t += 1) { const q = [p[0] + dir * t * n[0], p[1] + dir * t * n[1], p[2] + dir * t * n[2]], cur = rearInside(q); if (cur === null) return null; if (cur !== prev) return dir * (t - 0.5); prev = cur; }
+  return null;
+}
 /** How far along n from p (mm) the top picture's outline lies: the last step inside before the first outside; null if not found. */
 function topOffset(p, n, reach = 70) {
   let prev = topInside(p); if (prev === null) return null;
@@ -359,6 +379,11 @@ function solve(weights) {
     stat(belt ? 'envelope, at the belt' : waist ? 'envelope, the side facing out' : lamp ? 'envelope, by the tail lamp' : 'envelope, glass, roof and tail', t);
     addVertexRow(a, n, dot(n, p) + t, t < 0 && !crown ? weights.env : loose ? weights.env * weights.loose : weights.env);
   }
+  // (a2b) the rear picture's outline at the shoulder, above the bar, on the side's surface
+  for (let a = 0; a < nLimit; a++) { const tg = vTag[a], p = pos(a); if (!tg || tg.tail || p[2] < 300 || p[0] < REAR_X || p[1] < REAR_BAND[0] || p[1] > REAR_BAND[1]) continue;
+    const n = nrm(a), d = sub(p, REAR.cam.C); if (n[2] < 0.3 || Math.abs(dot(n, d)) / Math.hypot(...d) > 0.2) continue;
+    const t = rearOffset(p, n); if (t === null) continue;
+    stat('the rear picture\'s outline at the shoulder', t); addVertexRow(a, n, dot(n, p) + t, weights.top); }
   // (a2) the top picture's outline: where the side faces straight out, its point is the body's widest there, seen from above
   //      only on the rows above the cladding and under the belt (from above, the sill and cladding lie under the
   //      shoulder, so a ray from there meets the shoulder's outline first); and anywhere on the side, never outside it
@@ -490,6 +515,8 @@ function solve(weights) {
   if (!process.env.NO_ORDER) for (let u = 1; u <= 4; u++) for (let v = 0; v <= NV; v++) { const k = T[u][v], kp = T[u - 1][v], ck = col[3 * k], cp = col[3 * kp];
     if (ck < 0 || P[k][0] - P[kp][0] >= 30) continue;
     if (cp < 0) addRow([ck], [1], P[kp][0] + 30, weights.order); else addRow([ck, cp], [1, -1], 30, weights.order); }
+  // (f2c) the lamp column's top at the light bar's top
+  if (LAMP_EDGE && BAR_TOP !== null) { const k = Tc[I_LAMP][NJ], c = col[3 * k + 1]; if (c >= 0) { stat('the lamp column\'s top, at the bar', P[k][1] - BAR_TOP); addRow([c], [1], BAR_TOP, weights.layout); } }
   // (f3) the lamp's column keeps to its layout's heights (its foot and its innermost point), as the arch's rows keep to
   //      their loops: so its crease spans the edge
   if (LAMP_EDGE) for (const j of [4, 5]) { const k = Tc[I_LAMP][j]; addRow([col[3 * k + 1]], [1], LAMP_Y[j], weights.layout); }

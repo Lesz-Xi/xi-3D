@@ -201,13 +201,13 @@
   ]
  },
  "side": {
-  "what": "the sketch's car (694240 triangles; the front end and the body behind it, fitted (nose.json, side.json))",
+  "what": "the sketch's car (694624 triangles; the front end and the body behind it, fitted (nose.json, side.json))",
   "masks": "vision",
   "spin": {
    "frames": 200,
-   "body": 9.61,
-   "body95": 24.72,
-   "whole": 14.94,
+   "body": 9.58,
+   "body95": 24.68,
+   "whole": 14.91,
    "within6": 10
   },
   "gallery": {
@@ -218,10 +218,10 @@
     "whole": 8.7
    },
    "02": {
-    "body": 8.3,
-    "body95": 23.3,
+    "body": 7.6,
+    "body95": 21.4,
     "bodyWorst": 47.9,
-    "whole": 13.1
+    "whole": 12.7
    },
    "03": {
     "body": 17.7,
@@ -230,16 +230,16 @@
     "whole": 15.2
    },
    "04": {
-    "body": 11.6,
-    "body95": 28.8,
-    "bodyWorst": 43.9,
-    "whole": 16.5
+    "body": 11.3,
+    "body95": 26.6,
+    "bodyWorst": 47,
+    "whole": 16.3
    },
    "05": {
-    "body": 14.4,
-    "body95": 33.4,
-    "bodyWorst": 55.6,
-    "whole": 15.8
+    "body": 11.4,
+    "body95": 27.5,
+    "bodyWorst": 36.9,
+    "whole": 14.1
    },
    "06": {
     "body": 12.9,
@@ -259,7 +259,7 @@
    },
    {
     "from": 100,
-    "body": 10.2
+    "body": 10
    },
    {
     "from": 150,
