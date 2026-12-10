@@ -159,6 +159,12 @@ if (BLADE) for (let u = 0; u < NU; u++) { const xa = COL[u].X, xb = COL[u + 1].X
 const HORIZON = fs.existsSync(path.join(here, 'horizon.json')) ? JSON.parse(fs.readFileSync(path.join(here, 'horizon.json'), 'utf8')) : null;
 const levelAt = (x) => { const c = HORIZON.coefficients; return c[0] + c[1] * x / 1000 + c[2] * (x / 1000) ** 2; };
 const LAMPS_JSON = path.join(here, 'lamps.json');
+// the windscreen's base as measured (cowl.json › ws_base, 10 December: research/construction-2026-12-10/PLAN.md › Phase 2,
+// the cowl first, Chief's choice D3; the default since Chief kept it, --no-ws to leave it out): crossed between the front
+// and top pictures, it lay 14-25 mm above our surface either side of the centre (|z| 450-680), where the seam and the cowl
+// were held to the first loft's section.
+// Both halves folded onto the left (the cage's half), every third point.
+const WS_BASE = !args.includes('--no-ws') && fs.existsSync(path.join(here, 'cowl.json')) ? JSON.parse(fs.readFileSync(path.join(here, 'cowl.json'), 'utf8')).lines.ws_base.points.filter((_, i) => i % 3 === 0).map((p) => [p[0], p[1], Math.abs(p[2])]) : null;
 const LAMP_EDGE = fs.existsSync(LAMPS_JSON) ? ((JSON.parse(fs.readFileSync(LAMPS_JSON, 'utf8')).lines['left.pocket_diag'] || {}).points || null) : null;
 const I_LAMP = NI - 1, J_LAMP = [4, 5, 6];
 // the light bar's top (lamps.json › left.bar, read in the rear picture): the lamp column's top point, where its crease
@@ -379,6 +385,10 @@ function solve(weights) {
     stat(belt ? 'envelope, at the belt' : waist ? 'envelope, the side facing out' : lamp ? 'envelope, by the tail lamp' : 'envelope, glass, roof and tail', t);
     addVertexRow(a, n, dot(n, p) + t, t < 0 && !crown ? weights.env : loose ? weights.env * weights.loose : weights.env);
   }
+  // the windscreen's base as measured (cowl.json; --no-ws leaves it out): the surface through each of its points, along the nearest limit vertex's
+  // normal (within 40 mm: a point nearer the other cage is that cage's to hold)
+  if (WS_BASE) for (const q of WS_BASE) { let a = -1, bd = 1600; for (let i = 0; i < nLimit; i++) { if (!vTag[i]) continue; const d = (X[3 * i] - q[0]) ** 2 + (X[3 * i + 1] - q[1]) ** 2 + (X[3 * i + 2] - q[2]) ** 2; if (d < bd) { bd = d; a = i; } }
+    if (a < 0) continue; const n = nrm(a); stat('the windscreen\'s base, measured', dot(n, sub(q, pos(a)))); addVertexRow(a, n, dot(n, q), weights.line); }
   // (a2b) the rear picture's outline at the shoulder, above the bar, on the side's surface
   for (let a = 0; a < nLimit; a++) { const tg = vTag[a], p = pos(a); if (!tg || tg.tail || p[2] < 300 || p[0] < REAR_X || p[1] < REAR_BAND[0] || p[1] > REAR_BAND[1]) continue;
     const n = nrm(a), d = sub(p, REAR.cam.C); if (n[2] < 0.3 || Math.abs(dot(n, d)) / Math.hypot(...d) > 0.2) continue;

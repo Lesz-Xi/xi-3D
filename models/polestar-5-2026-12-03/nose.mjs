@@ -27,6 +27,12 @@ const SKETCH = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '')
 const ITERS = +opt('iters', 16), LEVELS = +opt('levels', 3);
 const car = await import(pathToFileURL(path.join(SKETCH, 'car.mjs')).href), FIGS = await import(pathToFileURL(path.join(SKETCH, 'figures.mjs')).href);
 const front = JSON.parse(fs.readFileSync(path.join(here, 'front.json'), 'utf8')).lines;
+// the windscreen's base as measured (cowl.json › ws_base, 10 December: research/construction-2026-12-10/PLAN.md › Phase 2,
+// the cowl first, Chief's choice D3; the default since Chief kept it, --no-ws to leave it out): crossed between the front
+// and top pictures, it lay 14-25 mm above our surface either side of the centre (|z| 450-680), where the seam and the cowl
+// were held to the first loft's section.
+// Both halves folded onto the left (the cage's half), every third point.
+const WS_BASE = !args.includes('--no-ws') && fs.existsSync(path.join(here, 'cowl.json')) ? JSON.parse(fs.readFileSync(path.join(here, 'cowl.json'), 'utf8')).lines.ws_base.points.filter((_, i) => i % 3 === 0).map((p) => [p[0], p[1], Math.abs(p[2])]) : null;
 const clamp = (a, lo, hi) => Math.min(hi, Math.max(lo, a)), lerp = (a, b, t) => a + (b - a) * t;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]);
 const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -124,8 +130,14 @@ function seamPolyline() {
   const P = car.section(SEAM_X).P, SEG = car.SEGS, start = []; let n = 0; for (const s of SEG) { start.push(n); n += s; }
   const at = (k) => [SEAM_X, P[k].z, P[k].y], line = [];
   for (let k = 0; k < start[9]; k++) line.push(at(k));           // from the bottom on the centre plane up to the glass's edge
-  for (let X = SEAM_X - 5; X > WS_X; X -= 5) { const Q = car.section(X).P, q = Q[start[9] - 1]; if (q.y < 0.5) break; line.push([X, q.z, q.y]); }   // then the windscreen's base, forward
-  line.push([WS_X, car.section(WS_X).P[start[9]].z, 0]);
+  if (WS_BASE) {   // then the windscreen's base, forward, as measured (cowl.json; the first loft's with --no-ws), from beside the seam to the centre plane
+    const fwd = WS_BASE.filter((p) => p[0] < SEAM_X - 5).sort((p, q) => q[2] - p[2]);
+    for (const p of fwd) line.push([p[0], p[1], p[2]]);
+    const c = WS_BASE.reduce((m, p) => (p[2] < m[2] ? p : m)); line.push([c[0], c[1], 0]);
+  } else {
+    for (let X = SEAM_X - 5; X > WS_X; X -= 5) { const Q = car.section(X).P, q = Q[start[9] - 1]; if (q.y < 0.5) break; line.push([X, q.z, q.y]); }   // then the windscreen's base, forward
+    line.push([WS_X, car.section(WS_X).P[start[9]].z, 0]);
+  }
   // anchors: rows 6, 8, 14 and 17 of the tube on this line
   const hz = hlAt(SEAM_X)[2]; let ih = start[5]; for (let k = start[5]; k < start[9]; k++) if (P[k].y <= hz) { ih = k; break; }
   return { line, anchors: [[0, 0], [6, start[1] - 1], [8, start[3] - 1], [14, start[5] - 1], [17, ih], [22, line.length - 1]] };
@@ -257,6 +269,10 @@ function solve(weights) {
     const e1 = unit(cross(cand.dir, Math.abs(cand.dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), e2 = cross(cand.dir, e1);
     for (const e of [e1, e2]) addVertexRow(a, e, dot(e, cand.q), weights.line);
   }
+  // the windscreen's base as measured (cowl.json; --no-ws leaves it out): the surface through each of its points, along the nearest limit vertex's
+  // normal (within 40 mm: a point nearer the other cage is that cage's to hold)
+  if (WS_BASE) for (const q of WS_BASE) { let a = -1, bd = 1600; for (let i = 0; i < nLimit; i++) { if (!vTag[i]) continue; const d = (X[3 * i] - q[0]) ** 2 + (X[3 * i + 1] - q[1]) ** 2 + (X[3 * i + 2] - q[2]) ** 2; if (d < bd) { bd = d; a = i; } }
+    if (a < 0) continue; const n = nrm(a); stat('the windscreen\'s base, measured', dot(n, sub(q, pos(a)))); addVertexRow(a, n, dot(n, q), weights.line); }
   // (c) the seam: each of its vertices to its place on the loft's section, by length between the anchors
   for (const a of onSeam) { const q = seamAt(seamRow(a)), p = pos(a); if (p[2] < -0.5) continue; stat('seam', len(sub(p, q))); for (const e of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) addVertexRow(a, e, dot(e, q), weights.seam); }
   // (d) the chin, round the corner and back along the bumper's lower edge; then the arch's lip, on the arch's outline
@@ -323,7 +339,9 @@ function solve(weights) {
     addVertexRow(a, [0, 0, 1], p[2] - o.px / o.dv, weights.top); }
   // and the seam's points themselves where side.json was built on them: the body's first column, held hard, so the two
   // still meet edge to edge
-  if (SIDE1) for (let v = 0; v <= NV; v++) { const k = T[NU][v]; for (const [c, idx] of [[0, ux], [1, uy], [2, uz]]) if (idx(k) >= 0) addRow([idx(k)], [1], SIDE1[v][c], 40); }
+  // the seam's column to the body's first (side.json), so the two meet; its rows along the windscreen's base
+  // (17 up) only lightly, so the measured base (the seam's target, (c)) can move them and the body follows
+  if (SIDE1) for (let v = 0; v <= NV; v++) { const k = T[NU][v], w = WS_BASE && v >= 17 ? 2 : 40; for (const [c, idx] of [[0, ux], [1, uy], [2, uz]]) if (idx(k) >= 0) addRow([idx(k)], [1], SIDE1[v][c], w); }
   // (f5) the rows over the arch in order, going up (6 December, the gallery's audit): over the arch's top the lip's row (8)
   // stands on the arch's outline (Y ~790 at X -1,530) and row 9, held out to the hull, lay below it (Y ~738, Z ~1,000), so
   // the surface rose to the lip and doubled back down and out: a fold whose inward-facing side the side picture's camera

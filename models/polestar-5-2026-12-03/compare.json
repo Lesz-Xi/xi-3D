@@ -205,35 +205,35 @@
   "masks": "vision",
   "spin": {
    "frames": 200,
-   "body": 9.58,
-   "body95": 24.68,
-   "whole": 14.91,
-   "within6": 10
+   "body": 9.32,
+   "body95": 24.07,
+   "whole": 14.77,
+   "within6": 8
   },
   "gallery": {
    "01": {
-    "body": 9.2,
+    "body": 9.3,
     "body95": 28.8,
     "bodyWorst": 50.6,
     "whole": 8.7
    },
    "02": {
-    "body": 7.6,
-    "body95": 21.4,
+    "body": 7.3,
+    "body95": 20.5,
     "bodyWorst": 47.9,
-    "whole": 12.7
+    "whole": 12.5
    },
    "03": {
     "body": 17.7,
-    "body95": 41.2,
-    "bodyWorst": 59.7,
+    "body95": 41,
+    "bodyWorst": 59.2,
     "whole": 15.2
    },
    "04": {
-    "body": 11.3,
+    "body": 11.1,
     "body95": 26.6,
     "bodyWorst": 47,
-    "whole": 16.3
+    "whole": 16.2
    },
    "05": {
     "body": 11.4,
@@ -242,28 +242,28 @@
     "whole": 14.1
    },
    "06": {
-    "body": 12.9,
+    "body": 13,
     "body95": 43.3,
     "bodyWorst": 49.2,
-    "whole": 12.9
+    "whole": 13
    }
   },
   "byQuarter": [
    {
     "from": 0,
-    "body": 9.2
+    "body": 9.1
    },
    {
     "from": 50,
-    "body": 9.6
+    "body": 9.4
    },
    {
     "from": 100,
-    "body": 10
+    "body": 9.7
    },
    {
     "from": 150,
-    "body": 9.5
+    "body": 9.1
    }
   ]
  }
