@@ -383,7 +383,7 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
 
 What the rear three-quarter picture shows next (12 December; sketch: `audit-2026-12-10/u-trim/`). The silver is not a trim but a body-colour shelf: a broad lit ledge over the black diffuser, whose side turns down each corner to the lower lip. From straight behind (05) the shelf's front face reads as the band, and its side as a thin line, seen edge-on. Below it the diffuser steps in, dark, with its fins, and a lower lip catches the light as two bright lines.
 
-So the group is three parts in space:
+So the group is three parts in space (12 December; superseded by the correction below, 13 December):
 - the shelf, protruding, in paint;
 - the diffuser, stepped back, black, with fins;
 - the lip.
@@ -392,12 +392,16 @@ None can be a panel on our smooth skin: traced in each picture they would land i
 
 **Where the shelf's depth comes from (12 December, measured).** Not from crossing 05 with 04. Both cameras sit at 1,260–1,350 mm on a nearly level baseline, so their epipolar lines run along the band. Crossed, its edges came out 242–377 mm proud of our body, and only 17 of 348 points of the lower edge crossed at all: the A-pillar's 03 × 06 failure again. Met on our body, the band reprojects within 0.28 px (0.9 mm) in the 360° frames, so its run across the car is placed.
 
-The side picture (01) sees the protrusion in profile. Their bumper ends in a sharp rearward tip at its lower corner, a light edge rising diagonally to it. Ours ends in a rounded blob, roughly 100 mm short at the side picture's scale (sketch: `u-trim/01-rear-profile-theirs-ours.png`). The tail's lower edge read in 01 on 4 December (seeds-tail.json › side01) runs up to that tip at (3225, 1322); our surface rounds it off.
+**Corrected, 13 December (measured, not read off a crop).** On 12 December (5967eef) this section said their bumper ends in a sharp rearward tip about 100 mm past our rounded tail, and that the shelf's depth would come from that profile. That was wrong. The two silhouettes in the side picture, compared row by row and column by column (their mask against our render's solid pixels; sketch: `u-trim/prof.py`, `bottom.py`), say:
+- **At the shelf's height** (rows 1100–1330), their tail reaches past ours by 13 px at most, about 24 mm (the side camera is about 1.8 mm/px at the tail).
+- **Behind the rear wheel** (columns 2970–3180), their lowest edge stands 10–20 px (about 18–36 mm) higher than ours: their underside sweeps up toward the tail, ours stays down and rounds up only at the end. Ahead of it the two agree within 6 px.
 
-So the shelf is built from three sources:
-- the band's run across the car, from 05 met on the body;
-- its profile and depth, from 01;
-- its shape at the corner, checked in 04.
+The earlier reading came from a brightened crop, where our dark bumper and our render's floor shadow, which its alpha carries, read as one mass. The tail's lower edge, held in the side fit, lies 2.0 mm from its line at the median: the lip row is where theirs is, and the difference is the underside below it.
+
+So the group is mostly not parts in space:
+- **The silver** is body-colour paint on a skin already in place (the band met on the body reprojects within 0.9 mm in the 360° frames, the tail within about 24 mm in profile). It can be flush pockets traced in 04, as the trim's front face was in 05.
+- **The diffuser** is the underside's upsweep behind the rear wheel, about 30 mm: a change to the side fit's underside, whose target at the tail should follow the side picture's bottom edge, not a constant clearance.
+- **A step** under the trim, if the pictures show one once those are in, is the one candidate left for a part.
 
 **Pass, per group:**
 - Recall and precision ≥ 0.80 in its regions.
