@@ -128,7 +128,20 @@ if (!Array.isArray(DLO) || DLO.length !== 2) throw new Error('figures.mjs export
 // row 16 to row 18 there are glass, and row 18 is glass right to the windscreen's base (it started 150 mm behind it:
 // the dark it gave the cowl's corners is theirs, the front picture's scoops). Rows 14-15, the pillar's outer side and
 // the fender's top, stay paint. Only the label moves; the side picture's frame is laid on by the sketch's shader
-const A_FOOT = [16, V_ROOF_GLASS];
+// The A-pillar's two lines as measured (cowl.json, 12 December: PLAN construction-2026-12-10 › What their top picture
+// shows; the default since Chief kept it, --no-pillar leaves it out): the windscreen's glass edge (the base's corner, the mean of its two ends, then a_glass_R) and the
+// pillar's outer edge (a_outer_R), the crest carried on past the windscreen; both crossed between 02 and 06, the right's
+// mirrored onto the cage's left. Row 17 lies on the outer edge and row 18 on the glass edge: the side window to row 17, the
+// slender pillar between 17 and 18 (paint), the glass from 18, as along the rest of the car. On the committed cage they
+// lay 97-146 and 127-172 mm inboard of them, so the layout starts on them (section 3) and the fit holds them there (b0b).
+const PILLAR = !args.includes('--no-pillar') && fs.existsSync(path.join(here, 'cowl.json')) ? (() => { const C = JSON.parse(fs.readFileSync(path.join(here, 'cowl.json'), 'utf8')).lines;
+  if (!C.a_outer_R || !C.a_glass_R) return null;
+  const mirror = (L) => L.points.map((p) => [p[0], p[1], -p[2]]).sort((a, b) => a[0] - b[0]);
+  const l = C.ws_base.points.reduce((m, p) => (p[2] > m[2] ? p : m)), r = C.ws_base.points.reduce((m, p) => (p[2] < m[2] ? p : m));
+  return { glass: [[(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, (l[2] - r[2]) / 2], ...mirror(C.a_glass_R)], outer: mirror(C.a_outer_R) }; })() : null;
+/** A line's point at X (its points in X order), or null beyond its ends. */
+const lineAtX = (L, X) => { if (X < L[0][0] || X > L[L.length - 1][0]) return null; for (let k = 1; k < L.length; k++) if (L[k][0] >= X) { const a = L[k - 1], b = L[k], t = (X - a[0]) / ((b[0] - a[0]) || 1); return [X, lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; } return null; };
+const A_FOOT = PILLAR ? [V_ROOF_GLASS, V_ROOF_GLASS] : [16, V_ROOF_GLASS];
 const partOf = (u, v, X) => (v < 6 ? 'underside' : v < V_CLAD ? (v === V_LIP && (COL[u].arch || COL[u + 1].arch) ? 'side' : 'cladding') : v < V_BELT ? 'side' : (v >= A_FOOT[0] && v < A_FOOT[1] && X < DLO[0]) ? 'glass' : v < V_RAIL ? (X > DLO[0] && X < DLO[1] ? 'glass' : 'side') : v < V_ROOF_GLASS ? 'roof' : X > WS_X && u < U_GLASS_END ? 'glass' : v < 19 ? 'roof' : 'deck');
 for (let u = 0; u < NU; u++) for (let v = 0; v < NV; v++) { faces.push([T[u][v], T[u + 1][v], T[u + 1][v + 1], T[u][v + 1]]); tags.push({ u, v }); }   // wound as nose.mjs winds its tube
 for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) { faces.push([Tc[i][j], Tc[i][j + 1], Tc[i + 1][j + 1], Tc[i + 1][j]]); tags.push({ tail: true, i, j }); }
@@ -217,15 +230,25 @@ function loftAt(X, idx) { const P = car.section(X).P, k = clamp(Math.floor(idx),
     const seg = [cut(a, hF, 1), ...loop.slice(a + 1, b), cut(b, hB, -1)], cs = arc(seg), tot = cs[cs.length - 1];
     for (let k = 0; k < N_ARCH; k++) { const want = tot * k / (N_ARCH - 1); let j = 1; while (j < cs.length - 1 && cs[j] < want) j++; const t = (want - cs[j - 1]) / ((cs[j] - cs[j - 1]) || 1);
       (COL[U_A[0] + k].arch.R ||= {})[v] = [lerp(seg[j - 1][0], seg[j][0], t), lerp(seg[j - 1][1], seg[j][1], t)]; } }); }
+// with the nose's cornered seam (nose.json › cornerSeam) rows 18-22 start from the seam's own X: its row 18 stands at the
+// windscreen's corner, about 130 mm behind SEAM_X, where column 1 would otherwise fall on it
+const stationX = (u, v) => { const c = COL[u]; if (!nose.cornerSeam || c.arch || u > N_AHEAD || v < V_ROOF_GLASS) return [c.X, SEAM_X]; const sx = noseSeam[v][0]; return [lerp(sx, X_A0, u / N_AHEAD), sx]; };
+// at the A-pillar (PILLAR): row 18 on the glass edge, row 17 on the outer edge (ahead of where it was measured, on a line
+// from the seam's crest to its first point, passing outboard of the windscreen's corner), rows 15-16 between the belt and it
+const pillarAt = (u, v, X) => { if (!PILLAR || COL[u].arch || v < 15 || v > V_ROOF_GLASS) return null;
+  if (v === V_ROOF_GLASS) return lineAtX(PILLAR.glass, X);
+  const o = PILLAR.outer, s17 = pts[T[0][V_RAIL]], top = X < o[0][0] ? (X <= s17[0] ? null : [X, lerp(s17[1], o[0][1], (X - s17[0]) / (o[0][0] - s17[0])), lerp(s17[2], o[0][2], (X - s17[0]) / (o[0][0] - s17[0]))]) : lineAtX(o, X);
+  if (!top || v === V_RAIL) return top;
+  const b = loftAt(X, rowIndex(V_BELT)), t = (v - V_BELT) / (V_RAIL - V_BELT); return [X, lerp(b[1], top[1], t), lerp(b[2], top[2], t)]; };
 for (let u = 1; u < NU; u++) for (let v = 0; v <= NV; v++) {
-  const c = COL[u], X = c.X; let p = loftAt(X, rowIndex(v));
+  const c = COL[u], [X, sx] = stationX(u, v); let p = pillarAt(u, v, X) || loftAt(X, rowIndex(v));
   if (c.arch) { const { L, N } = c.arch;   // over the arch: the well's wall inside the lip, the lip on the outline, its loops
     if (v === 6) p = [X, p[1], Y_WELL];
     else if (v === 7) p = [L[0] - 30 * N[0], L[1] - 30 * N[1], Y_WELL];
     else if (v === V_LIP) p = [L[0], L[1], loftAt(X, rowIndex(V_LIP))[2]];
     else if (v > V_LIP && v <= V_LIP + ARCH_OFF.length) p = [c.arch.R[v][0], c.arch.R[v][1], p[2]]; }
   const s0 = pts[T[0][v]], w = u === 1 ? 0.5 : 0;   // the first column leans toward the seam's
-  pts[T[u][v]] = [lerp(p[0], s0[0] + (X - SEAM_X), w), lerp(p[1], s0[1], w), lerp(p[2], s0[2], w)];
+  pts[T[u][v]] = [lerp(p[0], s0[0] + (X - sx), w), lerp(p[1], s0[1], w), lerp(p[2], s0[2], w)];
 }
 // the tail's outline: the loft's section near the rear end; the grid over it a Coons patch, bulged back in the middle
 for (let v = 0; v <= NV; v++) pts[tailOfV(v)] = loftAt(X_TAIL, rowIndex(v));
@@ -264,6 +287,7 @@ const meanRow = (a) => { let s = 0, w = 0; D[a].idx.forEach((i, n) => { if (rowO
 // ends in a dart, its points lean more and more on the cage round them, and are held all the same
 const weightIn = (a, S) => { let w = 0; D[a].idx.forEach((i, n) => { if (S.has(i)) w += D[a].w[n]; }); return w; };
 for (let a = 0; a < nLimit; a++) { if (pocketSet.size && weightIn(a, pocketSet) >= 0.5) onPocket.push(a); if (cladSet.size && supportIn(a, cladSet)) onClad.push(a); if (supportIn(a, lipSet)) onLip.push(a); const r = meanRow(a); if (r !== null && Math.abs(r - V_BELT) < 1e-6) onBelt.push(a); }
+const onPillar = { 17: [], 18: [] }; if (PILLAR) for (let a = 0; a < nLimit; a++) { const r = meanRow(a); if (r !== null && (Math.abs(r - V_RAIL) < 1e-6 || Math.abs(r - V_ROOF_GLASS) < 1e-6)) onPillar[Math.round(r)].push(a); }
 // a lip vertex's place along the lip: the tube's columns 0…NU, then round the tail NU…NU + NI
 const lipOfCage = new Map(); creaseRows.lip.forEach((k, n) => lipOfCage.set(k, n));
 const lipParam = (a) => { let s = 0, w = 0; D[a].idx.forEach((i, n) => { s += D[a].w[n] * lipOfCage.get(i); w += D[a].w[n]; }); return s / w; };
@@ -409,6 +433,10 @@ function solve(weights) {
   // (b0) the blade's top edge: the cladding's crease on the measured line, wherever it was measured
   if (BLADE) for (const a of onClad) { const p = pos(a); if (p[2] < -0.5) continue; const c = nearestOn(BLADE, p); if (c.end || c.e > 80) continue; stat('the blade\'s top edge', c.e);
     const e1 = unit(cross(c.dir, [0, 1, 0])), e2 = cross(c.dir, e1); for (const e of [e1, e2]) addVertexRow(a, e, dot(e, c.q), weights.line); }
+  // (b0b) the A-pillar (PILLAR): row 17 on its outer edge, row 18 on the windscreen's glass edge, wherever measured
+  if (PILLAR) for (const [v, L, what] of [[V_RAIL, PILLAR.outer, 'the A-pillar\'s outer edge'], [V_ROOF_GLASS, PILLAR.glass, 'the windscreen\'s glass edge up the A-pillar']])
+    for (const a of onPillar[v]) { const p = pos(a); if (p[2] < -0.5) continue; const c = nearestOn(L, p); if (c.end || c.e > 80) continue; stat(what, c.e);
+      const e1 = unit(cross(c.dir, [0, 1, 0])), e2 = cross(c.dir, e1); for (const e of [e1, e2]) addVertexRow(a, e, dot(e, c.q), weights.line); }
   // (b) the belt on the measured line, wherever it was measured (not past either end)
   for (const a of onBelt) { const p = pos(a); if (p[2] < -0.5) continue; const c = nearestOn(beltLine, p); if (c.end || c.e > 80) continue; stat('belt', c.e);
     const e1 = unit(cross(c.dir, [0, 1, 0])), e2 = cross(c.dir, e1); for (const e of [e1, e2]) addVertexRow(a, e, dot(e, c.q), weights.line); }
@@ -561,7 +589,7 @@ const parts = tags.map((t) => (t.tail ? (t.j < 2 ? 'cladding' : 'tail') : partOf
 const out = { about: 'side.mjs: the Polestar 5\'s body behind the front end (sill, sides, greenhouse, roof, deck, tail) as one cage of four-sided faces for the car\'s left half, mirrored in z = 0, evaluated by kit/subd.js; its first column is nose.json\'s seam, held. mm, the car\'s frame. Fitted to the carved envelope (where it can be the surface), the belt curves.mjs crossed, the rear arch, the underside and the published figures.',
   levels: LEVELS, seamX: SEAM_X, points: P.map((p) => p.map((x) => +x.toFixed(2))), faces, creases: creases.map(([a, b]) => [a, b]), corners, parts, plane: [...plane].sort((a, b) => a - b),
   checks: { hangingInFrontOfTheRearTyre: hanging },
-  rows: { NU, NV, NI, NJ, lip: V_LIP, belt: V_BELT, rail: V_RAIL }, lamp: LAMP_EDGE ? { column: I_LAMP, rows: J_LAMP } : null, arch: { columns: U_A, offsets: ARCH_OFF, outline: +S_TOT.toFixed(1) }, extents: { x: ext[0].map((x) => +x.toFixed(1)), y: ext[1].map((x) => +x.toFixed(1)), z: ext[2].map((x) => +x.toFixed(1)) },
+  rows: { NU, NV, NI, NJ, lip: V_LIP, belt: V_BELT, rail: V_RAIL }, ...(PILLAR ? { pillar: true } : {}), lamp: LAMP_EDGE ? { column: I_LAMP, rows: J_LAMP } : null, arch: { columns: U_A, offsets: ARCH_OFF, outline: +S_TOT.toFixed(1) }, extents: { x: ext[0].map((x) => +x.toFixed(1)), y: ext[1].map((x) => +x.toFixed(1)), z: ext[2].map((x) => +x.toFixed(1)) },
   fit: Object.fromEntries(Object.entries(last).map(([k, r]) => { const a = r.map(Math.abs).sort((p, q) => p - q); return [k, { n: a.length, median: +a[a.length >> 1].toFixed(1), rms: +Math.sqrt(r.reduce((x, y) => x + y * y, 0) / r.length).toFixed(1) }]; })) };
 { const folded = P.filter((q) => q[2] < -0.01).length; if (folded) throw new Error(`the fit folded the cage: ${folded} of its points crossed the centre plane (a weight too strong for it); nothing written`); }
 fs.writeFileSync(path.join(here, 'side.json'), JSON.stringify(out));

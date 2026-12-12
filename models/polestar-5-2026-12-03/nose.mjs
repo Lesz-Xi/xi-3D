@@ -33,6 +33,15 @@ const front = JSON.parse(fs.readFileSync(path.join(here, 'front.json'), 'utf8'))
 // were held to the first loft's section.
 // Both halves folded onto the left (the cage's half), every third point.
 const WS_BASE = !args.includes('--no-ws') && fs.existsSync(path.join(here, 'cowl.json')) ? JSON.parse(fs.readFileSync(path.join(here, 'cowl.json'), 'utf8')).lines.ws_base.points.filter((_, i) => i % 3 === 0).map((p) => [p[0], p[1], Math.abs(p[2])]) : null;
+// The seam with a corner (PLAN construction-2026-12-10 › What their top picture shows, 12 December): rows
+// 0-17 on the loft's section at SEAM_X as before (row 17 the hood line, the crest, which carries on past the windscreen as
+// the A-pillar's outer edge); row 18 at the windscreen's corner, the mean of the measured base's two ends (24 mm apart,
+// the right's mirrored); rows 19-22 along the measured base to the centre plane. So the glass's edge is one line: the
+// base, its corner, then the body's row 18 up the pillar. Rows 18-22 run from the face back to their own seam point, and
+// nose.json says so (cornerSeam) for side.mjs. The default since Chief kept it (12 December); --no-ws-corner leaves it out.
+const WS_CORNER = !!WS_BASE && !args.includes('--no-ws-corner');
+const WS_CORNER_PT = WS_CORNER ? (() => { const B = JSON.parse(fs.readFileSync(path.join(here, 'cowl.json'), 'utf8')).lines.ws_base.points;
+  const l = B.reduce((m, p) => (p[2] > m[2] ? p : m)), r = B.reduce((m, p) => (p[2] < m[2] ? p : m)); return [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, (l[2] - r[2]) / 2]; })() : null;
 const clamp = (a, lo, hi) => Math.min(hi, Math.max(lo, a)), lerp = (a, b, t) => a + (b - a) * t;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]);
 const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -118,9 +127,16 @@ for (let i = 1; i < NI; i++) for (let j = 1; j < NJ; j++) {   // a Coons patch o
   const L = pts[Fc[0][j]], R = pts[Fc[NI][j]], D = pts[Fc[i][0]], U = pts[Fc[i][NJ]], c00 = pts[Fc[0][0]], c10 = pts[Fc[NI][0]], c01 = pts[Fc[0][NJ]], c11 = pts[Fc[NI][NJ]];
   pts[Fc[i][j]] = [0, 1, 2].map((k) => B(D[k], U[k], L[k], R[k]) - ((1 - s) * (1 - t) * c00[k] + s * (1 - t) * c10[k] + (1 - s) * t * c01[k] + s * t * c11[k]));
 }
+// the seam (section 4) is laid first, so that with its corner rows 18-22 can run back to their own seam point
+const SEAM = seamPolyline();
+const cum = [0]; for (let k = 1; k < SEAM.line.length; k++) cum.push(cum[k - 1] + len(sub(SEAM.line[k], SEAM.line[k - 1])));
+const seamAt = (v) => {   // the seam's point for a fractional row v: by length, between the anchors
+  let a = 0; while (a < SEAM.anchors.length - 2 && SEAM.anchors[a + 1][0] < v) a++;
+  const [v0, k0] = SEAM.anchors[a], [v1, k1] = SEAM.anchors[a + 1], s = lerp(cum[k0], cum[k1], clamp((v - v0) / (v1 - v0), 0, 1));
+  let k = 1; while (k < cum.length - 1 && cum[k] < s) k++; const t = (s - cum[k - 1]) / ((cum[k] - cum[k - 1]) || 1); return [0, 1, 2].map((c) => lerp(SEAM.line[k - 1][c], SEAM.line[k][c], t)); };
 // the tube: each row v from its face point back to the seam, through the loft's sections
 for (let u = 1; u <= NU; u++) for (let v = 0; v <= NV; v++) {
-  const f = pts[T[0][v]], Xs = v >= 21 ? WS_X : SEAM_X, X = lerp(f[0], Xs, u / NU), p = loftAt(X, rowIndex(X)(v));
+  const f = pts[T[0][v]], Xs = WS_CORNER && v >= 18 ? seamAt(v)[0] : v >= 21 ? WS_X : SEAM_X, X = lerp(f[0], Xs, u / NU), p = loftAt(X, rowIndex(X)(v));
   const w = u === 1 ? 0.5 : 0; pts[T[u][v]] = [X, lerp(p[1], f[1], w), lerp(p[2], f[2], w)];
 }
 for (const k of plane) pts[k][2] = 0;
@@ -129,6 +145,14 @@ for (const k of plane) pts[k][2] = 0;
 function seamPolyline() {
   const P = car.section(SEAM_X).P, SEG = car.SEGS, start = []; let n = 0; for (const s of SEG) { start.push(n); n += s; }
   const at = (k) => [SEAM_X, P[k].z, P[k].y], line = [];
+  if (WS_CORNER) {   // up the section to the hood line, then the windscreen's corner, then the base inward to the centre plane
+    const hz = hlAt(SEAM_X)[2]; let ih = start[5]; for (let k = start[5]; k < start[9]; k++) if (P[k].y <= hz) { ih = k; break; }
+    for (let k = 0; k <= ih; k++) line.push(at(k));
+    const iC = line.length; line.push(WS_CORNER_PT.slice());
+    for (const p of WS_BASE.filter((q) => q[2] < WS_CORNER_PT[2] - 1).sort((p, q) => q[2] - p[2])) line.push(p.slice());
+    const c = WS_BASE.reduce((m, p) => (p[2] < m[2] ? p : m)); line.push([c[0], c[1], 0]);
+    return { line, anchors: [[0, 0], [6, start[1] - 1], [8, start[3] - 1], [14, start[5] - 1], [17, ih], [18, iC], [22, line.length - 1]] };
+  }
   for (let k = 0; k < start[9]; k++) line.push(at(k));           // from the bottom on the centre plane up to the glass's edge
   if (WS_BASE) {   // then the windscreen's base, forward, as measured (cowl.json; the first loft's with --no-ws), from beside the seam to the centre plane
     const fwd = WS_BASE.filter((p) => p[0] < SEAM_X - 5).sort((p, q) => q[2] - p[2]);
@@ -142,12 +166,6 @@ function seamPolyline() {
   const hz = hlAt(SEAM_X)[2]; let ih = start[5]; for (let k = start[5]; k < start[9]; k++) if (P[k].y <= hz) { ih = k; break; }
   return { line, anchors: [[0, 0], [6, start[1] - 1], [8, start[3] - 1], [14, start[5] - 1], [17, ih], [22, line.length - 1]] };
 }
-const SEAM = seamPolyline();
-const cum = [0]; for (let k = 1; k < SEAM.line.length; k++) cum.push(cum[k - 1] + len(sub(SEAM.line[k], SEAM.line[k - 1])));
-const seamAt = (v) => {   // the seam's point for a fractional row v: by length, between the anchors
-  let a = 0; while (a < SEAM.anchors.length - 2 && SEAM.anchors[a + 1][0] < v) a++;
-  const [v0, k0] = SEAM.anchors[a], [v1, k1] = SEAM.anchors[a + 1], s = lerp(cum[k0], cum[k1], clamp((v - v0) / (v1 - v0), 0, 1));
-  let k = 1; while (k < cum.length - 1 && cum[k] < s) k++; const t = (s - cum[k - 1]) / ((cum[k] - cum[k - 1]) || 1); return [0, 1, 2].map((c) => lerp(SEAM.line[k - 1][c], SEAM.line[k][c], t)); };
 for (let v = 0; v <= NV; v++) pts[T[NU][v]] = seamAt(v);
 
 // ---- 5. the surface as weights over the cage, and what each of its points belongs to ----
@@ -341,7 +359,11 @@ function solve(weights) {
   // still meet edge to edge
   // the seam's column to the body's first (side.json), so the two meet; its rows along the windscreen's base
   // (17 up) only lightly, so the measured base (the seam's target, (c)) can move them and the body follows
-  if (SIDE1) for (let v = 0; v <= NV; v++) { const k = T[NU][v], w = WS_BASE && v >= 17 ? 2 : 40; for (const [c, idx] of [[0, ux], [1, uy], [2, uz]]) if (idx(k) >= 0) addRow([idx(k)], [1], SIDE1[v][c], w); }
+  // with the cornered seam its rows 17-22 (the crest's end, then the corner and the base) are held to the cornered line
+  // itself (seamAt), as firmly as the rows below are
+  // held to the body's first column (in the joined fit almost no limit point is the seam's alone, so (c) can't); otherwise
+  // to where the body last put them, loosely
+  if (SIDE1) for (let v = 0; v <= NV; v++) { const k = T[NU][v], own = WS_CORNER && v >= 17, q = own ? seamAt(v) : SIDE1[v], w = own ? 40 : WS_BASE && v >= 17 ? 2 : 40; for (const [c, idx] of [[0, ux], [1, uy], [2, uz]]) if (idx(k) >= 0) addRow([idx(k)], [1], q[c], w); }
   // (f5) the rows over the arch in order, going up (6 December, the gallery's audit): over the arch's top the lip's row (8)
   // stands on the arch's outline (Y ~790 at X -1,530) and row 9, held out to the hull, lay below it (Y ~738, Z ~1,000), so
   // the surface rose to the lip and doubled back down and out: a fold whose inward-facing side the side picture's camera
@@ -376,7 +398,7 @@ for (let it = 0; it < ITERS; it++) { last = solve(WEIGHTS); if (it === 0 || it =
 const outlineOfCage = new Map(); creaseRows.outline.forEach((k, n) => outlineOfCage.set(k, n));
 const hoodSeam = (() => { const X = SD.positions(L, [...P, ...FIXED]), pts = onOutline.filter((a) => X[3 * a + 2] >= -0.5).map((a) => { let s = 0, w = 0; D[a].idx.forEach((i, n) => { s += D[a].w[n] * outlineOfCage.get(i); w += D[a].w[n]; }); return [s / w, X[3 * a], X[3 * a + 1], X[3 * a + 2]]; });
   return pts.sort((a, b) => a[0] - b[0]).map((p) => p.slice(1).map((x) => +x.toFixed(1))); })();
-const out = { about: 'nose.mjs: the Polestar 5\'s front end (hood, fenders, face, underside) as a cage of four-sided faces for the car\'s left half, mirrored in z = 0, evaluated by kit/subd.js. mm, the car\'s frame (X forward to −, Y up, Z left). Fitted to front.json\'s hood lines, the carved envelope (where it can be the surface), the loft\'s section at the seam, the arch and the underside.', levels: LEVELS, seamX: SEAM_X, windscreenBaseX: WS_X,
+const out = { about: 'nose.mjs: the Polestar 5\'s front end (hood, fenders, face, underside) as a cage of four-sided faces for the car\'s left half, mirrored in z = 0, evaluated by kit/subd.js. mm, the car\'s frame (X forward to −, Y up, Z left). Fitted to front.json\'s hood lines, the carved envelope (where it can be the surface), the loft\'s section at the seam, the arch and the underside.', levels: LEVELS, seamX: SEAM_X, windscreenBaseX: WS_X, ...(WS_CORNER ? { cornerSeam: true } : {}),
   points: P.map((p) => p.map((x) => +x.toFixed(2))), faces, creases: creases.map(([a, b]) => [a, b]), parts: tags.map((t) => t.part), plane: [...plane].sort((a, b) => a - b),
   rows: { NU, NV, NI, NJ, lip: V_LIP, hood: V_HOOD }, seams: { hood: hoodSeam }, fit: Object.fromEntries(Object.entries(last).map(([k, r]) => { const a = r.map(Math.abs).sort((p, q) => p - q); return [k, { n: a.length, median: +a[a.length >> 1].toFixed(1), rms: +Math.sqrt(r.reduce((x, y) => x + y * y, 0) / r.length).toFixed(1) }]; })) };
 { const folded = P.filter((q) => q[2] < -0.01).length; if (folded) throw new Error(`the fit folded the cage: ${folded} of its points crossed the centre plane (a weight too strong for it); nothing written`); }

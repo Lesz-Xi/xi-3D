@@ -307,6 +307,79 @@
      1432
     ]
    ]
+  },
+  "a_outer_R": {
+   "tracer": "edge",
+   "what": "the A-pillar's outer edge on the car's right: the slender pillar's white against the side window's black frame, from the cowl up (the fender crest carried on)",
+   "pair": [
+    "02",
+    "06"
+   ],
+   "02": [
+    [
+     1238,
+     613
+    ],
+    [
+     1250,
+     640
+    ],
+    [
+     1258,
+     680
+    ],
+    [
+     1263,
+     713
+    ],
+    [
+     1267,
+     747
+    ],
+    [
+     1270,
+     780
+    ],
+    [
+     1273,
+     813
+    ],
+    [
+     1277,
+     845
+    ]
+   ],
+   "06": [
+    [
+     1495,
+     647
+    ],
+    [
+     1530,
+     652
+    ],
+    [
+     1570,
+     657
+    ],
+    [
+     1620,
+     666
+    ],
+    [
+     1670,
+     675
+    ],
+    [
+     1720,
+     684
+    ],
+    [
+     1770,
+     692
+    ]
+   ],
+   "why": "crossed between 02 and 06, as a_glass_R is: from the front (03) the pillar runs back nearly along the line of sight. With a_glass_R it bounds the pillar (PLAN construction-2026-12-10 \u203a What their top picture shows, 12 December)"
   }
  }
 }

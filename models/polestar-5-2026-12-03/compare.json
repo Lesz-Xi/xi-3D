@@ -205,65 +205,65 @@
   "masks": "vision",
   "spin": {
    "frames": 200,
-   "body": 9.32,
-   "body95": 24.07,
-   "whole": 14.77,
-   "within6": 8
+   "body": 9.03,
+   "body95": 22.97,
+   "whole": 14.6,
+   "within6": 7
   },
   "gallery": {
    "01": {
-    "body": 9.3,
+    "body": 9.2,
     "body95": 28.8,
     "bodyWorst": 50.6,
-    "whole": 8.7
+    "whole": 8.6
    },
    "02": {
-    "body": 7.3,
-    "body95": 20.5,
-    "bodyWorst": 47.9,
-    "whole": 12.5
+    "body": 6.2,
+    "body95": 15.1,
+    "bodyWorst": 45.3,
+    "whole": 11.9
    },
    "03": {
-    "body": 17.7,
-    "body95": 41,
-    "bodyWorst": 59.2,
-    "whole": 15.2
+    "body": 15.4,
+    "body95": 37.9,
+    "bodyWorst": 56.6,
+    "whole": 13.8
    },
    "04": {
-    "body": 11.1,
-    "body95": 26.6,
+    "body": 10.8,
+    "body95": 28.8,
     "bodyWorst": 47,
-    "whole": 16.2
+    "whole": 16
    },
    "05": {
-    "body": 11.4,
+    "body": 11.3,
     "body95": 27.5,
     "bodyWorst": 36.9,
     "whole": 14.1
    },
    "06": {
-    "body": 13,
+    "body": 13.2,
     "body95": 43.3,
     "bodyWorst": 49.2,
-    "whole": 13
+    "whole": 13.2
    }
   },
   "byQuarter": [
    {
     "from": 0,
-    "body": 9.1
+    "body": 8.7
    },
    {
     "from": 50,
-    "body": 9.4
+    "body": 9.1
    },
    {
     "from": 100,
-    "body": 9.7
+    "body": 9.6
    },
    {
     "from": 150,
-    "body": 9.1
+    "body": 8.7
    }
   ]
  }

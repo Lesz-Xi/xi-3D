@@ -886,3 +886,38 @@ The cowl's height along the windscreen's base came from the first loft (nose.mjs
 | Ripple (fairness.mjs): hood, fender, doors, haunch, all /m | 0.658, 2.755, 1.881, 2.62, 1.936 | 0.653, 2.745, 1.862, 2.59, 1.918 |
 
 The whole chain with it (verify 20 of 20; `check.py`: the body 0.13 mm at most from subd.js, the rest 0.001, the cameras within 0.008 px; the kit's tests pass): **outlines** the 360° 9.58 → 9.32 mm (95th 24.68 → 24.07), the gallery 02 7.6 → 7.3, the others within 0.1. **Lines** (blender/measure/lines.py, recall): the hood at the cowl (R4) 0.43 → 0.46, the others within 0.02. **Stripes** through 02 (the bench, `zebra`): the cowl's band a little calmer; the knot at the A-pillar's foot remains, a small closed ring where it was a cusp (sketch: `audit-2026-12-10/zebra-02-cowl-pair.png`). It sits where the seam's straight cut at X −1,080 meets the windscreen's corner: the glass begins at the seam column there, 50–130 mm ahead of the measured base at the corners, and 90 mm behind it at the centre (`AUDIT.md` › 2.4, 45 mm short in the top picture). That is construction, the next step: the seam behind the windscreen's corners, so that the measured base is the panel's edge all the way across.
+
+### The A-pillar on two lines (2026-12-12; PLAN › Phase 2, the A-pillar re-laid, Chief's choice)
+
+Their top picture settles the A-pillar's construction. The fender crest doesn't end at the windscreen's corner: it runs on past it as the A-pillar's outer edge, a slender white strip of steady width, with the windscreen's glass edge inboard of it and the side window's black frame outboard. That is our cage's own topology: row 17 is the crest and the rail, row 18 is where the glass begins. Both rows lay too far inboard up the pillar, 97–146 and 127–172 mm.
+
+On the way here, three things were tried and not kept (PLAN; the code as patches beside the sketch):
+- the seam moved back to X −958, which put it on the front arch's rear edge (a fold of 74°);
+- row 17 alone held to the glass edge, which left a staircase of faces at the windscreen's corner;
+- the hood crease ended at the corner, which left a spike at the cowl.
+
+**The outer edge, measured.** `a_outer_R` in cowl.json (seeds-cowl.json): the pillar's white against the side window's frame, crossed between 02 and 06 as a_glass_R is, since from the front (03) the pillar runs back along the line of sight. It has 95 points, with the two readings meeting within 0.10 px at the median. Drawn into 03, which plays no part in the crossing, it lies 2.7 px (3.4 mm) from the line there. Our surface lay about 50 mm inside it.
+
+**The construction.** The default since Chief kept it, 12 December:
+- **nose.mjs:** the seam's rows 0–17 stay on the loft's section at X −1,080, behind the arch; row 17 is the crest's end. Row 18 is the windscreen's corner: the mean of the measured base's two ends, which lie 24 mm apart with the right's mirrored. Rows 19–22 follow the measured base to the centre plane, and rows 17–22 are held there as cage points (weight 40). In the joined fit almost no limit point is the seam's alone, so the seam's own hold couldn't. nose.json says `cornerSeam`. `--no-ws-corner` leaves it out.
+- **side.mjs:** row 18 starts and is held on the windscreen's glass edge, from the corner up a_glass_R mirrored. Row 17 starts and is held on the outer edge, a_outer_R mirrored, and ahead of it on a line from the seam's crest, outboard of the corner. Rows 15–16 lie between the belt and row 17. Columns for rows 18–22 start from the seam's own X. The foot needs no glass of its own (A_FOOT). side.json says `pillar`. `--no-pillar` leaves it out.
+
+The faces are labelled as along the rest of the car: the side window to row 17, the pillar between 17 and 18 in paint, the glass from 18. With both options off, nose.json and side.json are byte for byte the code's before them.
+
+The sketch's render.py drops the front pillar mask (6 December, ledger #20) when side.json says `pillar`. That mask faked a slender strip on the old wide band; on the real one it lands at grazing angles and speckles. `P5_PILLAR_MASK=1` keeps it.
+
+| The whole chain, from the committed files | e1167a7 | The pillar on two lines |
+|---|---|---|
+| Outline, the 360° | 9.32 mm | 9.0 mm (95th 24.07 → 23.0) |
+| Lines, R12 A-pillar far side (recall / F) | 0.57 / 0.64 | 0.72 / 0.76 |
+| R13 A-pillar near side | 0.62 / 0.68 | 0.77 / 0.79 |
+| R1 fender crest and cowl | 0.52 / 0.59 | 0.44 / 0.53 |
+| R4 hood at the cowl | 0.46 / 0.48 | 0.43 / 0.46 |
+| Whole views, F (V01–V06) | .71 .64 .67 .60 .55 .57 | .70 .65 .67 .59 .56 .59 |
+| The cage's worst bend next to the seam | 17.3° | 15–19° |
+
+Verify passes 20 of 20. `check.py` finds Blender's surfaces within 0.08 mm of subd.js's and the cameras within 0.008 px. The kit's tests pass.
+
+From above, the white strip runs unbroken from the fender crest up the pillar, and the windscreen's corner turns on a curve. In the three-quarter view the pillar is a clean strip, and the grey slabs on the old windscreen are gone (sketch: `audit-2026-12-10/pillar-two-lines/`).
+
+What remains: R1 loses along the pillar's own lines in the side view. Row 17 holds to about 22 mm inside the measured outer edge (scratch fit), against the envelope, so from the side the pillar's lines sit a little low. Closing that is next.
