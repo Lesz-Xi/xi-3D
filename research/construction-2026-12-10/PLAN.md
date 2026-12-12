@@ -370,7 +370,9 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
    - the side view rose from 0.70 to 0.72 F, the front three-quarter from 0.65 to 0.66;
    - nothing else moved.
 
-   The section is still to do. In the 360° frames the insert's edges sit 10–13 mm from where our skin carries them, on both sides, and the frame's top face shows as a lit band on both ramps. That is the sweep above: parts.json and build.py are not built yet.
+   **The insert is a reflection, not paint** (13 December, after the commit; sketch: `audit-2026-12-10/sill/06-blade-in-the-360-frames-0-15-190.jpg`). In the 360°'s frames, under a darker floor, the insert is as black as the frame and its lower edge is gone, while the body above reads light. It is the blade's lower face, turned down, catching the gallery studio's white floor. The insert pocket, painted, stands in for that reflection. Its misses in the 360° (2.7–3.5 px) are not depth: every camera looks down at the blade by only 4–6°, so 10 mm across the car moves a level edge under 1 mm.
+
+   The section is still to do: an upper face and a lower face turned under it, both gloss black, swept along the blade (parts.json and build.py, not built yet). Its test is our studio's floor lighting the lower face where theirs shows the insert; then the insert pocket goes.
 
 3. **The intake and splitter** (R7; views 02, 03):
    - a trapezoid opening, two angled side blades;

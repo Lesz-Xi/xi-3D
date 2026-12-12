@@ -969,11 +969,11 @@ Still to do: the rear corners read slightly crinkled from behind, where the one-
 
 ### The side blade and the sill's shoulder (2026-12-13; PLAN › Phase 3, the sill)
 
-Read column by column in the side picture (01), the blade is a gloss black frame around a body-colour insert. The frame's top climbs a ramp from the sill's shoulder at the front, runs along the doors, and turns down a ramp back onto the shoulder at the rear. The insert comes to a point at each end, at x 1,446 and 2,287 in the picture. The frame's lower edge is the shoulder's crease, which the blade sits on. The shoulder itself, a ledge over a crease about 17 px tall, runs level from behind the front arch to the blade's tip, and from the blade's end to the rear tyre. Until now render.py painted all of this as bands by height, the insert cut square at Y −0.72 and 0.69 m, and black on either side out to the arches.
+Read column by column in the side picture (01), the blade reads as a gloss black frame around a bright insert. The frame's top climbs a ramp from the sill's shoulder at the front, runs along the doors, and turns down a ramp back onto the shoulder at the rear. The insert comes to a point at each end, at x 1,446 and 2,287 in the picture. The frame's lower edge is the shoulder's crease, which the blade sits on. The shoulder itself, a ledge over a crease about 17 px tall, runs level from behind the front arch to the blade's tip, and from the blade's end to the rear tyre. Until now render.py painted all of this as bands by height, the insert cut square at Y −0.72 and 0.69 m, and black on either side out to the arches.
 
 So it is four pockets traced in 01 (seeds-lamps.json › 01), each mirrored in space for the right side (`oneSide`):
 - **blade**, the frame, `finish: "blade"`;
-- **blade_insert**, `finish: "paint"`, laid 1.6 mm proud so it lies over the frame;
+- **blade_insert**, `finish: "paint"`, laid 1.6 mm proud so it lies over the frame: the gallery's look, not the insert's material (below);
 - **shoulder_front** and **shoulder_rear**, `finish: "blade"`.
 
 lamps.mjs learned `lift`: how far a pocket's panel lies off the body (0.8 mm unless set). Every committed line and panel comes out as before.
@@ -983,7 +983,9 @@ In the 360° frames:
 - the insert's edges miss by 2.7–3.5 px (10–13 mm), on both sides;
 - the crease misses by 2.9–3.3 px ahead of the blade and along its left side, and by 1.0–1.1 px elsewhere.
 
-The side picture cannot see depth, and the pockets lie on our skin. The 360° frames say their edges stand elsewhere: the blade has a section of its own. Its top face shows in 01 as a lit band 6–16 px tall on both ramps.
+These misses are not depth. Every camera looks down at the blade by 4–6° from about 11 m away, so a lateral offset of 10 mm moves a level edge less than 1 mm up or down. Drawn over the 360°'s frames 0, 15 and 190, the lines show the cause. Under that studio's darker floor, the area the insert covers is as black as the frame, and the insert's lower edge is not there. The frame's top and the insert's top are. The body above reads light in both.
+
+So the insert is not paint. It reads as the blade's lower face, turned down, catching the gallery studio's white floor. Its top edge lies near the crease where the blade's upper face turns under, and its lower edge is where that reflection ends. The insert pocket stands in for the reflection until the blade's section is modelled. The frame's top face also shows in 01, as a lit band 6–16 px tall on both ramps.
 
 In the sketch's render (not in git), finish `blade` is the cladding's own gloss black at its fitted strength. Over the pockets' span the cladding above the crease is paint, so the pockets alone draw the blade. `P5_BLADE_BANDS=1` brings the old bands back.
 
@@ -999,5 +1001,5 @@ R3 holds at 0.63 F, and every other region and view is unchanged, outline includ
 The blade alone, with the black left on either side, gave R2 0.78 and R5 0.56. That black ran to the arches as a block cut square at the blade's ends, several times the shoulder's height, where theirs has only its thin ledge. Traced as its own pockets, the shoulder took R2 to 0.81.
 
 Still to do:
-- the blade's section: it stands off the skin, and its insert's edges sit 10–13 mm from where our skin carries them (the sweep in PLAN › Phase 3);
+- the blade's section (the sweep in PLAN › Phase 3): an upper face and a lower face turned under it, both gloss black, so that our studio's floor lights the lower face where theirs shows the insert; then the insert pocket goes;
 - the sill's face below the blade reads as paint, where theirs is dark grey.
