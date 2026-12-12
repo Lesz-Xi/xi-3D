@@ -378,7 +378,7 @@ for (const [id, view] of Object.entries(SEEDS)) for (const [pname, pk] of Object
     const vid = (c, r) => c * (ROWS + 1) + r;
     for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) { const P0 = a[c], n = M.cross(M.sub(b[c], a[c]), M.sub(a[c + 1], a[c])), toward = M.dot(n, M.sub(K.C.C, P0)) >= 0;
       const q = [vid(c, r), vid(c + 1, r), vid(c + 1, r + 1), vid(c, r + 1)]; if (toward) idx.push(q[0], q[3], q[2], q[0], q[2], q[1]); else idx.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
-    panels.push({ name: `${side}.${pname}`, what: pk.what, lit: !!pk.lit, view: id, pos, idx, columns: COLS, rows: ROWS, inSpace: true, uvA: [], uvB: [] });
+    panels.push({ name: `${side}.${pname}`, what: pk.what, lit: !!pk.lit, ...(pk.finish ? { finish: pk.finish } : {}), view: id, pos, idx, columns: COLS, rows: ROWS, inSpace: true, uvA: [], uvB: [] });
     say(`  pocket ${side}.${pname}: a ruled panel of ${COLS} × ${ROWS} between its crossed chains, set in`);
     continue;
   }
@@ -395,7 +395,7 @@ for (const [id, view] of Object.entries(SEEDS)) for (const [pname, pk] of Object
     const [i0, i1, i2, i3] = q.map(([x, y]) => vid(x, y)), n = M.cross(M.sub(P[1], P[0]), M.sub(P[2], P[0]));
     if (M.dot(n, M.sub(K.C.C, P[0])) >= 0) idx.push(i0, i1, i2, i0, i2, i3); else idx.push(i0, i2, i1, i0, i3, i2);
   }
-  panels.push({ name: `${side}.${pname}`, what: pk.what, lit: !!pk.lit, view: id, pos, idx, columns: COLS, rows: ROWS, uvA: a, uvB: b });
+  panels.push({ name: `${side}.${pname}`, what: pk.what, lit: !!pk.lit, ...(pk.finish ? { finish: pk.finish } : {}), view: id, pos, idx, columns: COLS, rows: ROWS, uvA: a, uvB: b });
   say(`  pocket ${side}.${pname}: a grid of ${COLS} × ${ROWS} on the body, ${idx.length / 3} triangles`);
 }
 

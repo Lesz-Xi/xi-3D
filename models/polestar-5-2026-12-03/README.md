@@ -921,3 +921,21 @@ Verify passes 20 of 20. `check.py` finds Blender's surfaces within 0.08 mm of su
 From above, the white strip runs unbroken from the fender crest up the pillar, and the windscreen's corner turns on a curve. In the three-quarter view the pillar is a clean strip, and the grey slabs on the old windscreen are gone (sketch: `audit-2026-12-10/pillar-two-lines/`).
 
 What remains: R1 loses along the pillar's own lines in the side view. Row 17 holds to about 22 mm inside the measured outer edge (scratch fit), against the envelope, so from the side the pillar's lines sit a little low. Closing that is next.
+
+### The rear bumper's U-trim (2026-12-12; PLAN › Phase 3, the rear lower bumper first)
+
+Their rear bumper carries a satin silver trim on the black: from each corner a thin band runs in, steps down a diagonal and runs level across the middle, about 35 px deep there in the rear picture. Ours had none.
+
+It is a pocket like the reflector's, traced in the rear picture (seeds-lamps.json, 05 › `u_trim_top`, `u_trim_bottom`) on a crop with its levels stretched, on the car's left and mirrored. About 350 points on each edge, all met on the body. In the 360° frames the upper edge sits 0.28 px (0.9 mm) from theirs at the median and the lower 0.70 px (2.2 mm). In the rear three-quarter picture the lower edge lies within 1.6 px over 81% of its length. The upper edge is found there over 24% only, 6.2 px off, where the diagonal turns away from that camera.
+
+The pocket says `finish: "trim"`, which lamps.mjs now carries into its panel. The pocket is flush: a grid of 138 × 6 on the body each side. The sketch's build gives such panels their own material, a satin aluminium in the render.
+
+| The whole chain from lamps on, against 221299f | Before | With the trim |
+|---|---|---|
+| R9, lower bumper (recall / F) | 0.35 / 0.46 | 0.41 / 0.50 |
+| R10, bumper corner | 0.49 / 0.52 | 0.50 / 0.54 |
+| Whole views, F: rear three-quarter, rear | 0.59, 0.56 | 0.60, 0.58 |
+
+Every other region and view is the same to the hundredth, and verify passes 20 of 20.
+
+The trim reads darker than theirs. The lower rear faces down and away from the studio's lights while their picture lights it; in the body's silver paint it reads the same, so that is Phase 4's (the light), not the trim's. The leg at each corner, the diffuser's step and the plate's recess are the group's next parts.

@@ -376,6 +376,13 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
    - the painted band at the windscreen's base taken off (ledger #20).
 6. **The arch lips** as flanges with a measured radius (R1; ledger #18).
 
+**Begun, 12 December 2026 (Chief's choice).** The rear bumper's U-trim, a flush pocket traced in the rear picture with `finish: "trim"`, satin aluminium in the render (README › The rear bumper's U-trim):
+- R9 rose from 0.35 to 0.41 recall (F 0.46 to 0.50), and R10 from 0.52 to 0.54 F;
+- the whole rear view rose from 0.56 to 0.58 F;
+- nothing else moved.
+
+Next in the group: the trim's legs at the corners, the diffuser stepped back, and the plate's recess.
+
 **Pass, per group:**
 - Recall and precision ≥ 0.80 in its regions.
 - The group beside theirs in its close-up views.

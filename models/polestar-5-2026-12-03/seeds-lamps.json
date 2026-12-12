@@ -791,6 +791,110 @@
        951
       ]
      ]
+    },
+    "u_trim_top": {
+     "tracer": "edge",
+     "channel": "luma",
+     "edgeSigma": 2.5,
+     "what": "the rear bumper's U-trim, its upper edge: the silver band from the bumper's corner in, down its diagonal, level to the middle (Phase 3, 12 December)",
+     "seeds": [
+      [
+       1230,
+       1393
+      ],
+      [
+       1280,
+       1392
+      ],
+      [
+       1340,
+       1394
+      ],
+      [
+       1380,
+       1404
+      ],
+      [
+       1420,
+       1424
+      ],
+      [
+       1460,
+       1444
+      ],
+      [
+       1500,
+       1454
+      ],
+      [
+       1560,
+       1457
+      ],
+      [
+       1660,
+       1457
+      ],
+      [
+       1780,
+       1457
+      ],
+      [
+       1900,
+       1457
+      ]
+     ]
+    },
+    "u_trim_bottom": {
+     "tracer": "edge",
+     "channel": "luma",
+     "edgeSigma": 2.5,
+     "what": "the U-trim's lower edge, as its upper",
+     "seeds": [
+      [
+       1232,
+       1406
+      ],
+      [
+       1300,
+       1407
+      ],
+      [
+       1340,
+       1410
+      ],
+      [
+       1380,
+       1427
+      ],
+      [
+       1420,
+       1450
+      ],
+      [
+       1460,
+       1468
+      ],
+      [
+       1500,
+       1482
+      ],
+      [
+       1560,
+       1491
+      ],
+      [
+       1660,
+       1492
+      ],
+      [
+       1780,
+       1492
+      ],
+      [
+       1900,
+       1492
+      ]
+     ]
     }
    },
    "pockets": {
@@ -821,6 +925,16 @@
      "b": [
       "housing_bottom"
      ]
+    },
+    "u_trim": {
+     "what": "the rear bumper's U-trim, a satin silver band on the black bumper",
+     "a": [
+      "u_trim_top"
+     ],
+     "b": [
+      "u_trim_bottom"
+     ],
+     "finish": "trim"
     }
    },
    "cross": {
