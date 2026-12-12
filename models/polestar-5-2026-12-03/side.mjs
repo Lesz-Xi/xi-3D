@@ -363,6 +363,12 @@ const TAIL = JSON.parse(fs.readFileSync(path.join(here, 'seeds-tail.json'), 'utf
 const camRay = (id, u, v, n, d0) => { const c = galleryCamera(meas, id), r = [(u - c.cx) / c.f, (v - c.cy) / c.f, 1], dir = [0, 1, 2].map((j) => c.R[0][j] * r[0] + c.R[1][j] * r[1] + c.R[2][j] * r[2]), t = (d0 - dot(n, c.C)) / dot(n, dir); return c.C.map((x, j) => x + t * dir[j]); };
 const LOWER_SIDE = TAIL.side01.map(([u, v]) => camRay('01', u, v, [0, 0, 1], TAIL.sideZ)).map((P) => [P[0], P[1]]);
 const X_LOW_END = LOWER_SIDE[LOWER_SIDE.length - 1][0];
+// (13 December: PLAN › Phase 3, the rear bumper; the default since it beat be03912, --no-rear-floor leaves it out) behind the rear wheel their lowest outline in the
+// side picture is the bumper's lower edge (side01): nothing of their underside shows below it. Ours did, 60-110 mm lower.
+// Each underside point there is held no lower than the height at which it would sit on that edge, at its own depth.
+const REAR_FLOOR = !args.includes('--no-rear-floor');
+const CAM01 = galleryCamera(meas, '01'), proj01 = (P) => { const d = sub(P, CAM01.C), q = [0, 1, 2].map((k) => CAM01.R[k][0] * d[0] + CAM01.R[k][1] * d[1] + CAM01.R[k][2] * d[2]); return [CAM01.cx + CAM01.f * q[0] / q[2], CAM01.cy + CAM01.f * q[1] / q[2]]; };
+const EDGE01 = TAIL.side01.slice().sort((a, b) => a[0] - b[0]), edgeV = (u) => (u < EDGE01[0][0] || u > EDGE01[EDGE01.length - 1][0] ? null : interp(EDGE01, u));
 const LOWER_REAR = TAIL.rear05.map(([u, v]) => camRay('05', u, v, [1, 0, 0], X_LOW_END)).map((P) => [Math.abs(P[2]), P[1]]);
 const lowerRear = (() => { const by = new Map(); for (const [z, y] of LOWER_REAR) { const k = Math.round(z / 20); by.set(k, [...(by.get(k) || []), [z, y]]); }
   const L = [...by.values()].map((g) => [g.reduce((a, q) => a + q[0], 0) / g.length, g.reduce((a, q) => a + q[1], 0) / g.length]).sort((a, b) => a[0] - b[0]);
@@ -516,6 +522,10 @@ function solve(weights) {
   for (let a = 0; a < nLimit; a++) { const tg = vTag[a], p = pos(a); if (!tg || tg.tail || tg.v >= 6 || p[2] < -0.5) continue;
     const y = p[0] <= X_LEG ? zb(clamp(p[0], car.XF, XR)) : lerp(Y_LEG, Y_LIP, clamp((p[0] - X_LEG) / (X_TAIL - X_LEG), 0, 1));
     stat('underside', p[1] - y); addVertexRow(a, [0, 1, 0], y, weights.under); }
+  // (e1) behind the rear wheel, no underside point below their lowest outline in the side picture
+  if (REAR_FLOOR) for (let a = 0; a < nLimit; a++) { const tg = vTag[a], p = pos(a); if (!tg || tg.tail || tg.v >= V_LIP || p[2] < -0.5 || p[0] < X_LEG) continue;
+    const [u, v] = proj01(p), ve = edgeV(u); if (ve === null || v <= ve + 0.5) continue;
+    const Y = camRay('01', u, ve, [0, 0, 1], p[2])[1]; stat('the underside behind the rear wheel, under their side outline', p[1] - Y); addVertexRow(a, [0, 1, 0], Y, weights.line); }
   // (e2) the well: over the rear wheel the underside's edge and the well's wall stay at the well's inner face
   for (let u = 1; u < NU; u++) { const c = COL[u]; if (!c.arch) continue; const k6 = T[u][6], k7 = T[u][7], { L, N } = c.arch;
     addRow([col[3 * k6 + 2]], [1], Y_WELL, weights.well); addRow([col[3 * k7 + 2]], [1], Y_WELL, weights.well);

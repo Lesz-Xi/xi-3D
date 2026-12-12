@@ -403,6 +403,17 @@ So the group is mostly not parts in space:
 - **The diffuser** is the underside's upsweep behind the rear wheel, about 30 mm: a change to the side fit's underside, whose target at the tail should follow the side picture's bottom edge, not a constant clearance.
 - **A step** under the trim, if the pictures show one once those are in, is the one candidate left for a part.
 
+**Built, 13 December (Chief's choice: panels and the underside).** Both are on the skin (README › The rear bumper's shelf and the underside behind the rear wheel):
+- the shelf's silver, a paint pocket traced in 04 and mirrored in space for the right;
+- the underside behind the rear wheel, held no lower than their side outline.
+
+Against be03912:
+- R9 rose from 0.50 to 0.58 F, R10 from 0.54 to 0.55, R11 from 0.63 to 0.65;
+- the outline went from 9.0 to 8.9 mm;
+- the rear three-quarter view rose from 0.60 to 0.61 F, and the rear view stayed at 0.58.
+
+Left: a slight crinkle at the rear corners, and the diffuser's step and fins.
+
 **Pass, per group:**
 - Recall and precision ≥ 0.80 in its regions.
 - The group beside theirs in its close-up views.

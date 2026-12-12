@@ -991,6 +991,141 @@
      "side": "left"
     }
    }
+  },
+  "04": {
+   "surface": "rear",
+   "check": "05",
+   "lines": {
+    "shelf_out": {
+     "tracer": "edge",
+     "channel": "luma",
+     "edgeSigma": 2.5,
+     "what": "the rear bumper's body-colour shelf, its outer edge: up the corner's leg from the lower lip and along the shelf's top to where it meets the band (Phase 3, 13 December)",
+     "seeds": [
+      [
+       2395,
+       1515
+      ],
+      [
+       2410,
+       1490
+      ],
+      [
+       2435,
+       1450
+      ],
+      [
+       2465,
+       1410
+      ],
+      [
+       2490,
+       1380
+      ],
+      [
+       2510,
+       1358
+      ],
+      [
+       2530,
+       1348
+      ],
+      [
+       2560,
+       1343
+      ],
+      [
+       2610,
+       1340
+      ],
+      [
+       2660,
+       1337
+      ],
+      [
+       2690,
+       1338
+      ],
+      [
+       2720,
+       1348
+      ],
+      [
+       2750,
+       1362
+      ],
+      [
+       2790,
+       1368
+      ]
+     ]
+    },
+    "shelf_in": {
+     "tracer": "edge",
+     "channel": "luma",
+     "edgeSigma": 2.5,
+     "what": "the shelf's inner edge onto the black diffuser: up the leg's inner side and along under the shelf to the band",
+     "seeds": [
+      [
+       2430,
+       1525
+      ],
+      [
+       2450,
+       1485
+      ],
+      [
+       2475,
+       1460
+      ],
+      [
+       2500,
+       1450
+      ],
+      [
+       2540,
+       1450
+      ],
+      [
+       2590,
+       1450
+      ],
+      [
+       2640,
+       1448
+      ],
+      [
+       2690,
+       1442
+      ],
+      [
+       2740,
+       1430
+      ],
+      [
+       2780,
+       1415
+      ],
+      [
+       2800,
+       1407
+      ]
+     ]
+    }
+   },
+   "pockets": {
+    "shelf": {
+     "what": "the rear bumper's body-colour shelf over the diffuser, with its leg down each corner",
+     "a": [
+      "shelf_out"
+     ],
+     "b": [
+      "shelf_in"
+     ],
+     "finish": "paint"
+    }
+   },
+   "oneSide": true
   }
  }
 }

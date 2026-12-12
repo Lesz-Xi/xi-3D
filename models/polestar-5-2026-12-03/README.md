@@ -939,3 +939,30 @@ The pocket says `finish: "trim"`, which lamps.mjs now carries into its panel. Th
 Every other region and view is the same to the hundredth, and verify passes 20 of 20.
 
 The trim reads darker than theirs. The lower rear faces down and away from the studio's lights while their picture lights it; in the body's silver paint it reads the same, so that is Phase 4's (the light), not the trim's. The leg at each corner, the diffuser's step and the plate's recess are the group's next parts.
+
+### The rear bumper's shelf and the underside behind the rear wheel (2026-12-13; PLAN › Phase 3)
+
+Measured silhouette against silhouette in the side picture, their rear bumper is not a ledge standing 100 mm proud (the reading of 12 December, corrected in PLAN). At the shelf's height their tail reaches past ours by 24 mm at most. Behind the rear wheel their lowest outline is the bumper's lower edge, 226 mm high at X 1,926 rising to 328 at 2,380. Ours hung 60–110 mm below it. So the group is two changes on the skin.
+
+**The shelf's silver**, a pocket traced in the rear three-quarter picture (seeds-lamps.json › 04, `shelf_out`, `shelf_in`), with `finish: "paint"`. Its outer edge runs from the lower lip up the corner's leg and along the shelf's top to the band, and reprojects within 0.52 px (1.7 mm) in the 360° frames. Its inner edge was found over part of its length only (2.88 px, 9.2 mm). lamps.mjs learned:
+- view 04: its search and check frames in the 360°, near frame 26;
+- a crop for its trace picture;
+- `oneSide`: a picture that sees one side only mirrors its left lines and pockets in space for the right.
+
+Every committed line and panel comes out as before.
+
+**The underside behind the rear wheel** (side.mjs (e1), the default; `--no-rear-floor` leaves it out, and is then byte for byte the code before). A one-sided hold: no underside point behind the arch may project below their lower edge in the side picture. Each point is held at the height where it would sit on that edge, at its own depth: 883 points, 2.2 mm from it at the median.
+
+| The whole chain, against be03912 | Before | Shelf and underside |
+|---|---|---|
+| R9, lower bumper (recall / F) | 0.41 / 0.50 | 0.51 / 0.58 |
+| R10, bumper corner | 0.50 / 0.54 | 0.56 / 0.55 |
+| R11, lamp corner | 0.54 / 0.63 | 0.56 / 0.65 |
+| Whole views, F: rear three-quarter, rear | 0.60, 0.58 | 0.61, 0.58 |
+| Outline, the 360° (95th) | 9.0 mm (23.0) | 8.9 mm (22.8) |
+
+The other regions stay within 0.02. Verify passes 20 of 20, and the kit's tests pass.
+
+Alone, the shelf cost the rear picture 0.03 in R10. Traced from the three-quarter view it lands as pale wedges at the rear corners, where theirs is dark. With the underside raised, R10 rose past where it was.
+
+Still to do: the rear corners read slightly crinkled from behind, where the one-sided hold lifts points unevenly. The diffuser's dark step and its fins are not modelled.

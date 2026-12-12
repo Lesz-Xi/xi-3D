@@ -115,7 +115,7 @@ for (const [id, view] of Object.entries(SEEDS)) {
     lines['right.' + name] = { view: id, side: 'right', name, what: L.what, lit: !!L.lit, slat: !!L.slat, seam: !!L.seam, r: L.r, traced: tr.length, ...mr };
     // a picture that sees one side only (the side picture): the right is the left mirrored, in space, and the 360°'s
     // frames facing the right check it on their own
-    if (mr.pts.length < 2 && m.pts.length >= 2) lines['right.' + name] = { ...lines['right.' + name], pts: m.pts.map(([x, y, z]) => [x, y, -z]), normals: m.normals.map(([x, y, z]) => [x, y, -z]), uv: [], mirroredFrom: 'left', mirroredInSpace: true };
+    if ((view.oneSide || mr.pts.length < 2) && m.pts.length >= 2) lines['right.' + name] = { ...lines['right.' + name], pts: m.pts.map(([x, y, z]) => [x, y, -z]), normals: m.normals.map(([x, y, z]) => [x, y, -z]), uv: [], mirroredFrom: 'left', mirroredInSpace: true };
     say(`${id} ${name}: left ${t.length} traced, ${m.pts.length} met (${m.grazing} grazing, ${m.missed} off the body); right ${tr.length} traced from the left mirrored, ${mr.pts.length} met (${mr.grazing} grazing)`);
   }
 }
@@ -152,7 +152,8 @@ for (const [id, view] of Object.entries(SEEDS)) for (const [id2, X] of Object.en
 //      the depth where the frames agree best. The search frames lie between the check frames below, two steps (3.6°)
 //      off them. A frame whose epipolar line runs within 25° of the line itself can't place it (a level line seen by
 //      cameras at one height) and is left out; a point no two frames can place keeps the body's depth. ----
-const SEARCH = { '01': { left: [2, 7, 12, 17, 183, 188, 193], right: [88, 93, 98, 103, 108, 113, 83] }, '03': { left: [157, 162, 167, 172, 177, 182, 187], right: [113, 118, 123, 128, 133, 138, 143] }, '05': { left: [17, 22, 27, 32, 37, 42, 47], right: [53, 58, 63, 68, 73, 78, 83] } };
+const SEARCH = { '01': { left: [2, 7, 12, 17, 183, 188, 193], right: [88, 93, 98, 103, 108, 113, 83] }, '03': { left: [157, 162, 167, 172, 177, 182, 187], right: [113, 118, 123, 128, 133, 138, 143] }, '05': { left: [17, 22, 27, 32, 37, 42, 47], right: [53, 58, 63, 68, 73, 78, 83] },
+  '04': { left: [12, 17, 22, 27, 32, 37, 42], right: [53, 58, 63, 68, 73, 78, 83] } };   // 04 stands ~44° round from the rear toward the left, near frame 26 (13 December)
 const T0 = -25, T1 = 110, responses = {};
 function response(id, L) {
   const kind = L.tracer === 'edge' ? 'edge' : 'light', key = `${id}.${L.channel}.${kind}`; if (responses[key]) return responses[key];
@@ -221,7 +222,7 @@ for (const [key, L] of Object.entries(lines).sort((a, b) => !!a[1].mirroredFrom 
 const spinCheck = {};
 // the frames that face each lamp: the 360° turns from the car's left side (frame 0) past its tail (50) and its right
 // (100) to its nose (150)
-const FRAMES = { '01': { left: [0, 5, 10, 15, 185, 190, 195], right: [85, 90, 95, 100, 105, 110, 115] }, '05': { left: [15, 20, 25, 30, 35, 40, 45], right: [55, 60, 65, 70, 75, 80, 85] }, '03': { left: [155, 160, 165, 170, 175, 180, 185], right: [115, 120, 125, 130, 135, 140, 145] } };
+const FRAMES = { '01': { left: [0, 5, 10, 15, 185, 190, 195], right: [85, 90, 95, 100, 105, 110, 115] }, '05': { left: [15, 20, 25, 30, 35, 40, 45], right: [55, 60, 65, 70, 75, 80, 85] }, '04': { left: [10, 15, 20, 25, 30, 35, 40], right: [55, 60, 65, 70, 75, 80, 85] }, '03': { left: [155, 160, 165, 170, 175, 180, 185], right: [115, 120, 125, 130, 135, 140, 145] } };
 for (const [id0, view] of Object.entries(SEEDS)) for (const name of Object.keys(view.lines)) for (const side of ['left', 'right']) {
   const c = { most: Math.max(20, ...((lines[`${side}.${name}`] || {}).depth || [0]).filter(Number.isFinite)) };
   const L = lines[`${side}.${name}`]; if (!L) continue;
@@ -369,6 +370,10 @@ function recessOf(id, side, pname, pk, A, B, COLS, ROWS) {
 const resample3 = (C, n) => { const cum = [0]; for (let i = 1; i < C.length; i++) cum.push(cum[i - 1] + M.norm(M.sub(C[i], C[i - 1]))); const T = cum[cum.length - 1], o = [];
   for (let c = 0; c <= n; c++) { const L = (T * c) / n; let i = 0; while (i < cum.length - 2 && cum[i + 1] < L) i++; const t = (L - cum[i]) / (cum[i + 1] - cum[i] || 1); o.push(M.add(C[i], M.mul(M.sub(C[i + 1], C[i]), t))); } return { o, T }; };
 for (const [id, view] of Object.entries(SEEDS)) for (const [pname, pk] of Object.entries(view.pockets || {})) for (const side of ['left', 'right']) {
+  // a picture that sees one side only (view.oneSide): the right pocket is the left one mirrored across the centre plane
+  if (view.oneSide && side === 'right') { const Lp = panels.find((p) => p.name === `left.${pname}`); if (!Lp) continue;
+    const pos = Lp.pos.map((x, i) => (i % 3 === 2 ? +(-x).toFixed(2) : x)), idx = []; for (let i = 0; i < Lp.idx.length; i += 3) idx.push(Lp.idx[i], Lp.idx[i + 2], Lp.idx[i + 1]);
+    panels.push({ ...Lp, name: `right.${pname}`, pos, idx, uvA: [], uvB: [], mirroredInSpace: true }); say(`  pocket right.${pname}: the left one mirrored, in space`); continue; }
   if (pk.space) {   // a pocket set in: a ruled panel between its two crossed chains, in space
     const A = pk.a.flatMap((n) => lines[`${side}.${n}`].pts), B = pk.b.flatMap((n) => lines[`${side}.${n}`].pts);
     if (A.length < 5 || B.length < 5) { say(`  pocket ${side}.${pname}: its chains weren't crossed`); continue; }
@@ -412,7 +417,7 @@ const slats = tubesOf(true, (L) => L.slat);
 // ---- pictures: each view's lines and pockets over its picture; the three-quarter checks ----
 const out = path.join(SKETCH, PICTURES); fs.mkdirSync(out, { recursive: true });
 const pl = (P) => P.map(([u, v]) => `${u.toFixed(1)},${v.toFixed(1)}`).join(' ');
-const CROP = { '01': ['2000x700+1000+800', 'lines-01.jpg'], '03': ['2600x620+620+960', 'lines-03.jpg'], '05': ['1900x600+960+800', 'lines-05.jpg'] };
+const CROP = { '01': ['2000x700+1000+800', 'lines-01.jpg'], '03': ['2600x620+620+960', 'lines-03.jpg'], '05': ['1900x600+960+800', 'lines-05.jpg'], '04': ['1100x500+2200+1080', 'lines-04.jpg'] };
 for (const id of Object.keys(SEEDS)) {
   const draw = [];
   for (const p of panels.filter((q) => q.view === id && q.uvA.length)) draw.push(`stroke none fill '${p.lit ? '#ff2a6a55' : '#1f8bff44'}' polygon ${pl([...p.uvA, ...p.uvB.slice().reverse()])}`);
