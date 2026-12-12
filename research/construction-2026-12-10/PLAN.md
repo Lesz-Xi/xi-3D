@@ -381,7 +381,23 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
 - the whole rear view rose from 0.56 to 0.58 F;
 - nothing else moved.
 
-Next in the group: the trim's legs at the corners, the diffuser stepped back, and the plate's recess.
+What the rear three-quarter picture shows next (12 December; sketch: `audit-2026-12-10/u-trim/`). The silver is not a trim but a body-colour shelf: a broad lit ledge over the black diffuser, whose side turns down each corner to the lower lip. From straight behind (05) the shelf's front face reads as the band, and its side as a thin line, seen edge-on. Below it the diffuser steps in, dark, with its fins, and a lower lip catches the light as two bright lines.
+
+So the group is three parts in space:
+- the shelf, protruding, in paint;
+- the diffuser, stepped back, black, with fins;
+- the lip.
+
+None can be a panel on our smooth skin: traced in each picture they would land in different places on it. They are the first use of the part machinery above (a cage in Blender, shrinkwrapped, solidified, kept in parts.json).
+
+**Where the shelf's depth comes from (12 December, measured).** Not from crossing 05 with 04. Both cameras sit at 1,260–1,350 mm on a nearly level baseline, so their epipolar lines run along the band. Crossed, its edges came out 242–377 mm proud of our body, and only 17 of 348 points of the lower edge crossed at all: the A-pillar's 03 × 06 failure again. Met on our body, the band reprojects within 0.28 px (0.9 mm) in the 360° frames, so its run across the car is placed.
+
+The side picture (01) sees the protrusion in profile. Their bumper ends in a sharp rearward tip at its lower corner, a light edge rising diagonally to it. Ours ends in a rounded blob, roughly 100 mm short at the side picture's scale (sketch: `u-trim/01-rear-profile-theirs-ours.png`). The tail's lower edge read in 01 on 4 December (seeds-tail.json › side01) runs up to that tip at (3225, 1322); our surface rounds it off.
+
+So the shelf is built from three sources:
+- the band's run across the car, from 05 met on the body;
+- its profile and depth, from 01;
+- its shape at the corner, checked in 04.
 
 **Pass, per group:**
 - Recall and precision ≥ 0.80 in its regions.
