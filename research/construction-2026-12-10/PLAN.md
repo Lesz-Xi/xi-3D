@@ -374,6 +374,17 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
 
    The section is still to do: an upper face and a lower face turned under it, both gloss black, swept along the blade (parts.json and build.py, not built yet). Its test is our studio's floor lighting the lower face where theirs shows the insert; then the insert pocket goes.
 
+   **The section tried, 13 December (Chief's go; sketch: `audit-2026-12-10/sill/`, the trial `blade-section-trial.py`, pictures 07 and 08).** The 360° is the same car on an asphalt road by the sea, so the insert reads black there because it mirrors the road, and bright in the gallery because it mirrors the white studio. A glossy face, then, as corrected above. But in our render no section reproduces it:
+   - the blade's flat pockets swapped for a section bulged 12 mm off our skin, gloss black: the whole blade renders one dark band, with no lit insert;
+   - the same with the floor seen in reflections (`P5_FLOOR_MIRRORED=1`): still one dark band.
+
+   Three causes, each measured:
+   - **Our skin's facing.** Between the frame's traced top and bottom it faces down 27–28° mid-door, and 11–20° at X ±500. Our sill has a waist there: the blade's lower edge lies 832 mm out at X 0, 872–893 mm at the ends. No picture holds it: from above, the doors hide the sill, and from the front and back only its widest point shows.
+   - **The black's strength.** Our gloss black is the stand-in fitted to the flat blade: its coat scaled by 0.40 (render.py › BLACK_PARTS; the ledger's #10). The insert is about 8 times brighter than the frame in theirs (0.15 against 0.018, linear), more than any direction in our studio gives such a coat.
+   - **The floor.** Ours is a shadow catcher, not fitted as something reflections see. Theirs has a contact shadow about a metre out from the sill and is white beyond it.
+
+   So the section waits on evidence these pictures can't give: the sill's line along the doors, and a black and a floor fitted for reflections. The insert pocket stays as the stand-in for the reflection, and the shoulder's pockets stay as they are.
+
 3. **The intake and splitter** (R7; views 02, 03):
    - a trapezoid opening, two angled side blades;
    - the grille's slats and the sensor, recessed;
