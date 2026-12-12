@@ -392,7 +392,7 @@ for (const [id, view] of Object.entries(SEEDS)) for (const [pname, pk] of Object
   const K = caster(id), lenA = resample(A, 1).T, lenB = resample(B, 1).T, COLS = Math.max(8, Math.round(Math.max(lenA, lenB) / 5));
   const a = resample(A, COLS).out, b = resample(B, COLS).out, ROWS = Math.max(3, Math.round(Math.max(...a.map((p, c) => Math.hypot(p[0] - b[c][0], p[1] - b[c][1]))) / 6));
   recesses.push(recessOf(id, side, pname, pk, A, B, COLS, ROWS));
-  const grid = []; for (let c = 0; c <= COLS; c++) { const col = []; for (let r = 0; r <= ROWS; r++) { const u = a[c][0] + (b[c][0] - a[c][0]) * r / ROWS, v = a[c][1] + (b[c][1] - a[c][1]) * r / ROWS, h = K.hit(u, v); col.push(h ? M.add(h.P, M.mul(h.n, 0.8)) : null); } grid.push(col); }
+  const grid = []; for (let c = 0; c <= COLS; c++) { const col = []; for (let r = 0; r <= ROWS; r++) { const u = a[c][0] + (b[c][0] - a[c][0]) * r / ROWS, v = a[c][1] + (b[c][1] - a[c][1]) * r / ROWS, h = K.hit(u, v); col.push(h ? M.add(h.P, M.mul(h.n, pk.lift ?? 0.8)) : null); } grid.push(col); }
   const pos = [], idx = [], ids = new Map(), vid = (c, r) => { const k = c * (ROWS + 1) + r; if (!ids.has(k)) { ids.set(k, pos.length / 3); pos.push(...grid[c][r].map((x) => +x.toFixed(2))); } return ids.get(k); };
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
     const q = [[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1]]; if (q.some(([x, y]) => !grid[x][y])) continue;

@@ -365,6 +365,12 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
    - **parts.json:** a part is a section, a line it follows and its finishes;
    - **build.py:** sweeps the section along the line, its ends shaped (the front swept up, the rear turned down), and lays the sweep proud of the skin by the section's depth;
    - **the blade's section,** measured where it shows in profile: the front end in 02 and 04, the rear end in 01.
+   **Built first as its outline, 13 December** (README › The side blade and the sill's shoulder). Measured column by column in 01, the blade is a black frame with ramps at both ends around an insert pointed at both ends, sitting on the sill's shoulder, a black ledge and crease that runs from arch to arch. Four pockets traced in 01 replace the painted bands over that span: the frame, the insert, and the shoulder ahead of the blade and behind it. Against 7bc0db3:
+   - R2 rose from 0.76 to 0.81 F, R5 from 0.56 to 0.58;
+   - the side view rose from 0.70 to 0.72 F, the front three-quarter from 0.65 to 0.66;
+   - nothing else moved.
+
+   The section is still to do. In the 360° frames the insert's edges sit 10–13 mm from where our skin carries them, on both sides, and the frame's top face shows as a lit band on both ramps. That is the sweep above: parts.json and build.py are not built yet.
 
 3. **The intake and splitter** (R7; views 02, 03):
    - a trapezoid opening, two angled side blades;
