@@ -361,6 +361,11 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
 2. **The sill** (R2, R5; views 01, 02, 04):
    - the blade as a sweep, its front end swept up and its rear end turned down;
    - the sill's face, and the rocker with its bright edge.
+   **Scoped, 13 December** (sketch: `audit-2026-12-10/sill/`). Today the sill is shading, not shape: render.py paints the cladding in bands by height, each edge fitted to the side picture (gloss black blade, silver insert, black, the sill's grey face, a thin black line, a bright trim line, black below). From the side the bands read close (R2 0.76 F). From the three-quarter view they stay flat where their blade is a stepped section, its front end a sharp sweep up over the silver sill face (R5 0.56 F). So this group is the first that needs the part machinery:
+   - **parts.json:** a part is a section, a line it follows and its finishes;
+   - **build.py:** sweeps the section along the line, its ends shaped (the front swept up, the rear turned down), and lays the sweep proud of the skin by the section's depth;
+   - **the blade's section,** measured where it shows in profile: the front end in 02 and 04, the rear end in 01.
+
 3. **The intake and splitter** (R7; views 02, 03):
    - a trapezoid opening, two angled side blades;
    - the grille's slats and the sensor, recessed;
