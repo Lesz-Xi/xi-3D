@@ -272,6 +272,46 @@ From above, the white strip now runs unbroken from the fender crest up the pilla
 
 R1 loses along the pillar's own lines in the side view (the edge map: ours lie a little lower than theirs over its lower half). Row 17 still stands about 22 mm inside the measured outer edge, where the measurement put our pillar 50 mm inboard and the envelope holds it back. Not the black cowl piece: theirs is unmatched in both runs. Closing the 22 mm is next (Chief, 12 December).
 
+**The 22 mm, tried by weight (12 December; not kept).** The outer edge's hold was given its own weight (4, as committed, the line's). In the chain's first three fits, row 17's distance to the measured edge was:
+
+| Weight | Median | 95th | Glass edge, median | Worst bend next to the seam |
+|---|---|---|---|---|
+| 4 (committed) | 22.0 mm | 35.4 mm | 6.8 mm | 19.4° |
+| 12 | 3.5 mm | 6.4 mm | 6.1 mm | 20.2° |
+| 24 | 1.6 mm | 5.1 mm | 6.3 mm | 18.3° |
+
+The outline, belt and envelope holds didn't move.
+
+The whole chain at 12 against 221299f:
+- the crest region R1 rose only from 0.53 to 0.54 F, and the hood at the cowl R4 from 0.46 to 0.52;
+- the pillar regions fell back, R12 from 0.76 to 0.72 and R13 from 0.79 to 0.74;
+- the outline went from 9.0 to 9.1 mm.
+
+The renders say why. Pulled onto the measured edge, row 17 folds at the pillar's foot where the mirror's base stands: a white fin behind the mirror from the side, a crumpled lump from above. There the outer edge and the mirror's base want the same rows, so the foot needs laying out, not a stronger hold.
+
+The code is kept as a patch beside the sketch (`pillar-weight-2026-12-12.patch`), with the renders in `pillar-weight-12/`.
+
+**The pillar's foot (12 December; tried, not kept).** Plotted from the side (`pillar-weight-12/foot-side-plot.png`), the measured outer edge is two pieces:
+- **The pillar's part (X ≥ −580):** 61–67 mm from the glass edge all the way up.
+- **A cluster at the mirror's base (X −686 to −642):** flat at height 1,010, 69–77 mm from the glass edge, most likely the side window frame's corner.
+
+Between them the trace has no points: a gap of 135 mm in height. Holding only the pillar's part changed nothing at weight 4 and left the fold at weight 12 (row 17 at 4.0 mm, rows 14–17 bending up to 47° along the car at columns 2–5). Holding rows 15–16 where the layout spread them (weights 3 and 10) calmed them, but row 17 itself still bent 49–50° at column 3.
+
+The cause is resolution. From the mirror's base (X ≈ −700, height ≈ 1,000) to X −580 (1,151) the pillar climbs about 150 mm in 120 mm, and the side's columns there are 122–160 mm apart; one column spacing can't turn that corner without folding. The committed cage keeps row 17 low, which is the 22 mm.
+
+Closing it needs finer columns at the pillar's foot (about 60 mm apart from X −800 to −450), or columns that run across the pillar rather than across the car. Either changes the side cage's layout. The test options are kept as a patch beside the sketch (`pillar-foot-tests-2026-12-12.patch`).
+
+**Finer columns at the foot (12 December, Chief's choice; tried, not kept).** The stations ahead of the rear arch were set twice as dense over X −820 to −430 (eased in and out over 100 mm, stations at equal steps of the density's integral).
+
+| | Row 17 to the outer edge, median | Glass edge, median | Worst bend at the foot |
+|---|---|---|---|
+| Finer columns, weight 4 | 19.2 mm | 4.5 mm | 32° (row 17) |
+| Finer columns, weight 12 | 2.8 mm | 6.2 mm | 79–85° in rows 14–16, at X −646 to −599 |
+
+With row 17 free to climb, the fold moves into the rows below it. At the mirror's base the outer edge comes down almost to the belt; a little behind, they are about 300 mm apart. Rows 15–16 between them have to fan open across a few columns, and four-sided faces can't.
+
+What their car has there is the side window's front corner. To carry it the cage needs a change of topology: the corner as a patch of its own, with rows 15–16 ending at the window's front edge, not running on to the seam. That is the next step for the 22 mm, a larger one than spacing or weights. The test option is kept as a patch (`pillar-foot-columns-2026-12-12.patch`). The model stays at 221299f.
+
 **Pass:**
 - Each line drawn over three photographs, within 2 px where it shows.
 - Chief looks at the sheet.
