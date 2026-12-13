@@ -404,6 +404,13 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
    - its outline in 03: level at y 1522 across the centre, stepping to 1548 under the sensors' housings, its side a groove at x 2400, its bottom at 1619–1624, too soft for the tracers.
 
    Built as a pocket set back 87 mm along 03's own rays, so it stays where 03 sees it, with the cavity deepened to 100 mm (an estimate) and its grey fitted to theirs (base 0.013: 19–22 against 4 for the cavity). Its two grooves and two division lines were added as thin dark pockets 1 mm in front of it. lamps.mjs learned a tracer that takes the seeds themselves, and `alongRay`. Against 58b44ec it ties on every gate: R7's recall rose 0.60 to 0.61 at the same precision, F stayed 0.71, and nothing else moved, with or without the grooves. Not kept. Their grille is nearly black on black (20 against 4 in 03, fainter still in 02), so its outline and grooves carry little of R7. What R7 lacks is still the bright parts: the side blades lit in 02, and the sensors' teeth.
+
+   **Why the surround didn't take, and its payoff tested (13 December, Chief's choice; sketch: `audit-2026-12-10/intake/intake-lip-trial.patch`, pictures 11–12).**
+   - The whole intake sits inside one row of the face's cells: the chin row stands 178–196 mm high and the next 350–446 mm, and the intake spans about 200–380 mm. No hold can carve a 40 mm recess round the opening inside one cell; the hold moved the face as a whole.
+   - Before changing the cage, the payoff was tested. Per side, a wedge was cut from the front end in build.py, the paint sloping from 40 mm outboard (an estimate) down to the crossed edge, 42 mm in.
+   - Against 58b44ec it made things worse: R7 0.71 to 0.68 F (recall 0.60 to 0.59, precision 0.85 to 0.81), the front three-quarter and front views 0.01 lower each, the headlamp 0.01 lower. The blades stayed dark in 02, and the cut lip showed as a dark notch beside them in 03, where theirs has paint up to the band.
+
+   So the surround's depth is not what keeps our blades dark: they mirror the dark parts of our studio whether or not the paint round them steps back. New rows round the opening would not buy R7 anything, and they are not built. The intake's open question is now the blades' light: their face's orientation against our studio, or their finish. Not kept; the trial is a patch beside the sketch.
 4. **The lamps** (R6, R8, R11; views 02–05):
    - at the front, the chevron and the vertical module (its strip, lens and six slats, framed);
    - at the back, the L-blades and the vented corner housings.
