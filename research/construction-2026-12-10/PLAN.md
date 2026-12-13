@@ -416,6 +416,16 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
    - at the back, the L-blades and the vented corner housings.
 
    Each is set in a recess whose edges are Phase 1 lines.
+
+   **Begun, 13 December: the tail corner (R8, the group's weakest, F 0.58; sketch: `audit-2026-12-10/lamps-tail/`).** In the rear three-quarter ours is creased round the lamp: a fold from the pocket up to the deck's edge, another down to the bumper, where theirs is smooth paint round an L-shaped lamp set in, a lit bar down the corner and a vented housing beside it.
+   - It is the fitted cage, not the recess: with the recess's Boolean off, the folds stay.
+   - Re-fit three ways and rendered:
+     - without the envelope by the tail lamp: still folded;
+     - with the pocket's line smoothed (its crossing steps 17 mm in X at 745 mm high): still folded;
+     - without the pocket's crease (side.mjs's column 7, rows 4–6, creased and held to `pocket_diag`): smooth, as theirs.
+   - But smooth scores worse. The whole chain with the crease left out (`--no-lamp-pocket`, a patch beside the sketch), against 328263e: R8 0.58 to 0.46 F (recall 0.46 to 0.35), R11 0.65 to 0.57, R9 0.58 to 0.55, the rear and rear three-quarter views 0.01 lower each. Not kept.
+
+   So the folds stand where their lamp's edges are: the crease draws the lamp's boundary in the paint. The corner can only be both smooth and right once the lamp itself is there to carry those edges, its lit vertical bar (only the bar's top shows in ours) and the vented housing beside it. That is this group's next step.
 5. **The glass and frames** (R3, R12–R14; views 02, 06):
    - radiused corners, the leading arc, the side glass's tail;
    - slim window frames and the A-pillar as parts;
