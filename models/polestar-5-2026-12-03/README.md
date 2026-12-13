@@ -1003,3 +1003,36 @@ The blade alone, with the black left on either side, gave R2 0.78 and R5 0.56. T
 Still to do:
 - the blade's section (the sweep in PLAN › Phase 3): an upper face and a lower face turned under it, both gloss black, so that our studio's floor lights the lower face where theirs shows the insert; then the insert pocket goes;
 - the sill's face below the blade reads as paint, where theirs is dark grey.
+
+### The intake's side blades, crossed in depth (2026-12-13; PLAN › Phase 3, the intake and splitter)
+
+In the front picture (03) the intake's sides are bands of satin graphite: dark from the front, lit in the front three-quarter (02). Each runs from the splitter diagonally up to the opening's black top band. Read row by row in 03, the two sides mirror each other about the picture's centre to within a pixel. The outer edge, where the body ends, runs from (2,421, 1,480) to (2,577, 1,610). The inner edge, where the black opening begins, runs from (2,386, 1,510) to (2,482, 1,610).
+
+Both edges were read again on the car's right in 02, where the right band shows broad and lit, and crossed between the two pictures (seeds-lamps.json › 03 › cross › 02):
+- the crossings land within 0.1 px of where they project;
+- the outer edge lies 42 mm behind our fitted front, and the 360°'s own depth search agrees to 14.5 mm;
+- the inner edge stands 10 mm proud of it, and the search agrees to 1.3 mm;
+- in the 360°'s frames both reproject within 0.6–1.6 px.
+
+So the band is inclined, facing outboard and forward. That is why the right band reads broad and lit in 02 and the left narrow and dark.
+
+The band is a set-in pocket (`space: true`, `finish: "graphite"`), ruled between its two crossed edges. lamps.mjs learned two things for it:
+- a set-in pocket is ruled between its chains' crossings, where it had used their points on the body (no committed pocket was set in);
+- `smooth`: each chain is smoothed along itself first, here over 6 points either side. Unsmoothed, the crossings' depth noise showed as streaks in the band's reflection.
+
+Every committed line and panel comes out as before.
+
+| The whole chain, against 04534ac | Before | Side blades |
+|---|---|---|
+| R7, intake and splitter (recall / precision / F) | 0.56 / 0.90 / 0.69 | 0.60 / 0.85 / 0.71 |
+| Front three-quarter, whole (recall / precision / F) | 0.57 / 0.78 / 0.66 | 0.58 / 0.77 / 0.66 |
+| Front, whole | 0.56 / 0.84 / 0.67 | 0.57 / 0.82 / 0.67 |
+
+Every other region and view is unchanged, outline included. Verify passes 20 of 20, and the kit's tests pass.
+
+The precision lost is the bands' brightness. Theirs are lit in 02; ours read near black. A finish twice as light (base 0.75 for 0.36) left them nearly as dark, so it is not the finish. It is what they mirror: their outer edge lies 42 mm behind our fitted front, so ours sit sunk in our body and mirror the cavity's black walls, where theirs face the white studio.
+
+Still to do:
+- the intake's surround: our front around the opening stands forward of where the crossing puts the body's edge;
+- the grille panel inside, recessed (its depth to be crossed the same way), with its two dividers, slats and the sensors;
+- the splitter blade.

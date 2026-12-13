@@ -389,6 +389,12 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
    - a trapezoid opening, two angled side blades;
    - the grille's slats and the sensor, recessed;
    - the splitter blade. It replaces the flat-shaded cavity (5,190 faceted faces).
+   **Begun, 13 December: the side blades** (README › The intake's side blades, crossed in depth; sketch: `audit-2026-12-10/intake/`). Satin graphite bands, traced in 03, read again in 02 and crossed between the two. The outer edge lies 42 mm behind our fitted front and the inner edge 10 mm proud of it, so each band is inclined, facing outboard and forward. They are set-in pockets ruled between the crossings, each chain smoothed first. Against 04534ac:
+   - R7 rose from 0.69 to 0.71 F (recall 0.56 to 0.60, precision 0.90 to 0.85);
+   - the front and front three-quarter views held their F;
+   - nothing else moved.
+
+   Ours read near black where theirs are lit, and a lighter finish didn't change that. They sit sunk 42 mm in our front and mirror the cavity's walls. Next in this group: the surround (the body's edge round the opening, where the crossing puts it), then the grille panel recessed, crossed the same way, with its dividers, slats and sensors.
 4. **The lamps** (R6, R8, R11; views 02–05):
    - at the front, the chevron and the vertical module (its strip, lens and six slats, framed);
    - at the back, the L-blades and the vented corner housings.

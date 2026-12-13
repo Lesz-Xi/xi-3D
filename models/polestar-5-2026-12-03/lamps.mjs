@@ -375,9 +375,13 @@ for (const [id, view] of Object.entries(SEEDS)) for (const [pname, pk] of Object
     const pos = Lp.pos.map((x, i) => (i % 3 === 2 ? +(-x).toFixed(2) : x)), idx = []; for (let i = 0; i < Lp.idx.length; i += 3) idx.push(Lp.idx[i], Lp.idx[i + 2], Lp.idx[i + 1]);
     panels.push({ ...Lp, name: `right.${pname}`, pos, idx, uvA: [], uvB: [], mirroredInSpace: true }); say(`  pocket right.${pname}: the left one mirrored, in space`); continue; }
   if (pk.space) {   // a pocket set in: a ruled panel between its two crossed chains, in space
-    const A = pk.a.flatMap((n) => lines[`${side}.${n}`].pts), B = pk.b.flatMap((n) => lines[`${side}.${n}`].pts);
+    const at = (n) => lines[`${side}.${n}`].measured || lines[`${side}.${n}`].pts, A = pk.a.flatMap(at), B = pk.b.flatMap(at);   // the crossing where there is one
     if (A.length < 5 || B.length < 5) { say(`  pocket ${side}.${pname}: its chains weren't crossed`); continue; }
-    const K = caster(id), COLS = Math.max(8, Math.round(Math.max(resample3(A, 1).T, resample3(B, 1).T) / 5)), a = resample3(A, COLS).o, b = resample3(B, COLS).o;
+    const K = caster(id), COLS = Math.max(8, Math.round(Math.max(resample3(A, 1).T, resample3(B, 1).T) / 5));
+    // the crossed chains carry the crossing's noise in depth (mm along the rays), which a ruled panel shows as ripples in
+    // its reflections: each is smoothed along itself first (pk.smooth points either side, its ends held), then ruled
+    const smooth = (P, k) => P.map((p, i) => { if (!k || i === 0 || i === P.length - 1) return p; const w = Math.min(k, i, P.length - 1 - i), s = [0, 0, 0]; for (let j = i - w; j <= i + w; j++) for (let d = 0; d < 3; d++) s[d] += P[j][d]; return s.map((x) => x / (2 * w + 1)); });
+    const a = smooth(resample3(A, COLS).o, pk.smooth || 0), b = smooth(resample3(B, COLS).o, pk.smooth || 0);
     const ROWS = Math.max(3, Math.round(Math.max(...a.map((p, c) => M.norm(M.sub(p, b[c])))) / 5)), pos = [], idx = [];
     for (let c = 0; c <= COLS; c++) for (let r = 0; r <= ROWS; r++) pos.push(...M.add(a[c], M.mul(M.sub(b[c], a[c]), r / ROWS)).map((x) => +x.toFixed(2)));
     const vid = (c, r) => c * (ROWS + 1) + r;

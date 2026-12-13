@@ -448,6 +448,122 @@
        1421
       ]
      ]
+    },
+    "intake_blade_outer": {
+     "tracer": "edge",
+     "channel": "luma",
+     "edgeSigma": 1.5,
+     "what": "the intake's side blade, its outer edge: where the body ends and the graphite band begins, from the splitter up to the opening's top corner (measured row by row in 03, 13 December)",
+     "seeds": [
+      [
+       2421,
+       1480
+      ],
+      [
+       2440,
+       1490
+      ],
+      [
+       2452,
+       1500
+      ],
+      [
+       2461,
+       1510
+      ],
+      [
+       2471,
+       1520
+      ],
+      [
+       2486,
+       1530
+      ],
+      [
+       2494,
+       1540
+      ],
+      [
+       2507,
+       1550
+      ],
+      [
+       2516,
+       1560
+      ],
+      [
+       2529,
+       1570
+      ],
+      [
+       2539,
+       1580
+      ],
+      [
+       2551,
+       1590
+      ],
+      [
+       2562,
+       1600
+      ],
+      [
+       2577,
+       1610
+      ]
+     ]
+    },
+    "intake_blade_inner": {
+     "tracer": "edge",
+     "channel": "luma",
+     "edgeSigma": 1.5,
+     "what": "the side blade's inner edge: where the graphite band ends and the black opening begins",
+     "seeds": [
+      [
+       2386,
+       1510
+      ],
+      [
+       2403,
+       1520
+      ],
+      [
+       2414,
+       1530
+      ],
+      [
+       2424,
+       1540
+      ],
+      [
+       2433,
+       1550
+      ],
+      [
+       2442,
+       1560
+      ],
+      [
+       2451,
+       1570
+      ],
+      [
+       2459,
+       1580
+      ],
+      [
+       2467,
+       1590
+      ],
+      [
+       2476,
+       1600
+      ],
+      [
+       2482,
+       1610
+      ]
+     ]
     }
    },
    "pockets": {
@@ -473,11 +589,23 @@
       "lower_bottom",
       "vent_inner"
      ]
+    },
+    "intake_blade": {
+     "what": "the intake's side blade: a satin graphite band, inclined, from the body's edge back to the black opening, ruled between its two crossed edges",
+     "a": [
+      "intake_blade_outer"
+     ],
+     "b": [
+      "intake_blade_inner"
+     ],
+     "space": true,
+     "finish": "graphite",
+     "smooth": 6
     }
    },
    "cross": {
     "02": {
-     "about": "the headlamps' lit uprights, on the fender's turned face, read again in the front three-quarter (02) on a gridded tile at \u00d73, so they are crossed between the two pictures: met on the body from the front picture alone they lay 7\u201310 mm off in the 360\u00b0's frames. 02 sees the car's right lamp, so the right is read here and the left is the right mirrored. The lower upright there is 18 px wide and saturated white (u 1708\u20131725 at v 1250), so it is read at a larger scale",
+     "about": "the headlamps' lit uprights, on the fender's turned face, read again in the front three-quarter (02) on a gridded tile at \u00d73, so they are crossed between the two pictures: met on the body from the front picture alone they lay 7\u201310 mm off in the 360\u00b0's frames. 02 sees the car's right lamp, so the right is read here and the left is the right mirrored. The lower upright there is 18 px wide and saturated white (u 1708\u20131725 at v 1250), so it is read at a larger scale. The intake's side blades too (13 December): their outer groove and inner edge read on the right in 02, where the right blade shows broad and lit",
      "side": "right",
      "upper_drl_v": [
       [
@@ -521,7 +649,107 @@
        "contrast": 5,
        "reach": 8
       }
-     }
+     },
+     "intake_blade_outer": [
+      [
+       2073,
+       1500
+      ],
+      [
+       2060,
+       1510
+      ],
+      [
+       2048,
+       1520
+      ],
+      [
+       2035,
+       1530
+      ],
+      [
+       2023,
+       1540
+      ],
+      [
+       2011,
+       1550
+      ],
+      [
+       1999,
+       1560
+      ],
+      [
+       1986,
+       1570
+      ],
+      [
+       1974,
+       1580
+      ],
+      [
+       1961,
+       1590
+      ],
+      [
+       1948,
+       1600
+      ],
+      [
+       1932,
+       1610
+      ]
+     ],
+     "intake_blade_inner": [
+      [
+       2158,
+       1500
+      ],
+      [
+       2145,
+       1510
+      ],
+      [
+       2134,
+       1520
+      ],
+      [
+       2124,
+       1530
+      ],
+      [
+       2114,
+       1540
+      ],
+      [
+       2105,
+       1550
+      ],
+      [
+       2095,
+       1560
+      ],
+      [
+       2086,
+       1570
+      ],
+      [
+       2077,
+       1580
+      ],
+      [
+       2068,
+       1590
+      ],
+      [
+       2060,
+       1600
+      ],
+      [
+       2050,
+       1610
+      ]
+     ]
     }
    }
   },
