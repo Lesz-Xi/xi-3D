@@ -155,7 +155,7 @@ for (const [id, view] of Object.entries(SEEDS)) for (const [id2, X] of Object.en
 //      the depth where the frames agree best. The search frames lie between the check frames below, two steps (3.6°)
 //      off them. A frame whose epipolar line runs within 25° of the line itself can't place it (a level line seen by
 //      cameras at one height) and is left out; a point no two frames can place keeps the body's depth. ----
-const SEARCH = { '01': { left: [2, 7, 12, 17, 183, 188, 193], right: [88, 93, 98, 103, 108, 113, 83] }, '03': { left: [157, 162, 167, 172, 177, 182, 187], right: [113, 118, 123, 128, 133, 138, 143] }, '05': { left: [17, 22, 27, 32, 37, 42, 47], right: [53, 58, 63, 68, 73, 78, 83] },
+const SEARCH = { '02': { left: [118, 123, 128, 133, 138, 143, 148], right: [152, 157, 162, 167, 172, 177, 182] }, '01': { left: [2, 7, 12, 17, 183, 188, 193], right: [88, 93, 98, 103, 108, 113, 83] }, '03': { left: [157, 162, 167, 172, 177, 182, 187], right: [113, 118, 123, 128, 133, 138, 143] }, '05': { left: [17, 22, 27, 32, 37, 42, 47], right: [53, 58, 63, 68, 73, 78, 83] },
   '04': { left: [12, 17, 22, 27, 32, 37, 42], right: [53, 58, 63, 68, 73, 78, 83] } };   // 04 stands ~44° round from the rear toward the left, near frame 26 (13 December)
 const T0 = -25, T1 = 110, responses = {};
 function response(id, L) {
@@ -225,7 +225,7 @@ for (const [key, L] of Object.entries(lines).sort((a, b) => !!a[1].mirroredFrom 
 const spinCheck = {};
 // the frames that face each lamp: the 360° turns from the car's left side (frame 0) past its tail (50) and its right
 // (100) to its nose (150)
-const FRAMES = { '01': { left: [0, 5, 10, 15, 185, 190, 195], right: [85, 90, 95, 100, 105, 110, 115] }, '05': { left: [15, 20, 25, 30, 35, 40, 45], right: [55, 60, 65, 70, 75, 80, 85] }, '04': { left: [10, 15, 20, 25, 30, 35, 40], right: [55, 60, 65, 70, 75, 80, 85] }, '03': { left: [155, 160, 165, 170, 175, 180, 185], right: [115, 120, 125, 130, 135, 140, 145] } };
+const FRAMES = { '02': { left: [115, 120, 125, 130, 135, 140, 145], right: [155, 160, 165, 170, 175, 180, 185] }, '01': { left: [0, 5, 10, 15, 185, 190, 195], right: [85, 90, 95, 100, 105, 110, 115] }, '05': { left: [15, 20, 25, 30, 35, 40, 45], right: [55, 60, 65, 70, 75, 80, 85] }, '04': { left: [10, 15, 20, 25, 30, 35, 40], right: [55, 60, 65, 70, 75, 80, 85] }, '03': { left: [155, 160, 165, 170, 175, 180, 185], right: [115, 120, 125, 130, 135, 140, 145] } };
 for (const [id0, view] of Object.entries(SEEDS)) for (const name of Object.keys(view.lines)) for (const side of ['left', 'right']) {
   const c = { most: Math.max(20, ...((lines[`${side}.${name}`] || {}).depth || [0]).filter(Number.isFinite)) };
   const L = lines[`${side}.${name}`]; if (!L) continue;
@@ -283,7 +283,11 @@ function tubesOf(atDepth, pick = (L) => L.lit) {
 const tubes = { points: [], faces: [], parts: [] };
 for (const [key, L] of Object.entries(lines)) {
   if (!pick(L) || L.pts.length < 4) continue;
-  const proud = L.measured && crossed[L.name] && crossed[L.name].behindTheBody < 0, use = L.measured && (atDepth || proud);
+  // a lit line marked surface (seeds: surface: true) is drawn where it is seen, on the body standing in for its clear lens,
+  // even where it was crossed deeper: a tube at its crossed depth along a recess's edge is hidden by the opening's wall,
+  // which their clear lens doesn't have; the recess's housing still goes behind it at the crossed depth (recessOf)
+  const surf = !!((SEEDS[L.view] || {}).lines || {})[L.name]?.surface;
+  const proud = L.measured && crossed[L.name] && crossed[L.name].behindTheBody < 0, use = L.measured && (atDepth || proud) && !surf;
   const R = L.r || 4;
   let PTS = use ? L.measured : L.pts, NRM = use ? L.measuredNormals : L.normals, joined = false;
   // a lit line that ends on the centre plane meets its mirror there (the tail's bar, the gallery's ledger #15, 6 December):
@@ -424,7 +428,7 @@ const slats = tubesOf(true, (L) => L.slat);
 // ---- pictures: each view's lines and pockets over its picture; the three-quarter checks ----
 const out = path.join(SKETCH, PICTURES); fs.mkdirSync(out, { recursive: true });
 const pl = (P) => P.map(([u, v]) => `${u.toFixed(1)},${v.toFixed(1)}`).join(' ');
-const CROP = { '01': ['2000x700+1000+800', 'lines-01.jpg'], '03': ['2600x620+620+960', 'lines-03.jpg'], '05': ['1900x600+960+800', 'lines-05.jpg'], '04': ['1100x500+2200+1080', 'lines-04.jpg'] };
+const CROP = { '02': ['1400x600+1450+950', 'lines-02.jpg'], '01': ['2000x700+1000+800', 'lines-01.jpg'], '03': ['2600x620+620+960', 'lines-03.jpg'], '05': ['1900x600+960+800', 'lines-05.jpg'], '04': ['1100x500+2200+1080', 'lines-04.jpg'] };
 for (const id of Object.keys(SEEDS)) {
   const draw = [];
   for (const p of panels.filter((q) => q.view === id && q.uvA.length)) draw.push(`stroke none fill '${p.lit ? '#ff2a6a55' : '#1f8bff44'}' polygon ${pl([...p.uvA, ...p.uvB.slice().reverse()])}`);

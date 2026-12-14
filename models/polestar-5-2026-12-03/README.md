@@ -1110,3 +1110,23 @@ Against a290ce1, plain / with the lamp pass:
 No F falls anywhere. Verify passes 20 of 20, the kit's tests pass, and every committed line and panel comes out as before.
 
 Over the tail lamp's four steps (14 December), against 0b9ec8f: R8 0.58 → 0.66 F plain, R11 0.65 → 0.72, R9 0.58 → 0.60, R10 0.55 → 0.58, the rear view 0.58 → 0.60.
+
+### The headlamp chevron's lit strip as one line, read in the front three-quarter (2026-12-14; PLAN › Phase 3, the lamps)
+
+Their chevron's lit strip is one L: down the outer side from the tip, round the corner where it wraps the fender's turn, and along the bottom to the inner end. Ours was two lines read in the front picture (03), the bar and the upright, and in the front three-quarter (02) only the bar's inner half showed:
+- The front picture foreshortens the corner into about 15 px, where the front three-quarter opens it out to 160 px. Traced in 03, neither line reached it.
+- The upright had been crossed with 02 at 23 mm behind our body, and drawn there. The recess's back panel near it sits at 3.5–4.8 mm and the opening's wall stands along the pocket's edge, which the strip hugs; from 02 the wall hides it. Their clear lens has no such wall.
+- Traced as one line in 03 and met on our body from there, the corner fell 170 px inboard of theirs in 02: those 15 px in 03 meet our fender's turn wherever our body is, not where their corner is.
+
+So the strip is read where it is seen best: traced in 02 (seeds-lamps.json › 02 › `chevron_drl`, a new view), met on our body from 02, all 193 points, none grazing, and mirrored in space for the other lamp. In the 360°'s frames it lands within 0.42 px (1.3 mm), the mirrored side within 0.64 px (2.0 mm). It is drawn on the body, which stands in for the clear lens there (`surface: true`, new in lamps.mjs: a lit line so marked is drawn where it is seen even if crossed deeper). The two 03 lines stay as lines but are no longer drawn as tubes, so the upper recess no longer deepens near them. lamps.mjs learned view 02's search and check frames and its trace crop; build.py (the sketch, not in git) takes the front lamps' lit tubes from 02's lines too.
+
+Against 2c9a90f's model (40a3f20), plain and with the lamp pass alike:
+
+| | Before | After |
+|---|---|---|
+| R6, headlamp (recall / precision / F) | 0.73 / 0.83 / 0.78 | 0.76 / 0.84 / 0.80 |
+| R4, hood at the cowl | 0.43 / 0.50 / 0.46 | 0.47 / 0.53 / 0.50 |
+
+R4 takes in the chevron's tip in 02. No F falls anywhere (R10 rises 0.01 with the lamp pass). Verify passes 20 of 20 and the kit's tests pass. Changed, against the commit: the four old strip lines (now unlit) and the two upper recesses; every other line and panel comes out as before.
+
+Still to do in the headlamp: their lens is a smoked grey showing the projector, ours black; the two small square lamps at the chevron's tip; the lower module's vertical strip, short in ours.

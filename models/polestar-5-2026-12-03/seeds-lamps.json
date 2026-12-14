@@ -112,62 +112,6 @@
       ]
      ]
     },
-    "upper_drl_h": {
-     "tracer": "line",
-     "kind": "bright",
-     "channel": "luma",
-     "sigma": 3,
-     "contrast": 20,
-     "lit": true,
-     "r": 4.5,
-     "what": "the upper blade's lit bar, from the inner tip out",
-     "seeds": [
-      [
-       2482,
-       1201
-      ],
-      [
-       2560,
-       1180
-      ],
-      [
-       2640,
-       1159
-      ],
-      [
-       2705,
-       1142
-      ]
-     ]
-    },
-    "upper_drl_v": {
-     "tracer": "line",
-     "kind": "bright",
-     "channel": "luma",
-     "sigma": 3,
-     "contrast": 20,
-     "lit": true,
-     "r": 4.5,
-     "what": "the upper blade's lit upright, rising",
-     "seeds": [
-      [
-       2720,
-       1125
-      ],
-      [
-       2719,
-       1090
-      ],
-      [
-       2718,
-       1055
-      ],
-      [
-       2717,
-       1035
-      ]
-     ]
-    },
     "lower_top": {
      "tracer": "edge",
      "channel": "luma",
@@ -564,6 +508,62 @@
        1610
       ]
      ]
+    },
+    "upper_drl_h": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 3,
+     "contrast": 20,
+     "lit": false,
+     "r": 4.5,
+     "what": "the upper blade's lit bar, from the inner tip out (14 December: kept as a line, no longer drawn as a tube: the chevron's strip is drawn from the front three-quarter's line, 02 \u203a chevron_drl)",
+     "seeds": [
+      [
+       2482,
+       1201
+      ],
+      [
+       2560,
+       1180
+      ],
+      [
+       2640,
+       1159
+      ],
+      [
+       2705,
+       1142
+      ]
+     ]
+    },
+    "upper_drl_v": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 3,
+     "contrast": 20,
+     "lit": false,
+     "r": 4.5,
+     "what": "the upper blade's lit upright, rising (14 December: kept as a line, no longer drawn as a tube: see 02 \u203a chevron_drl)",
+     "seeds": [
+      [
+       2720,
+       1125
+      ],
+      [
+       2719,
+       1090
+      ],
+      [
+       2718,
+       1055
+      ],
+      [
+       2717,
+       1035
+      ]
+     ]
     }
    },
    "pockets": {
@@ -607,24 +607,6 @@
     "02": {
      "about": "the headlamps' lit uprights, on the fender's turned face, read again in the front three-quarter (02) on a gridded tile at \u00d73, so they are crossed between the two pictures: met on the body from the front picture alone they lay 7\u201310 mm off in the 360\u00b0's frames. 02 sees the car's right lamp, so the right is read here and the left is the right mirrored. The lower upright there is 18 px wide and saturated white (u 1708\u20131725 at v 1250), so it is read at a larger scale. The intake's side blades too (13 December): their outer groove and inner edge read on the right in 02, where the right blade shows broad and lit",
      "side": "right",
-     "upper_drl_v": [
-      [
-       1686,
-       1148
-      ],
-      [
-       1670,
-       1110
-      ],
-      [
-       1655,
-       1085
-      ],
-      [
-       1642,
-       1058
-      ]
-     ],
      "lower_drl_v": [
       [
        1716,
@@ -748,6 +730,24 @@
       [
        2050,
        1610
+      ]
+     ],
+     "upper_drl_v": [
+      [
+       1686,
+       1148
+      ],
+      [
+       1670,
+       1110
+      ],
+      [
+       1655,
+       1085
+      ],
+      [
+       1642,
+       1058
       ]
      ]
     }
@@ -2490,6 +2490,103 @@
      "finish": "blade"
     }
    }
+  },
+  "02": {
+   "surface": "front",
+   "check": "03",
+   "oneSide": true,
+   "lines": {
+    "chevron_drl": {
+     "tracer": "line",
+     "kind": "bright",
+     "channel": "luma",
+     "sigma": 3,
+     "contrast": 20,
+     "lit": true,
+     "r": 4.5,
+     "surface": true,
+     "what": "the headlamp's upper chevron, its lit strip as one line, read in the front three-quarter where it opens out: from the tip down the outer side, round the corner and along the bottom to its inner end (14 December). The front picture foreshortens the corner into 15 px; met from there, our fender's turn put the corner 170 px inboard of theirs in 02. Met from 02 it lies on the lens where 02 sees it; drawn on the surface (a tube at the strip's crossed depth, 22 mm in, is hidden by the recess's opening, which their clear lens doesn't have)",
+     "seeds": [
+      [
+       1635.5,
+       1056
+      ],
+      [
+       1645,
+       1068
+      ],
+      [
+       1653.5,
+       1080
+      ],
+      [
+       1662,
+       1092
+      ],
+      [
+       1670.5,
+       1104
+      ],
+      [
+       1678.5,
+       1116
+      ],
+      [
+       1686,
+       1128
+      ],
+      [
+       1693.5,
+       1140
+      ],
+      [
+       1700,
+       1147
+      ],
+      [
+       1715,
+       1154
+      ],
+      [
+       1740,
+       1158
+      ],
+      [
+       1765,
+       1162
+      ],
+      [
+       1790,
+       1165.5
+      ],
+      [
+       1815,
+       1169.5
+      ],
+      [
+       1840,
+       1173
+      ],
+      [
+       1890,
+       1180
+      ],
+      [
+       1965,
+       1191
+      ],
+      [
+       2015,
+       1198.5
+      ],
+      [
+       2045,
+       1203
+      ]
+     ]
+    }
+   },
+   "pockets": {}
   }
  }
 }
