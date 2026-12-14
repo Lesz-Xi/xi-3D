@@ -759,7 +759,9 @@
       "upper_bottom",
       "upper_heel",
       "upper_outer"
-     ]
+     ],
+     "floor": "behind",
+     "lens": true
     },
     "lower": {
      "what": "the lower lamp's dark pocket and the vent under it",
@@ -2687,7 +2689,7 @@
      "lit": true,
      "r": 4.5,
      "surface": true,
-     "what": "the headlamp's upper chevron, its lit strip as one line, read in the front three-quarter where it opens out: from the tip down the outer side, round the corner and along the bottom to its inner end (14 December). The front picture foreshortens the corner into 15 px; met from there, our fender's turn put the corner 170 px inboard of theirs in 02. Met from 02 it lies on the lens where 02 sees it; drawn on the surface (a tube at the strip's crossed depth, 22 mm in, is hidden by the recess's opening, which their clear lens doesn't have). Taken as its measured centres (the brightness runs between the lamp's black, row by row on the leg and column by column along the bar): the line tracer smoothed the L's sharp corner away and its kink filter dropped the points near it 14 December: its corner one seed, (1702, 1152.4), where the upright's line (through its seeds) meets the bar's, not three seeds round it; drawn sharp (lamps.mjs tubesOf).",
+     "what": "the headlamp's upper chevron, its lit strip as one line, read in the front three-quarter where it opens out: from the tip down the outer side, round the corner and along the bottom to its inner end (14 December). The front picture foreshortens the corner into 15 px; met from there, our fender's turn put the corner 170 px inboard of theirs in 02. Met from 02 it lies on the lens where 02 sees it; drawn on the surface (a tube at the strip's crossed depth, 22 mm in, is hidden by the recess's opening, which their clear lens doesn't have). Taken as its measured centres (the brightness runs between the lamp's black, row by row on the leg and column by column along the bar): the line tracer smoothed the L's sharp corner away and its kink filter dropped the points near it 14 December: its corner one seed, (1702, 1152.4), where the upright's line (through its seeds) meets the bar's, not three seeds round it; drawn sharp (lamps.mjs tubesOf). Drawn at depth (deepFrom): its upright 15 to 18 mm behind the body along 02's rays, where 03 \u203a upper_drl_v was crossed with 02, so 02 sees it as traced and 03 where the crossing says (it lay on the outer edge of the tall part there, 17 px out), easing to the body along the bar.",
      "seeds": [
       [
        1635.5,
@@ -2762,7 +2764,8 @@
        1203
       ]
      ],
-     "sharp": true
+     "sharp": true,
+     "deepFrom": "03:upper_drl_v"
     },
     "module_drl": {
      "tracer": "seeds",

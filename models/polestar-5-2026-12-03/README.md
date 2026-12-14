@@ -1179,3 +1179,26 @@ Both measured against 8346964 and left out; their code, patches and comparison s
 **Dark recess walls.** A recess's walls are the body's paint (build.py's `wall_mat`, 0.62). The headlamps' were made the housing's black (seeds: a pocket's `walls: "dark"`): F unchanged everywhere (R7 and the front view's recall +0.01), and by eye no change. The grey inside our headlamps is not the walls: it is the housing itself, near-black but glossy (roughness 0.08), mirroring the bright studio, where theirs reads black.
 
 Still to do in the headlamp: the strip's upright at its depth (15–18 mm behind the lens) without the recess's wall hiding it from 02; the housing's look (black, not the studio mirrored); the two small square lamps in the tall part.
+
+### The upper headlamp under a glass lens, its strip at its depth (2026-12-15; PLAN › Phase 3, the lamps)
+
+In the front picture (03) the chevron's upright sat on the outer edge of the lamp's black tall part, 17 px out from theirs: it was drawn on our body, where their strip lies 15–18 mm behind its clear lens (03 › upper_drl_v, crossed with 02, falls within a px of 02's trace). Drawn at that depth it had been hidden from 02 twice (README above). Found on the way:
+- Before 8346964, 53 of the upright's 120 points lay outside the opening as 02 sees it (the picture-left lamp's outer edge was traced along its strip, ~5 px in); after it, all 475 of the strip's points lie inside.
+- Blender's own ray cast from 02 (the sketch's `audit-2026-12-10/lamps-geometry/raycast02.py`) then found what still hid it: the opening is a closed prism of 03's rays through the pocket's outline, 60 mm in front of the body to 12 mm behind it, and Blender's exact Boolean closes the hole with the prism's back face. That floor stood 12 mm in, behind the housing as long as the housing was shallower, and in front of a strip at 17 mm. lamps.mjs's own ray test never saw it, since the floor is made in Blender.
+
+What changed, the upper headlamp only:
+- The opening's floor (seeds › 03 › pockets › upper: `floor: "behind"`) stands 6 mm behind the housing, at least 12 mm behind the body, so it never hides what lies inside. Every other pocket keeps 12 mm; the tail's renders don't change.
+- The chevron's strip (02 › chevron_drl: `deepFrom: "03:upper_drl_v"`) goes back along 02's rays to the crossing's depth where the crossing falls on it (69 of its 475 points, 17 mm at the median), keeping that depth above the crossing and easing to the body along the bar; its mirror likewise. 02 sees it where it was traced; 03 where the crossing says. The housing goes back behind each point's line of sight from 02 (lamps.mjs: DEEP_SIGHT, DEEP_REACH, DEEP_CLEAR; their reach and clearance don't move the gate, below).
+- The lamp is under a lens (`lens: true`): the pocket's panel, on the body 0.8 mm proud, is laid over the opening as clear glass, and the housing and walls take the lamp's black inside; in the sketch, build.py places it and render.py draws it as thin glass (seen through, mirroring by Fresnel at 1.52, as the car's windows) and the housing under it with no coat of its own, where before the housing's own clear coat stood in for the lens and mirrored the studio grey.
+
+Against 8346964, plain and with the lamp pass alike:
+
+| | Before | After |
+|---|---|---|
+| Front, whole (V03) | 0.58 / 0.82 / 0.68 | 0.59 / 0.82 / 0.69 |
+| R6, headlamp (02) | 0.80 / 0.84 / 0.82 | 0.79 / 0.84 / 0.81 |
+| Side, whole (V01) | 0.73 | 0.73 (precision 0.86 → 0.85) |
+
+R6 falls 0.01, its recall: Chief accepted that trade (15 December) for the front view and the look in both. In 02 the strip lies exactly where it lay (along its own rays) and nothing hides it (Blender's ray cast across its width finds the strip first, ±2.5 px), but inside the cavity its edges read a little softer than on the body, where it caught the studio; three ways of clearing the housing behind it (reach 3 or 1.5 radii, clearance 2 or 1 mm, the whole line of sight or its end only) each scored R6 0.81, and so did the lens. The lit strips against theirs as masks at 1920: in 03 the lamp Chief compared 0.40 → 0.44 IoU, the other 0.49 → 0.57; in 02 0.65 either way. The housing in 02 reads black now, as theirs. Verify passes 20 of 20, the kit's tests pass, shut.json is unchanged.
+
+Still to do in the headlamp: the lower lamp under a lens (its pocket holds the vent under it too, which is open, so the two come apart first); the two small square lamps in the tall part.

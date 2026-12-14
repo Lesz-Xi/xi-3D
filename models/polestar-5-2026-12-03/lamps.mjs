@@ -163,6 +163,8 @@ for (const [id, view] of Object.entries(SEEDS)) for (const [id2, X] of Object.en
 const SEARCH = { '02': { left: [118, 123, 128, 133, 138, 143, 148], right: [152, 157, 162, 167, 172, 177, 182] }, '01': { left: [2, 7, 12, 17, 183, 188, 193], right: [88, 93, 98, 103, 108, 113, 83] }, '03': { left: [157, 162, 167, 172, 177, 182, 187], right: [113, 118, 123, 128, 133, 138, 143] }, '05': { left: [17, 22, 27, 32, 37, 42, 47], right: [53, 58, 63, 68, 73, 78, 83] },
   '04': { left: [12, 17, 22, 27, 32, 37, 42], right: [53, 58, 63, 68, 73, 78, 83] } };   // 04 stands ~44° round from the rear toward the left, near frame 26 (13 December)
 const T0 = -25, T1 = 110, responses = {};
+// a deep line's line of sight (deepFrom): where along it the housing is cleared, how far round (× its radius) and how far behind
+const DEEP_SIGHT = JSON.parse(process.env.DEEP_SIGHT || '[0,0.25,0.5,0.75,1]'), DEEP_REACH = +(process.env.DEEP_REACH || 3), DEEP_CLEAR = +(process.env.DEEP_CLEAR || 2);
 function response(id, L) {
   const kind = L.tracer === 'edge' ? 'edge' : 'light', key = `${id}.${L.channel}.${kind}`; if (responses[key]) return responses[key];
   const [w, h] = dims(id), src = picture(id, L.channel), sig = kind === 'edge' ? 1.0 : 1.4, r = Math.ceil(3 * sig), k = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sig * sig))), ks = k.reduce((a, x) => a + x, 0);
@@ -283,6 +285,35 @@ for (const [id, view] of Object.entries(SEEDS)) for (const name of Object.keys(v
   say(`  ${id} ${name.padEnd(13)} in ${view.check}: left ${f('left.' + name)}; right ${f('right.' + name)}` + (m ? ` · left vs right ${m.rms} RMS, ${m.median} median over ${m.pairs} of ${m.of}` : ''));
 }
 
+// ---- a line drawn from its own picture that lies deeper than the body there (seeds: deepFrom "<view>:<line>", 14
+//      December): the chevron's strip, read in 02, lies behind its clear lens, and its upright was crossed between 03 and
+//      02 (03 › upper_drl_v, 15 to 18 mm behind the body along 02's rays, within a px of 02's own trace). Each point goes
+//      back along its own picture's ray to that crossing's depth where the crossing falls on it in that picture (within 3
+//      px), so its own picture sees it exactly where it was traced and the other where the crossing says; before the
+//      crossing's first point it keeps that depth, and from its last it eases to the body's at the line's far end (the
+//      bar: a level line, which no crossing between two pictures at one height can hold). The other side, mirrored in
+//      space, is its mirror. Drawn at depth only (tubesAtDepth); recessOf clears the housing along each point's line of
+//      sight from its own picture ----
+for (const L of Object.values(lines)) {
+  const spec = (((SEEDS[L.view] || {}).lines || {})[L.name] || {}).deepFrom; if (!spec || L.mirroredInSpace || L.pts.length < 8) continue;
+  const [v2, n2] = spec.split(':'), K = caster(L.view), zs = Math.sign(median(L.pts.map((p) => p[2])));
+  const X = ['left', 'right'].map((s) => lines[`${s}.${n2}`]).find((Q) => Q && Q.view === v2 && Q.crossedWith && Q.measured && Math.sign(median(Q.measured.map((p) => p[2]))) === zs);
+  if (!X) { say(`  ${L.side}.${L.name}: no crossing of ${spec} on its side; it stays on the body`); continue; }
+  const uX = X.measured.map((x) => M.project(K.C, x)), dist = (p) => M.norm(M.sub(p, K.C.C));
+  const raw = L.pts.map((p) => { const q = M.project(K.C, p); let best = Infinity, j = -1; uX.forEach((u, i) => { const e = Math.hypot(u[0] - q[0], u[1] - q[1]); if (e < best) { best = e; j = i; } }); return best < 3 ? dist(X.measured[j]) - dist(p) : NaN; });
+  const sm = raw.map((_, i) => { const w = raw.slice(Math.max(0, i - 4), i + 5).filter(Number.isFinite); return Number.isFinite(raw[i]) && w.length >= 3 ? median(w) : NaN; });
+  const got = sm.map((d, i) => (Number.isFinite(d) ? i : -1)).filter((i) => i >= 0); if (got.length < 8) { say(`  ${L.side}.${L.name}: ${spec} falls on it at ${got.length} points only; it stays on the body`); continue; }
+  const a = got[0], b = got[got.length - 1], cum = [0]; for (let i = 1; i < L.pts.length; i++) cum.push(cum[i - 1] + M.norm(M.sub(L.pts[i], L.pts[i - 1])));
+  const T = cum[cum.length - 1], far = T - cum[b] >= cum[a] ? 'end' : 'start';
+  const depth = L.pts.map((_, i) => { if (i >= a && i <= b) { if (Number.isFinite(sm[i])) return sm[i]; let lo = i, hi = i; while (!Number.isFinite(sm[lo])) lo--; while (!Number.isFinite(sm[hi])) hi++; return sm[lo] + (sm[hi] - sm[lo]) * (cum[i] - cum[lo]) / ((cum[hi] - cum[lo]) || 1); }
+    const s = far === 'end' ? (i > b ? (cum[i] - cum[b]) / ((T - cum[b]) || 1) : 0) : (i < a ? (cum[a] - cum[i]) / (cum[a] || 1) : 0), e = s * s * (3 - 2 * s);
+    return (i < a ? sm[a] : sm[b]) * (1 - e); });
+  L.deep = L.pts.map((p, i) => M.add(K.C.C, M.mul(M.unit(M.sub(p, K.C.C)), dist(p) + depth[i])));
+  L.deepBy = { from: spec, crossed: got.length, of: L.pts.length, median: +median(got.map((i) => sm[i])).toFixed(1), most: +Math.max(...got.map((i) => sm[i])).toFixed(1), easedToward: far };
+  const O = lines[`${L.side === 'left' ? 'right' : 'left'}.${L.name}`]; if (O && O.mirroredInSpace) O.deep = L.deep.map(([x, y, z]) => [x, y, -z]);
+  say(`  ${L.side}.${L.name}: drawn at depth from ${spec}: ${got.length} of ${L.pts.length} points on its crossing, ${L.deepBy.median} mm behind the body along its own rays at the median (${L.deepBy.most} at most), easing to the body toward its ${far}`);
+}
+
 // ---- into the model: lit tubes along the lit lines, dark (or lit) panels between each pocket's chains ----
 function tubesOf(atDepth, pick = (L) => L.lit) {
 const tubes = { points: [], faces: [], parts: [] };
@@ -294,7 +325,7 @@ for (const [key, L] of Object.entries(lines)) {
   const surf = !!((SEEDS[L.view] || {}).lines || {})[L.name]?.surface;
   const proud = L.measured && crossed[L.name] && crossed[L.name].behindTheBody < 0, use = L.measured && (atDepth || proud) && !surf;
   const R = L.r || 4;
-  let PTS = use ? L.measured : L.pts, NRM = use ? L.measuredNormals : L.normals, joined = false;
+  let PTS = use ? L.measured : atDepth && L.deep ? L.deep : L.pts, NRM = use ? L.measuredNormals : L.normals, joined = false;   // L.deep: deepFrom
   // a lit line that ends on the centre plane meets its mirror there (the tail's bar, the gallery's ledger #15, 6 December):
   // it runs on across the plane by its radius, at full size, so the two halves overlap; its tapered end, pulled back further
   // by the subdivision, left a gap at the middle where theirs is one bar
@@ -353,7 +384,7 @@ const chainDepth = (side, names) => names.flatMap((n, k) => { const L = lines[`$
 const resampleD = (C, D, n) => { const cum = [0]; for (let i = 1; i < C.length; i++) cum.push(cum[i - 1] + Math.hypot(C[i][0] - C[i - 1][0], C[i][1] - C[i - 1][1])); const T = cum[cum.length - 1], o = [];
   for (let c = 0; c <= n; c++) { const L = (T * c) / n; let i = 0; while (i < cum.length - 2 && cum[i + 1] < L) i++; const t = (L - cum[i]) / (cum[i + 1] - cum[i] || 1); o.push(D[i] + (D[i + 1] - D[i]) * t); } return o; };
 /** A pocket as a recess: the opening in the body (a closed prism of the camera's rays through the pocket's outline, from
-    60 mm in front of the body to 12 mm behind it, for Blender to cut the body with), the housing seen through the lens
+    60 mm in front of the body to 6 mm behind the housing, at least 12 behind the body, for Blender to cut the body with), the housing seen through the lens
     (each grid point's ray taken to the depth its two measured edges give it, linearly between them, and pushed back
     behind any lit line inside the pocket, which lies in front of the housing), and the walls from the opening's edge on
     the body down to the measured edge, along the same rays: so from the picture's camera the recess is exactly the
@@ -369,12 +400,15 @@ function recessOf(id, side, pname, pk, A, B, COLS, ROWS) {
   // point's depth along this view's ray: by where they fall in the picture, not by their side's name (02's "left" is the
   // car's right). A line drawn on the surface lies on the body, so the housing goes back behind it by its radius and 2 mm
   for (const L of Object.values(lines)) { if (L.view === id || !L.lit || !L.pts) continue;
-    for (const p of L.pts) { if (!K.sees(p)) continue; const q = M.project(K.C, p), h = K.hit(q[0], q[1]); if (!h) continue; lit.push({ uv: [q[0], q[1]], d: M.norm(M.sub(p, K.C.C)) - h.t, r: L.r || 4 }); } }
+    // a line drawn at depth (deepFrom) is seen from its own picture through the lens down to its depth: the housing goes back
+    // behind that whole line of sight, sampled at five points from the body down to the line (14 December)
+    L.pts.forEach((p, i) => { if (!K.sees(p)) return; const X = L.deep ? L.deep[i] : p;
+      for (const f of L.deep ? DEEP_SIGHT : [0]) { const s = M.add(p, M.mul(M.sub(X, p), f)), q = M.project(K.C, s), h = K.hit(q[0], q[1]); if (h) lit.push({ uv: [q[0], q[1]], d: M.norm(M.sub(s, K.C.C)) - h.t, r: L.r || 4, ...(L.deep ? { reach: DEEP_REACH, clear: DEEP_CLEAR } : {}) }); } }); }
   const G = [];   // G[c][r] = { u, v, dir, t (the body), d (the housing) }
   for (let c = 0; c <= COLS; c++) { const col = []; for (let r = 0; r <= ROWS; r++) {
     const u = a[c][0] + (b[c][0] - a[c][0]) * r / ROWS, v = a[c][1] + (b[c][1] - a[c][1]) * r / ROWS, h = K.hit(u, v); if (!h) { col.push(null); continue; }
     let d = da[c] + (db[c] - da[c]) * r / ROWS; const mmpx = h.t / K.C.f;
-    for (const q of lit) { const dist = Math.hypot(q.uv[0] - u, q.uv[1] - v) * mmpx; if (dist < 3 * q.r) { const w = 1 - dist / (3 * q.r), back = q.d + q.r + 2; d = Math.max(d, d + w * (back - d)); } }
+    for (const q of lit) { const reach = (q.reach ?? 3) * q.r, dist = Math.hypot(q.uv[0] - u, q.uv[1] - v) * mmpx; if (dist < reach) { const w = 1 - dist / reach, back = q.d + q.r + (q.clear ?? 2); d = Math.max(d, d + w * (back - d)); } }
     col.push({ u, v, dir: h.d, t: h.t, d }); } G.push(col); }
   // a grid point the body missed takes its neighbour's ray depth (the opening must be closed)
   for (let c = 0; c <= COLS; c++) for (let r = 0; r <= ROWS; r++) if (!G[c][r]) { const nb = [[c - 1, r], [c + 1, r], [c, r - 1], [c, r + 1]].map(([x, y]) => G[x] && G[x][y]).find(Boolean); if (nb) { const ray = K.hit(nb.u, nb.v); G[c][r] = { ...nb }; } }
@@ -394,7 +428,11 @@ function recessOf(id, side, pname, pk, A, B, COLS, ROWS) {
   for (let i = 0; i < loop.length; i++) { const j = (i + 1) % loop.length, gi = G[loop[i][0]][loop[i][1]], gj = G[loop[j][0]][loop[j][1]]; if (Math.abs(gi.d) < 1 && Math.abs(gj.d) < 1) continue; widx.push(2 * i, 2 * j, 2 * j + 1, 2 * i, 2 * j + 1, 2 * i + 1); }
   const cut = [], cidx = [], front = (c, r) => vid(c, r), back = (c, r) => nV + vid(c, r);
   for (let c = 0; c <= COLS; c++) for (let r = 0; r <= ROWS; r++) cut.push(...at(G[c][r], -60));
-  for (let c = 0; c <= COLS; c++) for (let r = 0; r <= ROWS; r++) cut.push(...at(G[c][r], 12));
+  // its back face 12 mm behind the body, or (seeds: floor: "behind") 6 mm behind the housing: Blender's exact Boolean closes the
+  // hole with it, a floor that must stand behind the housing, or a housing set back further (behind a lit line at its
+  // depth) has the floor in front of it, and the floor hides what lies between (14 December: the chevron's upright, 17 mm
+  // in, under a floor at 12 mm; Blender's own ray cast from 02, audit-2026-12-10/lamps-geometry/raycast02.py)
+  for (let c = 0; c <= COLS; c++) for (let r = 0; r <= ROWS; r++) cut.push(...at(G[c][r], pk.floor === 'behind' ? Math.max(12, G[c][r].d + 6) : 12));
   const cP = Array.from({ length: 2 * nV }, (_, i) => cut.slice(3 * i, 3 * i + 3));
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) { const q = [[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1]];
     cidx.push(...facing(cP, front(...q[0]), front(...q[1]), front(...q[2]), 1), ...facing(cP, front(...q[0]), front(...q[2]), front(...q[3]), 1));
@@ -406,7 +444,9 @@ function recessOf(id, side, pname, pk, A, B, COLS, ROWS) {
   say(`  recess ${side}.${pname}: its housing ${median(dd).toFixed(1)} mm behind the body at the median (${Math.min(...dd).toFixed(1)} to ${Math.max(...dd).toFixed(1)}); walls ${widx.length / 6} quads; the opening a closed prism of ${cidx.length / 3} triangles`);
   Object.defineProperty(G, 'K', { value: K });
   recessGrids.push({ side, view: id, G });
-  return { name: `${side}.${pname}`, what: pk.what, lit: !!pk.lit, view: id, flush: Math.max(...dd.map(Math.abs)) < 1.5, housing: { pos: r2(housing), idx: hI }, walls: { pos: r2(walls), idx: widx }, opening: { pos: r2(cut), idx: cidx },
+  // a pocket under a lens (seeds: lens: true, 15 December): build.py lays its panel over the opening as clear glass and
+  // gives its housing and walls the dark of the lamp's inside, rather than the housing mirroring the studio itself
+  return { name: `${side}.${pname}`, what: pk.what, lit: !!pk.lit, view: id, ...(pk.lens ? { lens: true } : {}), flush: Math.max(...dd.map(Math.abs)) < 1.5, housing: { pos: r2(housing), idx: hI }, walls: { pos: r2(walls), idx: widx }, opening: { pos: r2(cut), idx: cidx },
     depth: { median: +median(dd).toFixed(1), least: +Math.min(...dd).toFixed(1), most: +Math.max(...dd).toFixed(1) } };
 }
 const resample3 = (C, n) => { const cum = [0]; for (let i = 1; i < C.length; i++) cum.push(cum[i - 1] + M.norm(M.sub(C[i], C[i - 1]))); const T = cum[cum.length - 1], o = [];
@@ -478,7 +518,7 @@ for (const id3 of [...new Set(Object.values(SEEDS).map((v) => v.check))]) {
 }
 
 const result = { about: 'lamps.mjs: the lamps (seeds-lamps.json, the left read by eye, the right found from it mirrored; traced in the front and rear pictures, each pixel\'s ray met on the fitted body), checked in the three-quarter pictures and left against right; for the sketch and Blender, lit tubes along the lit lines and panels for the pockets. mm, the car\'s frame.',
-  lines: Object.fromEntries(Object.entries(lines).map(([k, L]) => [k, { what: L.what, view: L.view, lit: L.lit, traced: L.traced, met: L.pts.length, grazingLeftOut: L.grazing, points: (L.measured || L.pts).map((p) => p.map((x) => +x.toFixed(1))), ...(L.measured ? { crossedWith: L.crossedWith || null, mirroredFrom: L.mirroredFrom || null, onBody: L.pts.map((p) => p.map((x) => +x.toFixed(1))) } : {}) }])),
+  lines: Object.fromEntries(Object.entries(lines).map(([k, L]) => [k, { what: L.what, view: L.view, lit: L.lit, traced: L.traced, met: L.pts.length, grazingLeftOut: L.grazing, points: (L.measured || L.pts).map((p) => p.map((x) => +x.toFixed(1))), ...(L.measured ? { crossedWith: L.crossedWith || null, mirroredFrom: L.mirroredFrom || null, onBody: L.pts.map((p) => p.map((x) => +x.toFixed(1))) } : {}), ...(L.deep ? { atDepth: L.deep.map((p) => p.map((x) => +x.toFixed(1))), ...(L.deepBy ? { deepBy: L.deepBy } : {}) } : {}) }])),
   checks: { threeQuarter: third, leftAgainstRight: mirror, crossed, depthSearch: swept, spinFrames: spinCheck },
   tubes: { about: 'a flattened tube of 8-point rings along each lit line, standing proud of the body by most of its height (its cage is the rings themselves)', levels: 2, points: tubes.points.map((p) => p.map((x) => +x.toFixed(2))), faces: tubes.faces, parts: tubes.parts },
   slats: { about: 'the vents\' slats: a flattened tube of 8-point rings along each slat\'s lit upper edge, on the body (its cage is the rings themselves)', levels: 2, points: slats.points.map((p) => p.map((x) => +x.toFixed(2))), faces: slats.faces, parts: slats.parts },
