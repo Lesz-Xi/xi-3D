@@ -1062,3 +1062,27 @@ No F falls anywhere; in the side and top views, where the band shows a little, r
 Still to do:
 - the blade's break, a short gap about a third of the way down (one band here);
 - the smoked lens round the corner, dark red-black, with its comb of about 20 short lit slats down the side face. It shows broadly in 04, and we have none of it.
+
+### The tail lamp's smoked lens and its lit slats (2026-12-14; PLAN › Phase 3, the lamps)
+
+Outboard of the red blade, their tail lamp is a smoked lens round the corner, dark red-black, with a comb of short lit slats down it.
+- In the rear picture it is a dark strip 19 px wide; in the rear three-quarter it spans 56 px between its outer edge and the blade.
+- Its outer edge, onto the paint, traced in 05 and read again in 04 (seeds-lamps.json › 05 › `lens_out`), crosses at 0.16 px. It stands 23.5 mm proud of our body, and in the 360°'s frames it lands within 0.15 px (0.5 mm).
+- The lens between that edge and the blade's outer edge is 71–72 mm wide, its width running 68° from across the car: a face turned mostly to the side.
+
+It is a set-in pocket ruled between the two crossings (`lens`, `finish: "smoked"`). The slats are not separate parts but a pattern on it, read in 04: 19 of them from the bar to the blade's foot, each lit over 45 % of its pitch and from 0.27 to 0.86 of the way across from the lens's outer edge. In the sketch (not in git), build.py gives a ruled panel its own coordinates (u along its chains, v across), and render.py's lamp pass lights the slats at those positions in the tail lamps' red, holding the lens out between them. In the plain render the lens is its dark red-black, as the lit tubes are.
+
+Against 733ce8b, scored plain and with the lamp pass laid over:
+
+| | Plain | With the lamp pass |
+|---|---|---|
+| R8, tail corner (F) | 0.60 → 0.65 | 0.58 → 0.65 |
+| R11, lamp corner | 0.66 → 0.71 | 0.67 → 0.72 |
+| R9, lower bumper | 0.58 → 0.59 | 0.58 → 0.59 |
+| R10, bumper corner | 0.56 → 0.57 | 0.56 → 0.57 |
+| Rear three-quarter, whole | 0.62 (recall +0.01) | 0.62 → 0.63 |
+| Rear, whole | 0.59 → 0.60 | 0.61 (recall +0.01) |
+
+No F falls anywhere. Verify passes 20 of 20, the kit's tests pass, and every committed line and panel comes out as before. The plain score gains almost as much as the one with the lamp pass, so most of the gain is the lens itself, dark where our skin was paint.
+
+Still to do: their lens runs on below the blade's foot, to about 1,190 px in 04, where ours stops; and the blade's short break, a third of the way down.

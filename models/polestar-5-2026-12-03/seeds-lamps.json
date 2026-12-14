@@ -1261,6 +1261,75 @@
        1125
       ]
      ]
+    },
+    "lens_out": {
+     "tracer": "edge",
+     "channel": "luma",
+     "edgeSigma": 1.5,
+     "reach": 5,
+     "what": "the tail lamp's smoked lens, its outer edge onto the paint: 19 px outboard of the red blade in 05, 56 px in 04 (measured row by row, 14 December)",
+     "seeds": [
+      [
+       1113,
+       920
+      ],
+      [
+       1110,
+       935
+      ],
+      [
+       1107,
+       950
+      ],
+      [
+       1104,
+       965
+      ],
+      [
+       1101,
+       980
+      ],
+      [
+       1098,
+       995
+      ],
+      [
+       1095,
+       1010
+      ],
+      [
+       1093,
+       1025
+      ],
+      [
+       1090,
+       1040
+      ],
+      [
+       1088,
+       1055
+      ],
+      [
+       1086,
+       1070
+      ],
+      [
+       1083,
+       1085
+      ],
+      [
+       1081,
+       1100
+      ],
+      [
+       1079,
+       1115
+      ],
+      [
+       1077,
+       1130
+      ]
+     ]
     }
    },
    "pockets": {
@@ -1313,6 +1382,18 @@
      "space": true,
      "smooth": 4,
      "finish": "lit"
+    },
+    "lens": {
+     "what": "the tail lamp's smoked lens round the corner, between its outer edge and the red blade, crossed between 05 and 04",
+     "a": [
+      "lens_out"
+     ],
+     "b": [
+      "blade_out"
+     ],
+     "space": true,
+     "smooth": 4,
+     "finish": "smoked"
     }
    },
    "cross": {
@@ -1472,6 +1553,64 @@
       ],
       [
        2380,
+       1130
+      ]
+     ],
+     "lens_out": [
+      [
+       2366,
+       935
+      ],
+      [
+       2361,
+       950
+      ],
+      [
+       2356,
+       965
+      ],
+      [
+       2351,
+       980
+      ],
+      [
+       2346,
+       995
+      ],
+      [
+       2341,
+       1010
+      ],
+      [
+       2337,
+       1025
+      ],
+      [
+       2332,
+       1040
+      ],
+      [
+       2328,
+       1055
+      ],
+      [
+       2323,
+       1070
+      ],
+      [
+       2319,
+       1085
+      ],
+      [
+       2315,
+       1100
+      ],
+      [
+       2310,
+       1115
+      ],
+      [
+       2306,
        1130
       ]
      ]
