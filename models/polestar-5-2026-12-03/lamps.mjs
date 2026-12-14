@@ -299,13 +299,31 @@ for (const [key, L] of Object.entries(lines)) {
     const run = (Math.abs(end[2]) + R) / Math.max(0.2, Math.abs(dir[2]));
     PTS = [...PTS, M.add(end, M.mul(dir, run / 2)), M.add(end, M.mul(dir, run))]; NRM = [...NRM, NRM[NRM.length - 1], NRM[NRM.length - 1]]; joined = true;
   }
-  const rs = [0]; let acc = 0; for (let i = 1; i < PTS.length; i++) { acc += M.norm(M.sub(PTS[i], PTS[i - 1])); if (acc >= 6) { rs.push(i); acc = 0; } }
+  let rs = [0]; let acc = 0; for (let i = 1; i < PTS.length; i++) { acc += M.norm(M.sub(PTS[i], PTS[i - 1])); if (acc >= 6) { rs.push(i); acc = 0; } }
   if (rs[rs.length - 1] !== PTS.length - 1) rs.push(PTS.length - 1);
+  // a lit line marked sharp (seeds: sharp: true; the headlamp's L-strips, 14 December) turns its corners square, as
+  // theirs do: a ring stands exactly on each corner (a point where the line turns 35° or more within 3 mm either side, the
+  // most there), mitred (its width along the bisector 1/cos of half the turn, so the band keeps its width round it), with
+  // a ring 1.5 mm either side square to its own leg and the 6 mm rings kept 4 mm off; the subdivision then rounds the
+  // corner by a fraction of a millimetre, where the 6 mm rings astride it rounded it over the band's width
+  const sharp = !!((SEEDS[L.view] || {}).lines || {})[L.name]?.sharp, corners = new Map();
+  if (sharp) {
+    const cum = [0]; for (let i = 1; i < PTS.length; i++) cum.push(cum[i - 1] + M.norm(M.sub(PTS[i], PTS[i - 1])));
+    const near = (t) => { let j = 0; while (j < cum.length - 1 && cum[j] < t) j++; return j; }, T = cum[cum.length - 1];
+    const turn = PTS.map((P, i) => (cum[i] < 4 || cum[i] > T - 4 ? 0 : Math.acos(Math.max(-1, Math.min(1, M.dot(M.unit(M.sub(P, PTS[near(cum[i] - 3)])), M.unit(M.sub(PTS[near(cum[i] + 3)], P))))))));
+    let last = -Infinity;
+    for (let i = 0; i < PTS.length; i++) { if (turn[i] < 35 * Math.PI / 180 || cum[i] - last < 6) continue; let m = true; for (let j = near(cum[i] - 3); j <= near(cum[i] + 3); j++) if (turn[j] > turn[i]) m = false;
+      if (m) { const a = near(cum[i] - 3), b = near(cum[i] + 3), ti = M.unit(M.sub(PTS[i], PTS[a])), to = M.unit(M.sub(PTS[b], PTS[i])); corners.set(i, { tan: M.unit(M.add(ti, to)), mitre: 1 / Math.cos(turn[i] / 2), ti, to }); last = cum[i]; } }
+    if (corners.size) { const keep = new Set([0, PTS.length - 1]); for (const c of corners.keys()) keep.add(c).add(Math.min(c - 1, near(cum[c] - 1.5))).add(Math.max(c + 1, near(cum[c] + 1.5)));
+      for (const i of rs) if ([...corners.keys()].every((c) => Math.abs(cum[i] - cum[c]) > 4)) keep.add(i);
+      rs = [...keep].sort((x, y) => x - y); say(`  ${key}: sharp at ${corners.size} corner${corners.size > 1 ? 's' : ''}, ${[...corners.values()].map((c) => `${Math.round(2 * Math.acos(1 / c.mitre) * 180 / Math.PI)}°`).join(', ')}`); }
+  }
   const off = tubes.points.length, k = 8, LIFT = R * 0.6;
   rs.forEach((i, r) => {
-    const P = PTS[i], n = NRM[i], tan = M.unit(M.sub(PTS[rs[Math.min(r + 1, rs.length - 1)]], PTS[rs[Math.max(r - 1, 0)]]));
+    const cn = corners.get(i), pc = corners.get(rs[r + 1]), nc = corners.get(rs[r - 1]);   // on a corner, or the ring before or after one: its own leg
+    const P = PTS[i], n = NRM[i], tan = cn ? cn.tan : pc ? pc.ti : nc ? nc.to : M.unit(M.sub(PTS[rs[Math.min(r + 1, rs.length - 1)]], PTS[rs[Math.max(r - 1, 0)]])), wide = cn ? cn.mitre : 1;
     const up = M.unit(M.sub(n, M.mul(tan, M.dot(n, tan)))), side = M.unit(M.cross(tan, up)), c0 = M.add(P, M.mul(up, LIFT)), q = r === 0 || (r === rs.length - 1 && !joined) ? 0.7 : 1;
-    for (let j = 0; j < k; j++) { const th = (2 * Math.PI * (j + 0.5)) / k; tubes.points.push(M.add(c0, M.add(M.mul(up, R * 0.5 * q * Math.sin(th)), M.mul(side, R * q * Math.cos(th))))); }
+    for (let j = 0; j < k; j++) { const th = (2 * Math.PI * (j + 0.5)) / k; tubes.points.push(M.add(c0, M.add(M.mul(up, R * 0.5 * q * Math.sin(th)), M.mul(side, wide * R * q * Math.cos(th))))); }
   });
   const nR = rs.length;
   for (let r = 0; r < nR - 1; r++) for (let j = 0; j < k; j++) { const j1 = (j + 1) % k; tubes.faces.push([off + r * k + j, off + r * k + j1, off + (r + 1) * k + j1, off + (r + 1) * k + j]); tubes.parts.push(key); }
@@ -319,7 +337,14 @@ const resample = (C, n) => { const cum = [0]; for (let i = 1; i < C.length; i++)
   for (let c = 0; c <= n; c++) { const L = (T * c) / n; let i = 0; while (i < cum.length - 2 && cum[i + 1] < L) i++; const t = (L - cum[i]) / (cum[i + 1] - cum[i] || 1); out.push([C[i][0] + (C[i + 1][0] - C[i][0]) * t, C[i][1] + (C[i + 1][1] - C[i][1]) * t]); } return { out, T }; };
 const panels = [], recesses = [], recessGrids = [];
 // a chain's depths, resampled as resample() resamples its pixels (by length along it in the picture)
-const chainDepth = (side, names) => names.flatMap((n) => lines[`${side}.${n}`].depth || lines[`${side}.${n}`].uv.map(() => 0));
+// a corner piece (seeds: corner: true, 14 December) carries a pocket's outline the few pixels round a corner its edge
+// tracers stop short of: a corner of two edges is not an edge the frames can place, so it takes its neighbours' depth in
+// the chain, linearly from the line before's last to the line after's first
+const chainDepth = (side, names) => names.flatMap((n, k) => { const L = lines[`${side}.${n}`], own = L.depth || L.uv.map(() => 0);
+  if (!(SEEDS[L.view].lines[n] || {}).corner) return own;
+  const P = k > 0 ? lines[`${side}.${names[k - 1]}`].depth : null, N = k < names.length - 1 ? lines[`${side}.${names[k + 1]}`].depth : null;
+  const d0 = P && P.length ? P[P.length - 1] : N && N.length ? N[0] : 0, d1 = N && N.length ? N[0] : d0;
+  return L.uv.map((_, i, u) => d0 + (d1 - d0) * i / Math.max(1, u.length - 1)); });
 const resampleD = (C, D, n) => { const cum = [0]; for (let i = 1; i < C.length; i++) cum.push(cum[i - 1] + Math.hypot(C[i][0] - C[i - 1][0], C[i][1] - C[i - 1][1])); const T = cum[cum.length - 1], o = [];
   for (let c = 0; c <= n; c++) { const L = (T * c) / n; let i = 0; while (i < cum.length - 2 && cum[i + 1] < L) i++; const t = (L - cum[i]) / (cum[i + 1] - cum[i] || 1); o.push(D[i] + (D[i + 1] - D[i]) * t); } return o; };
 /** A pocket as a recess: the opening in the body (a closed prism of the camera's rays through the pocket's outline, from
@@ -335,6 +360,11 @@ function recessOf(id, side, pname, pk, A, B, COLS, ROWS) {
   const smooth = (D) => D.map((_, i) => { const w = D.slice(Math.max(0, i - 2), i + 3); return w.reduce((x, y) => x + y, 0) / w.length; });
   const da = smooth(smooth(resampleD(A, chainDepth(side, pk.a), COLS))), db = smooth(smooth(resampleD(B, chainDepth(side, pk.b), COLS)));
   const lit = Object.values(lines).filter((L) => L.view === id && L.side === side && L.lit && L.depth).flatMap((L) => L.uv.map((uv, i) => ({ uv, d: L.depth[i], r: L.r || 4 })));
+  // and the lit lines read in another view (the headlamp's strips, read in 02, 14 December), projected into this one, each
+  // point's depth along this view's ray: by where they fall in the picture, not by their side's name (02's "left" is the
+  // car's right). A line drawn on the surface lies on the body, so the housing goes back behind it by its radius and 2 mm
+  for (const L of Object.values(lines)) { if (L.view === id || !L.lit || !L.pts) continue;
+    for (const p of L.pts) { if (!K.sees(p)) continue; const q = M.project(K.C, p), h = K.hit(q[0], q[1]); if (!h) continue; lit.push({ uv: [q[0], q[1]], d: M.norm(M.sub(p, K.C.C)) - h.t, r: L.r || 4 }); } }
   const G = [];   // G[c][r] = { u, v, dir, t (the body), d (the housing) }
   for (let c = 0; c <= COLS; c++) { const col = []; for (let r = 0; r <= ROWS; r++) {
     const u = a[c][0] + (b[c][0] - a[c][0]) * r / ROWS, v = a[c][1] + (b[c][1] - a[c][1]) * r / ROWS, h = K.hit(u, v); if (!h) { col.push(null); continue; }

@@ -1130,3 +1130,34 @@ Against 2c9a90f's model (40a3f20), plain and with the lamp pass alike:
 R4 takes in the chevron's tip in 02. No F falls anywhere (R10 rises 0.01 with the lamp pass). Verify passes 20 of 20 and the kit's tests pass. Changed, against the commit: the four old strip lines (now unlit) and the two upper recesses; every other line and panel comes out as before.
 
 Still to do in the headlamp: their lens is a smoked grey showing the projector, ours black; the two small square lamps at the chevron's tip; the lower module's vertical strip, short in ours.
+
+### The headlamp's corners: the strips turn square, the pockets reach their corners (2026-12-14; PLAN › Phase 3, the lamps)
+
+Chief, beside theirs in the front picture (03): ours was still off in its lines, the curves most of all. Read side by side, on a 10 px grid at ×4, three things made it so:
+- Both lit L's turned a round corner where theirs turn almost square. Two causes stacked: the seeds stepped round the corner in three or four points (the chevron's chord (1700, 1147) to (1715, 1154) in 02), and the tube's rings stood every 6 mm with the one nearest the corner neither on it nor mitred, so the subdivision rounded it over the band's width.
+- The pockets' edge tracers stop a few px short of each corner, and the outline joins the end of one line to the start of the next with a chord. The upper pocket's tip was cut 15 px short, its knee, its tall part's top corner and its heel chamfered (the bottom edge stopped 40 px before the heel), and the lower pocket likewise at its tip, top corner and knee.
+- In 03 the chevron's upright stood 17 px outboard of theirs (on their black border, not their strip). That is depth: traced in 02 and drawn on our body, where the strip lies 15–18 mm deeper along 02's rays (03 › upper_drl_v, crossed with 02, falls within a px of 02's trace).
+
+What changed:
+- Each strip turns its corner at one seed, where its two legs' lines meet: the chevron at (1702, 1152.4) in 02, the lower module at (1717.8, 1215.8). The lower module's strip (`module_drl`, traced in 02 from its seeds, as the chevron's now is) is drawn for the first time; its two 03 lines are kept as lines and no longer drawn, as the chevron's were.
+- A lit line marked `sharp` (lamps.mjs › tubesOf) puts a ring exactly on each corner (35° or more within 3 mm), mitred so the band keeps its width round it, with a ring 1.5 mm either side square to its own leg. The module turns 99° there, the chevron 40° (its upright lies on the raked face, so in space the legs open wide; in 03 they read as an L).
+- Each pocket's chains run through its corners: short `corner` pieces (seeds-lamps.json › 03, ten of them) from the end of one traced line through the corner to the start of the next, read on the grid. A corner piece takes its depth from its neighbours in the chain (a corner of two edges is not an edge the 360°'s frames can place). The other lamp's pieces are the mirror, as its seeds are.
+- A recess pushes its housing back behind the lit lines read in another view too (the strips read in 02), by where they fall in the picture.
+
+Against c8a15d5, plain and with the lamp pass alike:
+
+| | Before | After |
+|---|---|---|
+| R6, headlamp (recall / precision / F) | 0.76 / 0.84 / 0.80 | 0.80 / 0.84 / 0.82 |
+| R4, hood at the cowl | 0.47 / 0.53 / 0.50 | 0.48 / 0.53 / 0.50 |
+| Front three-quarter, whole (V02) | 0.66 | 0.67 |
+| Front, whole (V03) | 0.67 | 0.68 |
+| Side, whole (V01) | 0.72 | 0.73 |
+
+No F falls plain. With the lamp pass, R10 (the rear bumper's corner, in 05) reads 0.58 → 0.57: the tail's tubes, recesses and panels are byte-identical to c8a15d5's, and the 05 renders differ only by speckle at the tyre's edge (21/255 at most); c8a15d5's own entry above saw R10 rise 0.01 with the pass. Verify passes 20 of 20, the kit's tests pass, shut.json is unchanged. The lit strips against theirs as masks at 1920 (brighter than 235): in 02 their IoU rose 0.52 → 0.65 (outline 1.90 → 1.56 px), the front picture's left lamp 0.44 → 0.49; the lamp Chief compared, 0.40 either way.
+
+Tried, not kept (patches in the sketch, `audit-2026-12-10/lamps-geometry/`):
+- The chevron drawn at its crossed depth along 02's own rays (02 unchanged by construction, the housing cleared along each point's line of sight from 02). In 03 its upright moved onto their strip (V03 0.69; the strip's IoU on Chief's lamp 0.40 → 0.44), but in 02 the recess's opening wall, which stands along 03's rays, hid most of it: R6 0.81, R4 0.50 → 0.49. The README's last entry met the same wall.
+- The other lamp's corner pieces fitted to its own traced ends (moved, turned and scaled to meet them) rather than mirrored: R6's recall fell 0.80 → 0.79 and its housing outlines worsened (03 7.3 → 10.4 px, 02 7.4 → 8.3); its traced ends are less sure than the mirror.
+
+What the lines can't do, and next (Chief's question: the tutorial places vertices; why traced lines?): a blueprint is orthographic, so a vertex on its outline is right in that plane; our pictures are photographs, where a vertex placed on a line fixes only its ray, which is the upright's 17 px. The lines' remaining errors are of that kind, and of the ends of traced lines. The body is already vertices fitted to the pictures (a cage); the lamps are not. Next, Chief's choice: each lamp as a small cage of vertices (the upper housing's five corners, the strip's ends and corner), fitted to every picture at once, the other lamp its mirror. A first prototype (`cage.mjs`, in the sketch) fitted by matching the nearest edge held to 1–1.8 px median in every view against 2–4 px for the traced outline, but by eye it bowed the foot's edge onto another line: round a black lamp on a silver body the nearest edge is ambiguous. The cage's next form fits regions (inside the outline dark, outside bright), with the corners held near the body.
