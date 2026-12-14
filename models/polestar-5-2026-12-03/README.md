@@ -1036,3 +1036,29 @@ Still to do:
 - the intake's surround: our front around the opening stands forward of where the crossing puts the body's edge;
 - the grille panel inside, recessed (its depth to be crossed the same way), with its two dividers, slats and the sensors;
 - the splitter blade.
+
+### The tail lamp's red blade as a lit band (2026-12-14; PLAN › Phase 3, the lamps)
+
+The corner's red blade, down from the light bar, was a lit tube 10 mm across, traced along its middle. Measured row by row it is a band: 17 px wide in the rear picture (05, 1.03 mm/px there) and 21–22 px in the rear three-quarter (04, 1.19 mm/px). Its two edges, traced in 05 and read again in 04, cross at 0.15 px (seeds-lamps.json › 05 › `blade_out`, `blade_in`; `cross › 04`).
+- The band is 24–25 mm wide at every height from 760 to 910 mm.
+- Its width runs 43° between across the car and along it: the face sits on the corner's chamfer, facing back and out.
+- Its outboard edge stands 23.5 mm proud of our body, its inboard edge on it.
+- In the 360°'s frames both edges land within 0.3–1.8 px.
+
+It is a set-in pocket ruled between the crossings (`space`, `smooth: 4`) with `finish: "lit"`. In the sketch (not in git) that finish is the tail lamps' own light, and render.py's lamp pass now takes any part in that material, not only the tubes.
+
+The line scores read the plain renders, without the lamp pass. There our lit tail parts are the dark lens the pass covers, while theirs are bright red. So the band was scored both ways, each against 58b44ec scored the same way:
+
+| | Plain | With the lamp pass laid over |
+|---|---|---|
+| R8, tail corner (F) | 0.58 → 0.60 | 0.56 → 0.58 |
+| R10, bumper corner | 0.55 → 0.56 | 0.55 → 0.56 |
+| R11, lamp corner | 0.65 → 0.66 | 0.66 → 0.67 |
+| Rear three-quarter, whole | 0.61 → 0.62 | 0.62 → 0.62 |
+| Rear, whole | 0.58 → 0.59 | 0.60 → 0.61 |
+
+No F falls anywhere; in the side and top views, where the band shows a little, recall or precision moves by 0.01. Verify passes 20 of 20, the kit's tests pass, and every committed line and panel comes out as before.
+
+Still to do:
+- the blade's break, a short gap about a third of the way down (one band here);
+- the smoked lens round the corner, dark red-black, with its comb of about 20 short lit slats down the side face. It shows broadly in 04, and we have none of it.

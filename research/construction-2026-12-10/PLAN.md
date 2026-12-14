@@ -426,6 +426,8 @@ A crisp boundary is a crease with a measured radius band; a soft one is tangent-
    - But smooth scores worse. The whole chain with the crease left out (`--no-lamp-pocket`, a patch beside the sketch), against 328263e: R8 0.58 to 0.46 F (recall 0.46 to 0.35), R11 0.65 to 0.57, R9 0.58 to 0.55, the rear and rear three-quarter views 0.01 lower each. Not kept.
 
    So the folds stand where their lamp's edges are: the crease draws the lamp's boundary in the paint. The corner can only be both smooth and right once the lamp itself is there to carry those edges, its lit vertical bar (only the bar's top shows in ours) and the vented housing beside it. That is this group's next step.
+
+   **The red blade as a lit band, 14 December (README › The tail lamp's red blade as a lit band).** Measured, it is a band 24–25 mm wide whose width runs 43° round the corner's chamfer, not a 10 mm tube: its two edges crossed between 05 and 04 at 0.15 px. Built as a lit band between them. Against 58b44ec, R8 rose 0.58 to 0.60 F, R10 and R11 0.01 each, and the rear views 0.01 each; no F fell. Scored both plain and with the lamp pass laid over: the line scores read the plain renders, where our lit tail parts are the dark lens, so the gate had not seen our tail lamps lit. With the pass, 58b44ec itself scores R8 0.56 and the rear view 0.60. Next in this group: the smoked lens with its comb of lit slats on the corner's side face, which 04 shows broadly.
 5. **The glass and frames** (R3, R12–R14; views 02, 06):
    - radiused corners, the leading arc, the side glass's tail;
    - slim window frames and the A-pillar as parts;

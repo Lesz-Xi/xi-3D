@@ -1123,6 +1123,144 @@
        1492
       ]
      ]
+    },
+    "blade_out": {
+     "tracer": "edge",
+     "channel": "red",
+     "edgeSigma": 1.5,
+     "reach": 5,
+     "what": "the corner's red blade, its outboard edge: the lit band down from the bar, 17 px wide in 05 and 22 px in 04 (measured row by row, 14 December)",
+     "seeds": [
+      [
+       1133,
+       915
+      ],
+      [
+       1130,
+       930
+      ],
+      [
+       1127,
+       945
+      ],
+      [
+       1124,
+       960
+      ],
+      [
+       1121,
+       975
+      ],
+      [
+       1118,
+       990
+      ],
+      [
+       1115,
+       1005
+      ],
+      [
+       1112,
+       1020
+      ],
+      [
+       1110,
+       1035
+      ],
+      [
+       1108,
+       1050
+      ],
+      [
+       1105,
+       1065
+      ],
+      [
+       1103,
+       1080
+      ],
+      [
+       1100,
+       1095
+      ],
+      [
+       1099,
+       1110
+      ],
+      [
+       1097,
+       1125
+      ]
+     ]
+    },
+    "blade_in": {
+     "tracer": "edge",
+     "channel": "red",
+     "edgeSigma": 1.5,
+     "reach": 5,
+     "what": "the red blade's inboard edge",
+     "seeds": [
+      [
+       1150,
+       915
+      ],
+      [
+       1147,
+       930
+      ],
+      [
+       1143,
+       945
+      ],
+      [
+       1140,
+       960
+      ],
+      [
+       1137,
+       975
+      ],
+      [
+       1134,
+       990
+      ],
+      [
+       1131,
+       1005
+      ],
+      [
+       1129,
+       1020
+      ],
+      [
+       1126,
+       1035
+      ],
+      [
+       1123,
+       1050
+      ],
+      [
+       1121,
+       1065
+      ],
+      [
+       1118,
+       1080
+      ],
+      [
+       1116,
+       1095
+      ],
+      [
+       1114,
+       1110
+      ],
+      [
+       1112,
+       1125
+      ]
+     ]
     }
    },
    "pockets": {
@@ -1163,11 +1301,23 @@
       "u_trim_bottom"
      ],
      "finish": "trim"
+    },
+    "blade_band": {
+     "what": "the corner's red blade as a lit band between its two edges, crossed between 05 and 04, so its width and the way it turns are the crossings'",
+     "a": [
+      "blade_out"
+     ],
+     "b": [
+      "blade_in"
+     ],
+     "space": true,
+     "smooth": 4,
+     "finish": "lit"
     }
    },
    "cross": {
     "04": {
-     "about": "the tail corner's lines read again in the rear three-quarter (04), on a gridded tile at \u00d73, so they are crossed between the two pictures rather than met on the body: the lamp is set into the body, deeper than the fitted surface, which the pictures' outlines cannot see (met on the body, the pocket's inner side drew 45 px inboard of its edge in 04)",
+     "about": "the tail corner's lines read again in the rear three-quarter (04), on a gridded tile at \u00d73, so they are crossed between the two pictures rather than met on the body: the lamp is set into the body, deeper than the fitted surface, which the pictures' outlines cannot see (met on the body, the pocket's inner side drew 45 px inboard of its edge in 04). The red blade's two edges too (14 December): it is a lit band, not a line, 17 px wide in 05 and 22 px in 04",
      "blade": [
       [
        2420,
@@ -1216,7 +1366,115 @@
        1150
       ]
      ],
-     "side": "left"
+     "side": "left",
+     "blade_out": [
+      [
+       2417,
+       950
+      ],
+      [
+       2412,
+       965
+      ],
+      [
+       2407,
+       980
+      ],
+      [
+       2402,
+       995
+      ],
+      [
+       2397,
+       1010
+      ],
+      [
+       2392,
+       1025
+      ],
+      [
+       2387,
+       1040
+      ],
+      [
+       2382,
+       1055
+      ],
+      [
+       2378,
+       1070
+      ],
+      [
+       2373,
+       1085
+      ],
+      [
+       2369,
+       1100
+      ],
+      [
+       2364,
+       1115
+      ],
+      [
+       2360,
+       1130
+      ]
+     ],
+     "blade_in": [
+      [
+       2438,
+       950
+      ],
+      [
+       2433,
+       965
+      ],
+      [
+       2428,
+       980
+      ],
+      [
+       2423,
+       995
+      ],
+      [
+       2418,
+       1010
+      ],
+      [
+       2413,
+       1025
+      ],
+      [
+       2408,
+       1040
+      ],
+      [
+       2403,
+       1055
+      ],
+      [
+       2399,
+       1070
+      ],
+      [
+       2394,
+       1085
+      ],
+      [
+       2389,
+       1100
+      ],
+      [
+       2385,
+       1115
+      ],
+      [
+       2380,
+       1130
+      ]
+     ]
     }
    }
   },
