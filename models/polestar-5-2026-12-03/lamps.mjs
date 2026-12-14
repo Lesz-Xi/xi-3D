@@ -48,7 +48,10 @@ function picture(id, channel) {
   return (chan[k] = out);
 }
 const maps = {}, mapOf = (id, channel, sigma = 1.2) => (maps[id + channel + sigma] ||= S.edgeMap(picture(id, channel), ...dims(id), { sigma, min: channel === 'red' ? 8 : 24 }));
-const trace = (id, L, seeds, opts = {}) => (L.tracer === 'edge'
+// tracer "seeds": the line as read, where an edge is too soft for the tracers to hold (the tail lamp's lens below the blade,
+// dark red against black): the seeds themselves, joined at 1 px
+const densify = (P) => { const out = []; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))); for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } if (P.length) out.push([...P[P.length - 1]]); return out; };
+const trace = (id, L, seeds, opts = {}) => (L.tracer === 'seeds' ? densify(seeds) : L.tracer === 'edge'
   ? S.traceEdge(mapOf(id, L.channel, L.edgeSigma), seeds, { reach: opts.reach ?? L.reach ?? 8, maxAngle: 35, ambig: 1.5, ...opts })
   : S.traceLine(picture(id, L.channel), ...dims(id), seeds, { kind: L.kind, reach: opts.reach ?? L.reach ?? 8, contrast: L.contrast ?? 12, sigma: L.sigma ?? 1.2, ...opts }));
 

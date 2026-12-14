@@ -1086,3 +1086,27 @@ Against 733ce8b, scored plain and with the lamp pass laid over:
 No F falls anywhere. Verify passes 20 of 20, the kit's tests pass, and every committed line and panel comes out as before. The plain score gains almost as much as the one with the lamp pass, so most of the gain is the lens itself, dark where our skin was paint.
 
 Still to do: their lens runs on below the blade's foot, to about 1,190 px in 04, where ours stops; and the blade's short break, a third of the way down.
+
+### The tail lamp finished: the lens below the blade, and the blade's break (2026-12-14)
+
+Below the blade's foot their lens runs on as a dark red strip down to the bumper's top edge, its inner side by the vent's frame, with no slats.
+- It is traced in the rear three-quarter (seeds-lamps.json › 04 › `lens_low_out`, `lens_low_in`) and read again in the rear picture (`cross › 05`). From behind it faces almost square to the side, so the rear picture's rays graze it and all 33 traced points there were left out; the rear three-quarter sees it squarely, and the crossing needs only a trace in the second view.
+- Its outer edge crosses at 0.18 px and lands within 0.50 px in the 360°'s frames.
+- Its inner side is dark red against black, too soft for the tracers: it is read by hand, row by row, where the red ends, and lamps.mjs takes such a line as its seeds (`tracer: "seeds"`, joined at 1 px). It crosses at 0.09 px. The 360°'s check reads it at 0.00 px, which proves nothing: that check re-traces with the line's own tracer, and a `seeds` line returns its own points.
+- Built as a ruled pocket (`finish: "smoked-plain"`): the lens's dark red-black without the slats. Its inner side lies 7 mm behind our body, so in the rear three-quarter our paint covers part of it; that is our corner's shape, the folds traced to the lamp pocket's crease (PLAN).
+
+The blade's break, read in the rear picture at rows 999–1003 (red falls to nothing across the band), is 844.5–849.0 mm high on both of the band's crossed edges. The sketch's lamp pass holds the lamps' light out across that height; the light bar, the only other lit tail part, runs higher.
+
+Against a290ce1, plain / with the lamp pass:
+
+| | Plain | With the lamp pass |
+|---|---|---|
+| R8, tail corner (F) | 0.65 → 0.66 | 0.65 → 0.67 |
+| R9, lower bumper | 0.59 → 0.60 | 0.59 → 0.60 |
+| R10, bumper corner | 0.57 → 0.58 | 0.57 (recall +0.02) |
+| R11, lamp corner | 0.71 → 0.72 | 0.72 → 0.73 |
+| Rear, whole | 0.60 (recall +0.01) | 0.61 → 0.62 |
+
+No F falls anywhere. Verify passes 20 of 20, the kit's tests pass, and every committed line and panel comes out as before.
+
+Over the tail lamp's four steps (14 December), against 0b9ec8f: R8 0.58 → 0.66 F plain, R11 0.65 → 0.72, R9 0.58 → 0.60, R10 0.55 → 0.58, the rear view 0.58 → 0.60.
