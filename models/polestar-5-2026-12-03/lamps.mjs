@@ -114,7 +114,12 @@ for (const [id, view] of Object.entries(SEEDS)) {
     // the right: the left line mirrored across the centre plane, drawn into the same picture, moved onto the line there
     const K = caster(id), mir = m.pts.map(([x, y, z]) => [x, y, -z]).filter((p) => K.sees(p)).map((p) => M.project(K.C, p));
     const seeds = mir.filter((_, i) => i % 3 === 0).map((p) => [p[0], p[1]]); if (mir.length && (mir.length - 1) % 3) seeds.push([mir[mir.length - 1][0], mir[mir.length - 1][1]]);
-    const tr = seeds.length >= 2 ? trace(id, L, seeds, { reach: 10 }) : [], mr = meet(id, tr);
+    // a line marked mirror (seeds: mirror: true, 14 December) is not moved onto an edge on the other side: it is the line
+    // mirrored, drawn into the picture and met there. The front picture's headlamp pocket: on the picture-left lamp the
+    // tracer took the white strip's edge for the housing's outer and bottom edges (its black border there is 3-4 px, the
+    // strip's edge the nearer and stronger), ~5 px inboard; where both lamps' edges were traced cleanly their corners are
+    // mirror images within a px (audit-2026-12-10/lamps-geometry/mirror03-report.txt)
+    const tr = L.mirror ? mir.map((p) => [p[0], p[1]]) : seeds.length >= 2 ? trace(id, L, seeds, { reach: 10 }) : [], mr = meet(id, tr);
     lines['right.' + name] = { view: id, side: 'right', name, what: L.what, lit: !!L.lit, slat: !!L.slat, seam: !!L.seam, r: L.r, traced: tr.length, ...mr };
     // a picture that sees one side only (the side picture): the right is the left mirrored, in space, and the 360°'s
     // frames facing the right check it on their own
