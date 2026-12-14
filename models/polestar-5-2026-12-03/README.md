@@ -1095,7 +1095,7 @@ Below the blade's foot their lens runs on as a dark red strip down to the bumper
 - Its inner side is dark red against black, too soft for the tracers: it is read by hand, row by row, where the red ends, and lamps.mjs takes such a line as its seeds (`tracer: "seeds"`, joined at 1 px). It crosses at 0.09 px. The 360°'s check reads it at 0.00 px, which proves nothing: that check re-traces with the line's own tracer, and a `seeds` line returns its own points.
 - Built as a ruled pocket (`finish: "smoked-plain"`): the lens's dark red-black without the slats. Its inner side lies 7 mm behind our body, so in the rear three-quarter our paint covers part of it; that is our corner's shape, the folds traced to the lamp pocket's crease (PLAN).
 
-The blade's break, read in the rear picture at rows 999–1003 (red falls to nothing across the band), is 844.5–849.0 mm high on both of the band's crossed edges. The sketch's lamp pass holds the lamps' light out across that height; the light bar, the only other lit tail part, runs higher.
+The blade's break, read in the rear picture at rows 999–1003.5 (red falls to nothing across the band), is 856.2–862.1 mm high, interpolated along both of the band's crossed edges. The sketch's lamp pass holds the lamps' light out from 856.5 to 861.5 mm; the light bar, the only other lit tail part, runs higher. (Corrected the same day: first given as 844.5–849.0 mm, from a camera built with its small correction applied twice. The scores below were measured again with the break where it is, and are the same.)
 
 Against a290ce1, plain / with the lamp pass:
 
