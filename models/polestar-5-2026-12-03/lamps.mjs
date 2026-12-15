@@ -409,6 +409,8 @@ function recessOf(id, side, pname, pk, A, B, COLS, ROWS) {
     const u = a[c][0] + (b[c][0] - a[c][0]) * r / ROWS, v = a[c][1] + (b[c][1] - a[c][1]) * r / ROWS, h = K.hit(u, v); if (!h) { col.push(null); continue; }
     let d = da[c] + (db[c] - da[c]) * r / ROWS; const mmpx = h.t / K.C.f;
     for (const q of lit) { const reach = (q.reach ?? 3) * q.r, dist = Math.hypot(q.uv[0] - u, q.uv[1] - v) * mmpx; if (dist < reach) { const w = 1 - dist / reach, back = q.d + q.r + (q.clear ?? 2); d = Math.max(d, d + w * (back - d)); } }
+    if (pk.lens) d = Math.max(d, 2);   // under a lens the housing never stands in front of the glass (an edge read along a ray grazing
+    // the fender's turn can measure tens of mm proud: the lower lamp's outer side, 15 December)
     col.push({ u, v, dir: h.d, t: h.t, d }); } G.push(col); }
   // a grid point the body missed takes its neighbour's ray depth (the opening must be closed)
   for (let c = 0; c <= COLS; c++) for (let r = 0; r <= ROWS; r++) if (!G[c][r]) { const nb = [[c - 1, r], [c + 1, r], [c, r - 1], [c, r + 1]].map(([x, y]) => G[x] && G[x][y]).find(Boolean); if (nb) { const ray = K.hit(nb.u, nb.v); G[c][r] = { ...nb }; } }

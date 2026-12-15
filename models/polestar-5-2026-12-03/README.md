@@ -1202,3 +1202,15 @@ Against 8346964, plain and with the lamp pass alike:
 R6 falls 0.01, its recall: Chief accepted that trade (15 December) for the front view and the look in both. In 02 the strip lies exactly where it lay (along its own rays) and nothing hides it (Blender's ray cast across its width finds the strip first, ±2.5 px), but inside the cavity its edges read a little softer than on the body, where it caught the studio; three ways of clearing the housing behind it (reach 3 or 1.5 radii, clearance 2 or 1 mm, the whole line of sight or its end only) each scored R6 0.81, and so did the lens. The lit strips against theirs as masks at 1920: in 03 the lamp Chief compared 0.40 → 0.44 IoU, the other 0.49 → 0.57; in 02 0.65 either way. The housing in 02 reads black now, as theirs. Verify passes 20 of 20, the kit's tests pass, shut.json is unchanged.
 
 Still to do in the headlamp: the lower lamp under a lens (its pocket holds the vent under it too, which is open, so the two come apart first); the two small square lamps in the tall part.
+
+### The lower headlamp under its lens, the vent under it apart (2026-12-15; PLAN › Phase 3, the lamps)
+
+The lower lamp's pocket held the lamp and the open vent under it as one dark shape, so it couldn't go under glass. Read on a 5 px grid at ×8 in the front picture (03), the lamp ends on a thin line from the knee (2668, 1289) to (2714, 1286), under the end of the lit strip's upright (2737.5, 1292.5) to the outer side at ~1295; the vent's gills start below it. So the pocket is two (seeds-lamps.json › 03):
+- `lower`, the lamp: its top edge and corner as before, its outer side down to that line (`lower_outer_lamp`), and back along the line (`lamp_sill`) and its bottom edge; under a lens (`lens: true`, `floor: "behind"`), as the upper lamp.
+- `vent`, the vent: the line (`vent_sill`), the outer side below it (`lower_outer_vent`) and the vent's inner side (from the knee, `vent_knee`); an open recess, as the vent always was.
+
+On the other lamp the tracer found only a point of the lamp's new outer side, so it is the first lamp's mirrored (`mirror`), as the upper lamp's outer and bottom edges are. A housing under a lens now stands at least 2 mm behind the body (lamps.mjs): the lower lamp's outer side, read along 03's rays as they graze the fender's turn, measured up to 23 mm proud of the body, which would put the housing in front of the glass. The upper lamp's housing, which met the body at its edges, sits 2 mm in there too.
+
+Against dd49c26, plain and with the lamp pass alike: R6 0.81 → 0.82 (precision 0.84 → 0.85); the side view's precision 0.85 → 0.86 at the same F; nothing else moves, no F falls. R6 is back where 8346964 had it, with both headlamps under glass and the chevron's strip at its depth. Verify passes 20 of 20, the kit's tests pass.
+
+Still to do in the headlamp: the two small square lamps in the upper lamp's tall part.

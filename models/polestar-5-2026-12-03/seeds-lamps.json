@@ -304,6 +304,114 @@
       ]
      ]
     },
+    "lower_outer_lamp": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the lower lamp's outer side, from its top corner down to where the lamp ends and the vent begins (the lower pocket split in two, 15 December) The other lamp's is this one mirrored (mirror): there the tracer finds only a point of it.",
+     "seeds": [
+      [
+       2750,
+       1200
+      ],
+      [
+       2750,
+       1250
+      ],
+      [
+       2750,
+       1293
+      ]
+     ],
+     "mirror": true
+    },
+    "lower_outer_vent": {
+     "tracer": "edge",
+     "channel": "luma",
+     "what": "the vent's outer side, from under the lamp down past its gills",
+     "seeds": [
+      [
+       2750,
+       1297
+      ],
+      [
+       2750,
+       1340
+      ],
+      [
+       2750,
+       1410
+      ],
+      [
+       2750,
+       1455
+      ]
+     ]
+    },
+    "lamp_sill": {
+     "tracer": "seeds",
+     "corner": true,
+     "what": "15 December, read on a 5 px grid at \u00d78: where the lower lamp ends and the vent begins: from the lamp's bottom edge's traced end through the knee, along the thin line under the lamp to (2714.4, 1286.3), under the end of the lit strip's upright (2737.5, 1292.5) to the outer side",
+     "seeds": [
+      [
+       2660.4,
+       1289.1
+      ],
+      [
+       2668,
+       1289.4
+      ],
+      [
+       2714.4,
+       1286.3
+      ],
+      [
+       2730,
+       1294
+      ],
+      [
+       2749.8,
+       1295
+      ]
+     ]
+    },
+    "vent_sill": {
+     "tracer": "seeds",
+     "corner": true,
+     "what": "15 December, read on a 5 px grid at \u00d78: the vent's top, the same line from the knee to the outer side",
+     "seeds": [
+      [
+       2668,
+       1289.4
+      ],
+      [
+       2714.4,
+       1286.3
+      ],
+      [
+       2730,
+       1294
+      ],
+      [
+       2749.8,
+       1295.5
+      ]
+     ]
+    },
+    "vent_knee": {
+     "tracer": "seeds",
+     "corner": true,
+     "what": "15 December, read on a 5 px grid at \u00d78: the vent's inner side from the knee down to the traced edge's start",
+     "seeds": [
+      [
+       2668,
+       1289.4
+      ],
+      [
+       2670.7,
+       1310.4
+      ]
+     ]
+    },
     "lower_toe": {
      "tracer": "seeds",
      "corner": true,
@@ -764,17 +872,29 @@
      "lens": true
     },
     "lower": {
-     "what": "the lower lamp's dark pocket and the vent under it",
+     "what": "the lower lamp's dark pocket, under its clear lens (the vent under it is its own pocket since 15 December)",
      "a": [
       "lower_tip",
       "lower_top",
       "lower_corner",
-      "lower_outer"
+      "lower_outer_lamp"
      ],
      "b": [
       "lower_toe",
       "lower_bottom",
-      "lower_knee",
+      "lamp_sill"
+     ],
+     "floor": "behind",
+     "lens": true
+    },
+    "vent": {
+     "what": "the vent under the lower lamp, open: its gills behind (15 December, split from the lamp's pocket)",
+     "a": [
+      "vent_sill",
+      "lower_outer_vent"
+     ],
+     "b": [
+      "vent_knee",
       "vent_inner"
      ]
     },
